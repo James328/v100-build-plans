@@ -1,0 +1,59 @@
+/* Shared decoration layer: blueprint grid + SXM2 drawing in headers, dot grid in zones,
+   icon tiles on section titles, icons in nav, heatsink fins at the page foot. */
+
+/* Blue header: blueprint grid plus an SXM2 module line drawing on the right */
+.band.strip{position:relative;overflow:hidden;isolation:isolate;
+  background-color:var(--cob);
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
+    radial-gradient(ellipse at 85% 30%,rgba(255,255,255,.14),transparent 60%);
+  background-size:96px 96px,96px 96px,24px 24px,24px 24px,100% 100%}
+.band.strip::before{content:"";position:absolute;z-index:-1;right:max(2vw,-40px);top:50%;transform:translateY(-50%) rotate(-8deg);
+  width:min(46vw,560px);aspect-ratio:400/280;opacity:.2;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280' fill='none' stroke='%23fff' stroke-width='2'%3E%3Crect x='4' y='4' width='392' height='272' rx='10'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Ccircle cx='376' cy='24' r='8'/%3E%3Ccircle cx='24' cy='256' r='8'/%3E%3Ccircle cx='376' cy='256' r='8'/%3E%3Crect x='70' y='40' width='260' height='170' rx='4' stroke-dasharray='6 5'/%3E%3Crect x='150' y='70' width='100' height='110' rx='3' stroke-width='3'/%3E%3Cpath d='M160 80h80M160 90h80M160 100h80M160 110h80M160 120h80M160 130h80M160 140h80M160 150h80M160 160h80M160 170h80' stroke-width='.8' opacity='.6'/%3E%3Crect x='90' y='72' width='44' height='48' rx='2'/%3E%3Crect x='90' y='130' width='44' height='48' rx='2'/%3E%3Crect x='266' y='72' width='44' height='48' rx='2'/%3E%3Crect x='266' y='130' width='44' height='48' rx='2'/%3E%3Cpath d='M96 84h32M96 96h32M96 108h32M96 142h32M96 154h32M96 166h32M272 84h32M272 96h32M272 108h32M272 142h32M272 154h32M272 166h32' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M40 236h320' /%3E%3Cpath d='M48 228v16M60 228v16M72 228v16M84 228v16M96 228v16M108 228v16M120 228v16M132 228v16M144 228v16M156 228v16M244 228v16M256 228v16M268 228v16M280 228v16M292 228v16M304 228v16M316 228v16M328 228v16M340 228v16M352 228v16' stroke-width='1.4'/%3E%3Cpath d='M200 180v28h-60v20M200 180v28h60v20M150 125H60V60M250 125h90V60M60 60h-20M340 60h20' stroke-width='1.2' opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='3' fill='%23fff'/%3E%3Ccircle cx='340' cy='60' r='3' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+.band.strip>.wrap{position:relative}
+@media(max-width:700px){.band.strip::before{opacity:.1;width:90vw;right:-28vw}}
+
+/* Tinted bands: fine dot grid */
+.band.zone{background-image:radial-gradient(color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px);background-size:20px 20px;background-position:-1px -1px}
+
+/* Section titles: icon tile beside each h2 */
+h2.ic{display:flex;align-items:center;gap:14px}
+.ict{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--acc);
+  border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 50%,transparent)}
+.zone .ict{background:var(--bg)}
+.ict svg{width:24px;height:24px}
+@media(max-width:600px){.ict{width:36px;height:36px;border-radius:8px}.ict svg{width:20px;height:20px}h2.ic{gap:10px}}
+
+/* Icons in the site tabs, section pills and cooling switch */
+.site nav a svg,.nav a svg{width:16px;height:16px;flex:none;margin-inline-end:7px;opacity:.85}
+.nav a.on svg{opacity:1}
+.site a.home{display:inline-flex;align-items:center;gap:12px}
+.site .home .chip{width:1.15em;height:1.15em;flex:none;color:#86a2ff}
+.cswitch .in a{flex-direction:row;align-items:center;gap:16px}
+.cswitch a .ci{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#86a2ff}
+.cswitch a[aria-current=page] .ci{background:rgba(255,255,255,.16);color:#fff}
+.cswitch a .ci svg{width:28px;height:28px}
+.cswitch a .ct{display:flex;flex-direction:column;gap:4px}
+.cswitch a[aria-current=page] .ci svg{animation:spin 6s linear infinite}
+.cswitch a[aria-current=page] .ci.drop svg{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Overview cards: small icon on the tag line */
+.plan .tag{display:inline-flex;align-items:center;gap:8px}
+.plan .tag svg{width:16px;height:16px;color:var(--acc)}
+
+/* Page foot: heatsink fins over a thin cobalt rail */
+body::after{content:"";display:block;height:64px;margin-top:8px;
+  background:
+    linear-gradient(var(--cob),var(--cob)) bottom/100% 6px no-repeat,
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--acc) 38%,transparent) 0 3px,transparent 3px 13px) bottom 6px left 0/100% 58px no-repeat;
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+
+/* Sticky section bar: shadow once it's pinned */
+.nav.stuck{box-shadow:0 6px 16px -8px rgba(0,0,0,.35)}

@@ -35,21 +35,28 @@ code{font-size:.92em;overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <style>
 .site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
-.site .home{font:600 16px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;text-decoration:none;margin-inline-end:auto}
+.site .home{font:600 clamp(26px,3.4vw,34px)/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:.04em;color:#fff;text-decoration:none;margin-inline-end:auto;padding:8px 24px 8px 0}
+.totop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border-radius:50%;border:0;background:#0b0d12;color:#e2c58c;box-shadow:0 6px 18px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s}
+.totop.on{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:#1240e0;color:#fff}
+.totop:focus-visible{outline:2px solid #86a2ff;outline-offset:3px}
+.totop svg{width:22px;height:22px}
 .site nav{display:flex;gap:4px;flex-wrap:wrap}
 .site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
 .site nav a:hover{color:#fff;background:#1c2238}
 .site nav a[aria-current=page]{background:#1240e0;color:#fff}
 .site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
 </style>
-<div class="site"><a class="home" href="index.html">V100 build plans</a><nav aria-label="Build plans"><a href="index.html" aria-current="page">Overview</a><a href="d3630/index.html">Dell 3630 build</a><a href="ud4/index.html">GA-X99-UD4 build</a><a href="heatsinks/index.html">Air cooling</a><a href="cooling/index.html">Water cooling</a><a href="roadmap/index.html">Roadmap</a></nav></div>
+<div class="site"><a class="home" href="index.html" aria-current="page">V100 build plans</a><nav aria-label="Build plans"><a href="d3630/index.html">Build</a><a href="ud4/index.html">Upgrade</a><a href="heatsinks/index.html">Cooling</a><a href="roadmap/index.html">Roadmap</a></nav></div>
 <style>
 .strip{background:var(--cob);color:#fff}
-.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:18ch}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch;text-wrap:balance}
+.strip h1.intro{font-size:clamp(24px,2.9vw,34px);line-height:1.22;max-width:40ch;text-wrap:pretty}
 .strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
 .kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
 .kf div{background:var(--cob);padding:14px 16px}
@@ -57,8 +64,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .kf span{font-size:14px;color:#dbe3ff}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>Two V100 builds in one Mac Pro 3,1 case</h1>
-<p class="lede">Start on the Dell Precision 3630 already in hand: tune the V100s and benchmark against the company HP. Then move the same GPU bay, cooling and power onto a GA-X99-UD4 for full-speed slots, quad-channel memory and 128 GB of RAM.</p>
+<h1>Dual Tesla V100 16GB SXM2 local-AI build in a converted Mac Pro 3,1</h1>
+<p class="lede">This is the plan for my latest local AI server. I’ve always wanted to get my hands on SXM2 GPUs, and this build finally gives me the excuse, along with a proper home for my self-hosted LLM workflows and agent tools. The goal is simple: have fun and learn as much as I can along the way.</p>
 <div class="kf">
 <div><b>2× V100</b><span>16GB SXM2, both builds</span></div>
 <div><b>41.8 · 2,316</b><span>HP target: gen · prompt tok/s</span></div>
@@ -72,7 +79,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .plan{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s}
 .plan:hover,.plan:focus-visible{border-color:var(--acc)}
 .plan:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.plan img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--zone)}
+.plan img{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:contain;background:var(--zone)}
 .plan .b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
 .plan .tag{font-size:14px;color:var(--mute)}
 .plan h3{margin:0;font-size:24px}
@@ -83,13 +90,13 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h2>Pick a plan</h2>
 <div class="plans">
 <a class="plan" href="d3630/index.html">
-<img src="d3630/img/render-3630.jpg" alt="Render of the Mac Pro case with two copper-cooled V100s above the Dell 3630 board">
+<img src="d3630/img/render-3630.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two copper-cooled V100s above the Dell 3630 board">
 <div class="b"><span class="tag">Step 1 · current machine, test bed</span>
 <h3>Dell Precision 3630</h3>
 <p>Xeon E-2124, 64 GB ECC, V100 #1 on x16 and #2 on x4. V100 tuning, launch commands, and the HP benchmark protocol with a fill-in results sheet.</p>
 <span class="go">Open the 3630 plan →</span></div></a>
 <a class="plan" href="ud4/index.html">
-<img src="ud4/img/render-ud4.jpg" alt="Render of the Mac Pro case with two V100s above the X99-UD4 board and tower cooler">
+<img src="ud4/img/render-ud4.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two V100s above the X99-UD4 board and tower cooler">
 <div class="b"><span class="tag">Step 2 · target build</span>
 <h3>Gigabyte GA-X99-UD4</h3>
 <p>Xeon E5-2690 v4, 128 GB mixed ECC/non-ECC, both V100s at x16 and room for four. Engines, performance, GPU links, cooling and the case cut list.</p>
@@ -113,5 +120,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </tbody></table></div>
 <p style="margin-top:16px;color:var(--mute)">HP figures are measured on Strata. V100 estimates come from published Strata and Strata-V100 measurements on other machines; the 3630 benchmark will replace them with real numbers.</p>
 </div></section>
+<script src="site.js"></script>
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>{const t=document.querySelector('.totop');const f=()=>t.classList.toggle('on',scrollY>500);addEventListener('scroll',f,{passive:true});f();t.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}</script>
 </body>
 </html>
