@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Coding Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: an engineering build document, dense and exact
+   IDEA a hardware datasheet: cobalt title strip, spec panels, numbered checks
+   PICTURE the routing map: tools to router to model servers to GPUs
+   COLOUR white ground, black ink, cobalt #1240e0 strip and accents, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT strip with title, verdict and four figures; cutaway wide with render beside; sections below share one 1240px column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e6eaf6);--mute:light-dark(#4b5368,#9ba4bc);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#d5dbef,#27315a);--cob:#1240e0;--acc:light-dark(#1240e0,#86a2ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.zone{background:var(--zone)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
+.site .home{font:600 16px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;text-decoration:none;margin-inline-end:auto}
+.site nav{display:flex;gap:4px;flex-wrap:wrap}
+.site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.site nav a:hover{color:#fff;background:#1c2238}
+.site nav a[aria-current=page]{background:#1240e0;color:#fff}
+.site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
+</style>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../index.html">Overview</a><a href="../d3630/index.html">Dell 3630 build</a><a href="../ud4/index.html">GA-X99-UD4 build</a><a href="../heatsinks/index.html">Air cooling</a><a href="../cooling/index.html">Water cooling</a><a href="../roadmap/index.html" aria-current="page">Roadmap</a></nav></div>
+<style>
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+.strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
+.kf div{background:var(--cob);padding:14px 16px}
+.kf b{display:block;font:600 clamp(22px,2.6vw,28px)/1.15 "Space Grotesk",sans-serif}
+.kf span{font-size:14px;color:#dbe3ff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+.nav a{text-decoration:none;color:var(--ink)}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band strip"><div class="wrap">
+<h1>From the Strata app to a local, multi-model coding setup</h1>
+<p class="lede">One user, VS Code, web apps and dashboards. Flash-Next on the V100 pair does the real work. A P40 runs the small helper models. One router gives every tool the same address.</p>
+<div class="kf">
+<div><b>Today</b><span>VS Code agent → Strata</span></div>
+<div><b>Phase 1</b><span>Dell 3630 test bed and HP benchmark</span></div>
+<div><b>Phase 2</b><span>GA-X99-UD4 + P40 helper card</span></div>
+<div><b>Phase 3</b><span>NVLink, more cards or a bigger box</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#phases">Phases</a><a href="#map">Routing map</a><a href="#stack">Software stack</a><a href="#p40">P40 notes</a><a href="#workflow">Workflow</a><a href="#context">Context</a><a href="#tuning">Context tuning</a><a href="#embeddings">Embeddings</a><a href="#memory">Memory layer</a><a href="#secure">Secure access</a><a href="#review">Cross-model review</a><a href="#next">Next actions</a></nav>
+
+<style>
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:8px}
+.ph{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--acc);padding:16px 18px}
+.ph .t{font-size:14px;color:var(--mute)}
+.ph h3{margin:4px 0 8px;font-size:20px}
+.ph ul{margin:0;padding-left:18px}.ph li{margin-bottom:6px}
+.ph .go{display:inline-block;margin-top:8px;font-weight:600}
+</style>
+<section class="band zone" id="phases"><div class="wrap">
+<h2>Four steps, each useful on its own</h2>
+<div class="phases">
+<div class="ph"><span class="t">Today · Windows PC</span><h3>Agent in VS Code</h3><ul>
+<li>Keep Strata running; stop coding in its chat.</li>
+<li>VS Code built-in agent with a Custom Endpoint, or Kilo Code: <code>http://127.0.0.1:8080/v1</code>, any key.</li>
+<li>Try the Flash-Next Coder build and a lower thinking effort for quick edits.</li></ul></div>
+<div class="ph"><span class="t">Phase 1 · owned</span><h3>Dell 3630 test bed</h3><ul>
+<li>2× V100 16GB on Strata's layer split, Linux, driver 580, CUDA 12.</li>
+<li>Run the HP benchmark at 4K / 32K / 128K.</li>
+<li>Log V100 #2 temperatures; check the Dell power connector.</li></ul>
+<a class="go" href="../d3630/index.html">3630 plan →</a></div>
+<div class="ph"><span class="t">Phase 2 · ~$145 board + CPU</span><h3>GA-X99-UD4 + P40</h3><ul>
+<li>Xeon E5-2690 v4, 128 GB RAM, both V100s at x16, NVMe.</li>
+<li>P40 24GB runs the helper models.</li>
+<li>LiteLLM router: <code>coder</code>, <code>fast</code>, <code>embed</code>.</li></ul>
+<a class="go" href="../ud4/index.html">UD4 plan →</a></div>
+<div class="ph"><span class="t">Phase 3 · optional</span><h3>Grow by need</h3><ul>
+<li>NVLink the V100s (board or the water kit) for dense tensor-parallel models.</li>
+<li>More V100s, or 16GB + 32GB pairs.</li>
+<li>Bigger jump: 8× V100 32GB server, or 2× RTX 3090.</li></ul>
+<a class="go" href="../cooling/index.html">Water cooling →</a></div>
+</div>
+</div></section>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch;margin-top:10px}
+.col{display:flex;flex-direction:column;gap:10px}
+.col h3{margin:0 0 2px;font-size:15px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600}
+.nd{border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:15px;line-height:1.35}
+.nd b{display:block;font-family:"Space Grotesk",sans-serif}
+.nd small{color:var(--mute);font-size:13px}
+.nd.router{border-color:var(--acc);border-width:2px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.nd.c{border-left:4px solid var(--cob)}.nd.f{border-left:4px solid #0f9d74}.nd.e{border-left:4px solid #b26b00}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 6px;margin-right:4px;border-radius:3px;color:#fff}
+.tag.c{background:var(--cob)}.tag.f{background:#0f7d5e}.tag.e{background:#8f5600}
+@media(max-width:820px){.map{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.map{grid-template-columns:1fr}}
+</style>
+<section class="band" id="map"><div class="wrap">
+<h2>Routing map: every tool asks the router for a name</h2>
+<p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer.</p>
+<div class="map" role="group" aria-label="Routing map">
+<div class="col"><h3>Tools</h3>
+<div class="nd"><b>VS Code agent</b><span class="tag c">coder</span></div>
+<div class="nd"><b>Agent helper tasks</b><small>commit messages, summaries, compaction</small><br><span class="tag f">fast</span></div>
+<div class="nd"><b>Codebase index</b><span class="tag e">embed</span></div>
+<div class="nd"><b>OpenCode / Qwen Code</b><span class="tag c">coder</span><span class="tag f">fast</span></div>
+</div>
+<div class="col"><h3>Router</h3>
+<div class="nd router"><b>LiteLLM proxy</b><small>:4000 · one OpenAI-compatible address · fallback fast → coder</small></div>
+</div>
+<div class="col"><h3>Model servers</h3>
+<div class="nd c"><b>Strata · Flash-Next</b><small>:8001 · 128K context, int8 KV</small></div>
+<div class="nd f"><b>llama-server · 7–14B helper</b><small>:8002 · commit messages, summaries, compaction</small></div>
+<div class="nd e"><b>llama-server --embedding</b><small>:8003 · repo and docs retrieval</small></div>
+</div>
+<div class="col"><h3>GPUs</h3>
+<div class="nd c"><b>V100 16GB × 2</b><small>PCIE_1 + PCIE_2 · layer split</small></div>
+<div class="nd f" style="flex:1"><b>P40 24GB</b><small>PCIE_4 · runs both helper servers · hidden from Strata</small></div>
+</div>
+</div>
+</div></section>
+
+<section class="band zone" id="stack"><div class="wrap">
+<h2>Software stack</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>Choice</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>OS and drivers</td><td>Linux, NVIDIA driver 580, CUDA 12.x</td><td>Driver 580 covers Volta and Pascal; CUDA 13 dropped Volta. Build for sm_61 and sm_70</td></tr>
+<tr><td>Main model</td><td>Strata + Qwen3.8-Flash-Next</td><td>Try the Coder build (256 of 512 experts per layer) for a higher GPU hit rate on 16GB cards</td></tr>
+<tr><td>Helper models</td><td>llama.cpp on the P40</td><td>7–14B helper model and an embeddings model</td></tr>
+<tr><td>Dense experiments</td><td>llama.cpp-v100, tensor parallel</td><td>After NVLink; 27–32B dense models</td></tr>
+<tr><td>Router</td><td>LiteLLM proxy</td><td>Names map to servers; tools never change when models do</td></tr>
+<tr><td>Editor</td><td>VS Code built-in agent and/or Kilo Code</td><td>Built-in agent needs no Copilot plan; Kilo Code adds modes and parallel agents. Autocomplete stays with the IDE's own</td></tr>
+<tr><td>Terminal</td><td>OpenCode or Qwen Code</td><td>Long, hands-off jobs; Strata's docs include an OpenCode config</td></tr>
+<tr><td>Optional</td><td>bolt.diy or Dyad; Codex or Claude Code via <code>strata connect</code></td><td>Prompt-to-app prototypes; experiments (Claude Code with non-Claude models is unsupported)</td></tr>
+</tbody></table></div>
+<div class="cb"><button class="copy" type="button" data-for="cfg">Copy router config</button></div>
+<pre id="cfg"><code style="overflow-wrap:normal">model_list:
+  - model_name: coder
+    litellm_params: { model: openai/flash-next, api_base: http://localhost:8001/v1, api_key: none }
+  - model_name: fast
+    litellm_params: { model: openai/helper, api_base: http://localhost:8002/v1, api_key: none }
+  - model_name: embed
+    litellm_params: { model: openai/embed, api_base: http://localhost:8003/v1, api_key: none }</code></pre>
+</div></section>
+<style>
+pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px 16px;font-size:14px;line-height:1.5;margin:8px 0 0}
+.cb{margin-top:18px}.copy{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+
+<section class="band" id="p40"><div class="wrap">
+<h2>Fitting the P40 into the UD4</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Plan</th></tr></thead>
+<tbody>
+<tr><td>Slot</td><td>PCIE_4. V100 #1 drops to x8, which barely matters for Strata's layer split. Running headless over SSH frees PCIE_3 for the P40 instead, keeping both V100s at x16</td></tr>
+<tr><td>Cooling</td><td>Passive, full-length, dual-slot: add a blower fan and shroud; it can't sit in the V100 bay</td></tr>
+<tr><td>Power</td><td>8-pin EPS (CPU-style) connector from the breakout board; cap at 150–200 W. All three cards with caps fit the 1100 W PSU</td></tr>
+<tr><td>Software</td><td>llama.cpp built for sm_61; pin with <code>CUDA_VISIBLE_DEVICES</code> and keep it out of Strata's <code>--gpus</code> list</td></tr>
+<tr><td>Not for</td><td>Strata's Flash-Next split: a slow third card can make a good pair slower</td></tr>
+<tr><td>Best at</td><td>Day-to-day <code>embed</code> updates and queries, and the scheduled curator. Long-prompt jobs (<code>fast</code>, review monitor) are where it's weakest; a third V100 is the upgrade if they drag</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>.steps{counter-reset:s;list-style:none;padding:0;max-width:none;display:grid;gap:10px}.steps li{counter-increment:s;background:var(--bg);border:1px solid var(--line);padding:12px 16px 12px 56px;position:relative}.steps li::before{content:counter(s);position:absolute;left:16px;top:10px;font:600 22px "Space Grotesk",sans-serif;color:var(--acc)}</style>
+<section class="band zone" id="workflow"><div class="wrap">
+<h2>A dashboard build, end to end</h2>
+<ol class="steps">
+<li>Ask the agent for the feature; <code>coder</code> plans it and edits the files.</li>
+<li>Your IDE's own autocomplete fills lines while you review; the local GPUs stay free for the agent.</li>
+<li>The agent finds existing chart components through the <code>embed</code> index instead of reading the whole repo.</li>
+<li>A script screenshots the page at desktop and phone widths for visual checks.</li>
+<li><code>fast</code> writes the commit message and session summary, keeping the main context lean.</li>
+<li>Big jobs ("build this dashboard from the spec") go to OpenCode or Qwen Code in a terminal.</li>
+</ol>
+</div></section>
+
+<section class="band" id="context"><div class="wrap">
+<h2>Context: cheap in memory, slow to read cold</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Max context</td><td><code>--max-context 131072</code>, int8 KV</td><td>Only 12 of 48 layers keep a growing cache: about 1.55 GiB at 128K</td></tr>
+<tr><td>Agent compaction</td><td>Around 110–120K</td><td>Compact before Strata's hard limit</td></tr>
+<tr><td>Cold fill of 128K</td><td>~2 min (UD4), ~2–4 min (3630), ~1 min (HP)</td><td>Prompt reading is the V100's weak spot; keep the prefix cache warm</td></tr>
+<tr><td>Saved sessions</td><td>~1.5 GB RAM per 57K-token conversation</td><td>Fine on 128 GB; tight on the 3630's 64 GB</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px 32px;margin-top:8px}
+.tg h3{margin:14px 0 6px;font-size:18px}
+.tg .checks{columns:auto}.tg code{white-space:nowrap}
+</style>
+<section class="band zone" id="tuning"><div class="wrap">
+<h2>Context tuning: read each token once</h2>
+<p>Prompt reading is the V100's weak spot, so the biggest gains come from Strata's cache resuming instead of re-reading, and from sending fewer tokens in the first place. In one owner's agent test the Flash-Next Coder reused 69% of prompts and started each turn in about 1.3 s, against 6.7 s on a path without reuse.</p>
+<div class="tg">
+<div><h3>1 · Keep the cache working</h3><ul class="checks">
+<li><label><input type="checkbox" data-k="t-cachemib"><span>Give the conversation cache real RAM (<code>--conversation-cache-mib</code>, <code>--conversation-cache-slots</code>); a 1 GiB tier caused 45% re-reads on another engine</span></label></li>
+<li><label><input type="checkbox" data-k="t-append"><span>Keep history append-only; mid-history edits throw the cache away</span></label></li>
+<li><label><input type="checkbox" data-k="t-docs"><span>Put reference documents at the start (system message), not re-sent inside each user message</span></label></li>
+<li><label><input type="checkbox" data-k="t-reasoning"><span>Use clients that send reasoning back with the history, so the prompt matches</span></label></li>
+<li><label><input type="checkbox" data-k="t-subagents"><span>Let sub-agents share the main system prompt; Strata restores that prefix for them</span></label></li>
+</ul></div>
+<div><h3>2 · Send fewer tokens</h3><ul class="checks">
+<li><label><input type="checkbox" data-k="t-stable"><span>No timestamps or changing text in system prompts; keep the same tools on for the whole session</span></label></li>
+<li><label><input type="checkbox" data-k="t-tools"><span>Enable only the MCP servers a project needs; every tool definition rides along on every prompt</span></label></li>
+<li><label><input type="checkbox" data-k="t-trim"><span>Cap long logs and test output; read file sections, not whole files</span></label></li>
+<li><label><input type="checkbox" data-k="t-ignore"><span>Hide <code>node_modules</code>, build output, lockfiles, minified bundles and large JSON fixtures from the agent</span></label></li>
+<li><label><input type="checkbox" data-k="t-agentsmd"><span>Repo <code>AGENTS.md</code> and memory notes instead of re-exploring the repo each session</span></label></li>
+</ul></div>
+<div><h3>3 · Hand reading to other models</h3><ul class="checks">
+<li><label><input type="checkbox" data-k="t-fast"><span><code>fast</code> on the P40 summarises long logs, docs and API specs, and runs compaction</span></label></li>
+<li><label><input type="checkbox" data-k="t-embed"><span><code>embed</code> retrieval pulls the three relevant files instead of twenty</span></label></li>
+<li><label><input type="checkbox" data-k="t-cloud"><span>Send rare one-off huge reads to Claude; keep only the summary locally</span></label></li>
+</ul></div>
+<div><h3>4 · Session habits</h3><ul class="checks">
+<li><label><input type="checkbox" data-k="t-running"><span>Keep Strata running; restarts empty the RAM cache. Warm it with your usual system prompt after a start</span></label></li>
+<li><label><input type="checkbox" data-k="t-handoff"><span>At a natural break, write a short handoff note and start a fresh session from it</span></label></li>
+<li><label><input type="checkbox" data-k="t-slots"><span>Run parallel agents in batch slots; each slot keeps its own conversation warm</span></label></li>
+</ul></div>
+</div>
+<p style="margin-top:14px"><b>How to check:</b> Strata's log shows reused versus freshly read tokens on every turn. Healthy agent sessions reuse most of the prompt and reach the first token in a second or two; a turn that re-reads everything points to one of the cache breakers above.</p>
+</div></section>
+
+<style>
+.eflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0 6px}
+.eflow .st{flex:1 1 130px;background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);padding:10px 12px}
+.eflow .st b{display:block;font:600 16px/1.2 "Space Grotesk",sans-serif;margin-bottom:3px}
+.eflow .st span{font-size:13px;color:var(--mute)}
+.eflow .ar{flex:none;align-self:center;color:var(--acc);font-size:20px}
+@media(max-width:600px){.eflow{flex-direction:column}.eflow .ar{transform:rotate(90deg);align-self:center}.eflow .st{flex:none}}
+#embeddings td:first-child{white-space:nowrap}
+</style>
+<section class="band" id="embeddings"><div class="wrap">
+<h2>Embeddings: find the right three files, not twenty (concept)</h2>
+<p>The same idea as a RAG app, pointed at your code, notes and docs. An embedding model turns text into a vector that captures its meaning, so a question finds related code even with no shared words. It never writes text; it only measures similarity, which keeps it small.</p>
+<div class="eflow" role="list">
+<div class="st" role="listitem"><b>Chunk</b><span>One function, component or note section per piece; include path and name</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st" role="listitem"><b>Embed</b><span>Each chunk becomes a vector, once, at indexing</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st" role="listitem"><b>Store</b><span>LanceDB (no server) or Qdrant</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st" role="listitem"><b>Query</b><span>Hybrid: keywords for exact names, vectors for meaning</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st" role="listitem"><b>Rerank</b><span>Optional second model orders the top 30–50</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st" role="listitem"><b>Hand over</b><span>Only the best few chunks go to the coding model</span></div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:16px">
+<thead><tr><th>Use</th><th>What it does</th><th>Payoff</th></tr></thead>
+<tbody>
+<tr><td>Codebase search</td><td>Kilo Code's indexing splits code with Tree-sitter, embeds each block and gives the agent a <code>codebase_search</code> tool</td><td>2–4K tokens of the right code instead of 30–50K of browsing; faster V100 turns</td></tr>
+<tr><td>Memory vault</td><td>Basic Memory finds notes by meaning; its small built-in model runs on the CPU</td><td>Memory grows without loading everything</td></tr>
+<tr><td>Review packets</td><td>For a diff, pulls related tests, callers and similar components</td><td>The reviewer sees context the diff alone doesn't show</td></tr>
+<tr><td>Docs and API specs</td><td>Retrieves the relevant section of a long spec</td><td>No pasting whole documents into prompts</td></tr>
+</tbody></table></div>
+<div class="two2" style="margin-top:18px">
+<div><h3>Models</h3><ul>
+<li><b>Qwen3-Embedding</b> (0.6B / 4B / 8B, Apache 2.0, 32K context): the best open default as of November 2026; handles code. Start with 4B (~2.5 GB); 8B at Q8 is ~8 GB.</li>
+<li><b>nomic-embed-code:</b> the strongest code-only open model, if code search is the main use.</li>
+<li><b>Qwen3 reranker:</b> add later if results need sharper ordering.</li>
+<li>Served by llama.cpp with <code>--embeddings</code> on an OpenAI-style endpoint; router name <code>embed</code>.</li>
+</ul></div>
+<div><h3>Gotchas</h3><ul>
+<li>Changing the model means re-indexing everything; pick one and keep it.</li>
+<li>Qwen3-Embedding is instruction-aware: give queries a short task prefix, not documents.</li>
+<li>Chunk quality beats model size; exclude <code>node_modules</code>, build output, lockfiles and large fixtures.</li>
+<li>First indexing is a burst of work; after that only changed files are re-embedded and each search is tiny.</li>
+<li>Local embeddings keep code on your machine, but retrieved chunks sent to Claude leave it. See <a href="#secure">Secure access</a> for how cloud tools reach the index.</li>
+</ul></div>
+</div>
+<h3 style="margin-top:22px">Which card should run embeddings</h3>
+<p>Embedding is all prompt reading, with no writing step, so FP16 tensor cores decide speed. That is why the P40 felt slow: no tensor cores and crippled FP16. The same applies to the monitor and summariser jobs.</p>
+<p><b>Rule of thumb:</b> GTX 10 series and the P40 lack fast FP16; the P100 has fast FP16 but no tensor cores; anything from the V100 and RTX 20 series onward has tensor cores, which is what embedding speed depends on.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Card</th><th class="n">Used price</th><th>Fit for embeddings and helper jobs</th></tr></thead>
+<tbody>
+<tr><td>P40 24GB (owned)</td><td class="n">$0</td><td>Slow: no tensor cores, weak FP16. Short-prompt jobs only, or sell</td></tr>
+<tr><td>GTX 1080 / 1080 Ti</td><td class="n">~$100–180</td><td>Skip: same Pascal family as the P40 (the 1080 Ti is the same chip), with crippled FP16 and no tensor cores</td></tr>
+<tr><td>P100 16GB</td><td class="n">~$50–140</td><td>Native FP16 (18.7 TFLOPS), several times the P40, but no tensor cores</td></tr>
+<tr><td><b>V100 16GB SXM2</b></td><td class="n">~$100–150</td><td><b>Best value.</b> Tensor cores, about 6× the P100 on paper; same adapters, build and drivers as your pair</td></tr>
+<tr><td>RTX 2060 12GB</td><td class="n">~$150–200</td><td>Cheapest card with tensor cores (Turing, RTX 20 series); plugs into a normal slot and is on Strata's supported path</td></tr>
+<tr><td>RTX 3060 12GB</td><td class="n">~$280–300</td><td>Easy plug-in alternative with Ampere tensor cores and its own fan</td></tr>
+<tr><td>Tesla T4 16GB</td><td class="n">~$510–580</td><td>Tensor cores at 70 W, low profile; elegant but overpriced here</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:22px">After the first index, the P40 keeps up</h3>
+<p>Once a repo is indexed, saving a file re-embeds only its changed chunks (a few hundred to a couple thousand tokens, about a second on the P40), and each search embeds just the query. Stored vectors don't depend on which card made them.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Job</th><th>Size each time</th><th>Runs on</th></tr></thead>
+<tbody>
+<tr><td>Incremental re-embedding, search queries</td><td>Small, only what's new</td><td>P40 (<code>embed</code>)</td></tr>
+<tr><td>Curator (vault upkeep)</td><td>Scheduled, not time-sensitive</td><td>P40</td></tr>
+<tr><td>First index, big branch switch or refactor, model change</td><td>Whole repo or vault</td><td>V100 pair overnight, <b>same model file</b> as the P40</td></tr>
+<tr><td><code>fast</code> summaries, compaction, review monitor</td><td>A fresh prompt of several thousand tokens every time</td><td>P40 for now; a third V100 if these feel slow</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px"><b>Plan:</b> the P40 keeps <code>embed</code> and the curator. Big re-indexes run on the V100 pair overnight with the identical model, or old and new vectors won't match. A third V100 (~$100–150) is an optional upgrade for the long-prompt jobs, not for embeddings. Basic Memory keeps its CPU model for the vault.</p>
+</div></section>
+
+<style>
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:10px 0 6px}
+.ly{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--acc);padding:14px 16px}
+.ly .k{font-size:13px;color:var(--mute);font-weight:600}
+.ly h3{margin:2px 0 6px;font-size:19px}
+.ly p{margin:0 0 6px;font-size:15px}
+.ly code{font-size:13px}
+</style>
+<section class="band zone" id="memory"><div class="wrap">
+<h2>Memory layer: one context for every model (concept)</h2>
+<p>Keep what's true about you, your projects and your decisions outside any one vendor, on hardware you own. Models become swappable; every tool, cloud or local, reads the same context. Concept only: adopt it in the steps below when it earns its place.</p>
+<div class="layers">
+<div class="ly"><span class="k">Layer 1 · instructions</span><h3>AGENTS.md</h3><p>One per web-app repo: stack, conventions, commands, component patterns. A small global one for your preferences.</p><p><code>CLAUDE.md</code> just imports it for Claude Code.</p></div>
+<div class="ly"><span class="k">Layer 2 · knowledge</span><h3>Markdown vault</h3><p>Notes on projects, decisions, people and a running journal. Obsidian as your view; git or Syncthing to keep machines in step.</p><p>Reached over MCP (Basic Memory or an Obsidian MCP server).</p></div>
+<div class="ly"><span class="k">Layer 3 · procedures</span><h3>Agent Skills</h3><p>Repeatable how-tos as <code>SKILL.md</code> folders ("new dashboard", "weekly report"), an open format most agents now read. One folder, shared by Claude, Codex, VS Code and OpenCode.</p></div>
+<div class="ly"><span class="k">Layer 4 · upkeep</span><h3>Curator on the P40</h3><p>A small local model files the inbox, merges duplicates and turns long sessions into decision notes on a schedule.</p><p>Narrow jobs only; git undoes mistakes.</p></div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:18px">
+<thead><tr><th>Who reads it</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Coding agents (VS Code agent, Kilo Code, OpenCode, Codex, Claude Code)</td><td>Read <code>AGENTS.md</code> and skills from disk; vault through MCP</td></tr>
+<tr><td>Claude Desktop, Hermes, local-model agents</td><td>Local MCP server on the same machine</td></tr>
+<tr><td>claude.ai and ChatGPT on web or phone</td><td>Claude connects from Anthropic's cloud, so a private Tailscale address won't work: a public HTTPS endpoint (Cloudflare Tunnel) with sign-in. See Secure access below</td></tr>
+<tr><td>Claude automations (briefs, triage)</td><td>Write their results into the vault, so local models see them too</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack" style="margin-top:18px">
+<thead><tr><th>Step</th><th>What</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>AGENTS.md</code> in each web-app repo</td><td>Now. Biggest win, near-zero cost; shorter prompts help the V100s</td></tr>
+<tr><td>2</td><td>Small vault for preferences and decisions; procedures as skills</td><td>Now or Phase 1</td></tr>
+<tr><td>3</td><td>MCP bridge for chat apps; Claude automations write to the vault</td><td>Phase 1–2</td></tr>
+<tr><td>4</td><td>Vault + MCP on the UD4 box, <code>embed</code> retrieval and the P40 curator</td><td>Phase 2</td></tr>
+</tbody></table></div>
+<h3 id="secure" style="margin-top:26px">Secure access: private store, one narrow door</h3>
+<p>Never expose the data store itself. The vector index and vault stay private on the UD4 box; one small read-only MCP server answers search requests, and that is all cloud tools ever see.</p>
+<div class="layers">
+<div class="ly"><span class="k">Layer 1 · the data</span><h3>Stays private</h3><p>LanceDB files or Qdrant bound to localhost only. Encrypted disk; vault in git; the index can always be rebuilt.</p><p>Separate collections: <code>code</code>, <code>notes</code>, <code>private</code>. The private one is never offered to cloud tools.</p></div>
+<div class="ly"><span class="k">Layer 2 · the door</span><h3>One narrow MCP server</h3><p>A few tools only, such as <code>search_code</code>, <code>search_notes</code>, <code>get_note</code>, returning short snippets with paths.</p><p>Read-only; any writes go to <code>inbox/</code> for review. Capped results, key and token stripping, every call logged.</p></div>
+<div class="ly"><span class="k">Layer 3 · who gets in</span><h3>Three rings</h3><p>Each ring adds reach and needs stronger sign-in. Table below.</p></div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:14px">
+<thead><tr><th>Who</th><th>How they reach it</th><th>Exposure</th></tr></thead>
+<tbody>
+<tr><td>Tools on the box (local agents, curator)</td><td>Local process or localhost</td><td>None</td></tr>
+<tr><td>Your own devices (Claude Code, VS Code agents, laptop)</td><td><b>Tailscale Serve</b>, inside your private network</td><td>Your devices only</td></tr>
+<tr><td>Cloud tools (claude.ai, Claude mobile, ChatGPT)</td><td><b>Cloudflare Tunnel</b> (outbound only, no open router ports) to an HTTPS address on port 443</td><td>Internet-reachable, so sign-in is mandatory</td></tr>
+</tbody></table></div>
+<div class="two2" style="margin-top:16px">
+<div><h3>Sign-in</h3><ul>
+<li><b>OAuth</b> is best; Claude's custom connectors support it.</li>
+<li><b>Bearer token header</b> is the simpler option.</li>
+<li>One credential per client so each can be revoked alone; rotate and rate-limit.</li>
+<li>Never "No sign in" on a public URL.</li>
+</ul></div>
+<div><h3>Watch-outs</h3><ul>
+<li>Claude reaches connectors from Anthropic's cloud, even from the desktop app, and only on port 443.</li>
+<li>Tailscale <b>Funnel</b> is public, unlike Serve; mixing them up exposes the server without any error.</li>
+<li>Snippets returned to cloud tools leave the machine.</li>
+<li>Retrieved text is data, not instructions; another reason cloud writes only land in <code>inbox/</code>.</li>
+</ul></div>
+</div>
+<p style="margin-top:14px;color:var(--mute);font-size:14px">Avoid tying memory to one vendor's store. Mem0's local OpenMemory server was removed in July 2026 and its MCP is now hosted, a reminder to keep the source of truth in plain files you own.</p>
+</div></section>
+
+<style>
+.rflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:12px 0 4px}
+.rflow .st{flex:1 1 170px;background:var(--bg);border:1px solid var(--line);padding:12px 14px}
+.rflow .st b{display:block;font:600 17px/1.2 "Space Grotesk",sans-serif;margin-bottom:4px}
+.rflow .st span{font-size:14px;color:var(--mute)}
+.rflow .st.w{border-left:4px solid var(--cob)}.rflow .st.m{border-left:4px solid #0f9d74}.rflow .st.r{border-left:4px solid #b26b00}
+.rflow .ar{flex:none;align-self:center;color:var(--acc);font-size:22px}
+@media(max-width:600px){.rflow{flex-direction:column}.rflow .ar{transform:rotate(90deg);align-self:center}.rflow .st{flex:none}}
+.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
+.two2 ul{margin:0;padding-left:20px}.two2 li{margin-bottom:6px}
+#review td:first-child{white-space:nowrap}
+</style>
+<section class="band" id="review"><div class="wrap">
+<h2>Cross-model review: each model checks the other (concept)</h2>
+<p>When a task ends, the P40 condenses what the worker did into a short review packet, and the other model checks it. Different model families tend to miss different things, and a small packet keeps the check cheap.</p>
+<div class="rflow" role="list">
+<div class="st w" role="listitem"><b>Worker</b><span>Claude or Flash-Next does the task: code, files, builds</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st m" role="listitem"><b>Monitor · P40 <code>fast</code></b><span>Reads the router log, diff and test output; runs cheap checks; builds the packet</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st r" role="listitem"><b>Reviewer</b><span>The other model returns findings with severity, file and line, evidence and a fix</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="st w" role="listitem"><b>Fix, then you</b><span>One fix round, one re-check, then it reaches you; tests settle disputes</span></div>
+</div>
+<div class="two2" style="margin-top:18px">
+<div><h3>The review packet</h3><ul>
+<li><b>Verbatim evidence:</b> the original task, the git diff, build, lint and test results.</li>
+<li><b>P40 summary:</b> what the worker tried, dead ends, decisions, anything it flagged as unsure.</li>
+<li><b>Checklist:</b> matches the task, no files outside scope, edge cases and loading/error states, no secrets or debug code.</li>
+<li><b>P40 pre-checks:</b> out-of-scope files, leftover TODOs and <code>console.log</code>s, key-shaped strings.</li>
+</ul></div>
+<div><h3>Which direction</h3><ul>
+<li><b>Flash-Next works, Claude reviews:</b> best value. Local does the heavy lifting; Claude reads only the small packet. The diff goes to the cloud.</li>
+<li><b>Claude works, Flash-Next reviews:</b> a free, private second opinion; good at slips, less likely to catch Claude's deeper mistakes.</li>
+<li><b>Never summary-only:</b> the reviewer always sees the raw diff and test output too.</li>
+</ul></div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:18px">
+<thead><tr><th>Step</th><th>What</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td>1 · Manual</td><td>One script builds the packet (diff, tests, P40 summary) and sends it to the other model; you read the findings</td><td>You run it after a task</td></tr>
+<tr><td>2 · Automatic</td><td>Same script, run for you</td><td>Git hook or the agent's end-of-task hook (Claude Code hooks; a reviewer agent with its own model in Kilo Code)</td></tr>
+<tr><td>3 · Full loop</td><td>The worker applies findings for one round, the reviewer re-checks, then it comes to you</td><td>Automatic, capped at two rounds</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><b>Watch-outs:</b> require evidence and severity to cut noise; ignore style-only findings unless the repo's <code>AGENTS.md</code> asks for them; reviewers treat comments and strings in code as data, not instructions; log recurring findings to the memory vault and promote them into repo rules.</p>
+</div></section>
+
+<style>
+.checks{list-style:none;padding:0;max-width:none;columns:2 380px;column-gap:32px}
+.checks li{break-inside:avoid;margin-bottom:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--cob)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+</style>
+<section class="band zone" id="next"><div class="wrap">
+<h2>Next actions</h2>
+<ul class="checks">
+<li><label><input type="checkbox" data-k="vscode"><span>Point VS Code at the current Strata (built-in Custom Endpoint or Kilo Code)</span></label></li>
+<li><label><input type="checkbox" data-k="coder"><span>Try the Flash-Next Coder build; compare speed and quality</span></label></li>
+<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine</span></label></li>
+<li><label><input type="checkbox" data-k="bench"><span>Run the HP benchmark at 4K / 32K / 128K (UD-IQ4_XS on both)</span></label></li>
+<li><label><input type="checkbox" data-k="ud4"><span>Decide on the UD4 upgrade from the results</span></label></li>
+<li><label><input type="checkbox" data-k="p40"><span>Plan P40 mounting, blower fan and EPS power</span></label></li>
+<li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code></span></label></li>
+<li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; first index on the V100 pair overnight</span></label></li>
+<li><label><input type="checkbox" data-k="agentsmd"><span>Add an <code>AGENTS.md</code> to each web-app repo</span></label></li>
+<li><label><input type="checkbox" data-k="vault"><span>Start a small memory vault; turn repeated how-tos into skills</span></label></li>
+<li><label><input type="checkbox" data-k="index1"><span>Index one web-app repo with Qwen3-Embedding (Kilo Code + LanceDB)</span></label></li>
+<li><label><input type="checkbox" data-k="review1"><span>Try a manual cross-model review on one finished task</span></label></li>
+<li><label><input type="checkbox" data-k="nvlink"><span>Decide on NVLink (water kit or bare board) when dense models matter</span></label></li>
+</ul>
+</div></section>
+
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published Strata, Strata-V100 and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Compiled December 5, 2026.</div></footer>
+
+<script>
+{
+const K='roadmap-checks';let st={};
+try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){st={}}
+for(const b of document.querySelectorAll('.checks input')){
+  b.checked=!!st[b.dataset.k];
+  b.addEventListener('change',()=>{st[b.dataset.k]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}});
+}
+for(const btn of document.querySelectorAll('.copy')){
+  btn.addEventListener('click',async()=>{
+    const t=document.getElementById(btn.dataset.for).textContent;
+    try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Select and copy'}
+    setTimeout(()=>{btn.textContent='Copy router config'},1800);
+  });
+}
+}
+</script>
+</body>
+</html>
