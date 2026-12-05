@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dell 3630 V100 Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: an engineering build and test document for the machine that exists today
+   IDEA a hardware datasheet with a test log: cobalt title strip, spec panels, a fill-in benchmark sheet
+   PICTURE the side-profile cutaway of the Dell 3630 conversion, render beside it
+   COLOUR white ground, black ink, cobalt #1240e0 strip and accents, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT strip with title, verdict and four figures; cutaway wide with render beside; sections below in one 1240px column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e6eaf6);--mute:light-dark(#4b5368,#9ba4bc);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#d5dbef,#27315a);--cob:#1240e0;--acc:light-dark(#1240e0,#86a2ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.zone{background:var(--zone)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
+.site .home{font:600 16px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;text-decoration:none;margin-inline-end:auto}
+.site nav{display:flex;gap:4px;flex-wrap:wrap}
+.site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.site nav a:hover{color:#fff;background:#1c2238}
+.site nav a[aria-current=page]{background:#1240e0;color:#fff}
+.site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
+</style>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../index.html">Overview</a><a href="../ud4/index.html">GA-X99-UD4 build</a><a href="../d3630/index.html" aria-current="page">Dell 3630 build</a><a href="../heatsinks/index.html">Air cooling</a><a href="../cooling/index.html">Water cooling</a></nav></div>
+
+<style>
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:17ch}
+.strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
+.kf div{background:var(--cob);padding:14px 16px}
+.kf b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kf span{font-size:14px;color:#dbe3ff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+.nav a{text-decoration:none;color:var(--ink)}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band strip"><div class="wrap">
+<h1>Dual V100 on the Dell Precision 3630, tuned and benchmarked</h1>
+<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s in the Mac Pro 3,1. Strata's layer split already runs Flash-Next on both cards here, so this machine is the test bed for every tuning step and the baseline against the HP before any money goes into the UD4.</p>
+<div class="kf">
+<div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
+<div><b>64 GB</b><span>DDR4 ECC, dual-channel</span></div>
+<div><b>x16 + x4</b><span>V100 #1 and #2 links</span></div>
+<div><b>41.8 · 2,316</b><span>HP target: gen · prompt tok/s</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">HP benchmark</a><a href="#limits">Bottlenecks</a><a href="#verify">Verify</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
+
+<style>
+.figs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.side{display:grid;gap:18px}
+.facts{background:var(--zone);padding:16px 18px;font-size:15px;margin:0}
+.facts dt{font-weight:600}.facts dd{margin:0 0 10px;color:var(--mute)}
+@media(max-width:760px){.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="layout"><div class="wrap">
+<h2>Same case and GPU bay as the UD4 plan, with the 3630 board below</h2>
+<div class="figs">
+<figure><a href="img/cutaway-3630.jpg"><img src="img/cutaway-3630.jpg" alt="Side cutaway of the Mac Pro 3,1 with two V100 SXM2 modules on server heatsinks in the upper bay, risers down to the Dell Precision 3630 board with a Xeon E-2124 tower cooler, drive cage and Dell R720 power supply on the floor" width="2560" height="1920"></a>
+<figcaption>Rev A cutaway, Dell Precision 3630 variant. Front intake on the left, rear exhaust on the right; drawn to approximate scale. Select to open full size.</figcaption></figure>
+<div class="side">
+<figure><a href="img/render-3630.jpg"><img src="img/render-3630.jpg" alt="Concept render of the open Mac Pro case with two copper-heatsinked V100s above the shelf and the board, CPU cooler and drive cage below" width="1448" height="1086" loading="lazy"></a>
+<figcaption>Concept render of the first-version layout.</figcaption></figure>
+<dl class="facts">
+<dt>Board</dt><dd>Dell Precision 3630, 244 × 244 mm, rotated 180°, I/O at the rear</dd>
+<dt>Shelf</dt><dd>Grommet and riser cut-outs only; the smaller board needs no relief slot</dd>
+<dt>Shared with the UD4 plan</dt><dd>Upper bay, heatsinks, R720 PSU, breakout, PicoPSU, drive cage, airflow</dd>
+</dl>
+</div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:22px">
+<thead><tr><th>Area</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td>Upper bay (~125 mm)</td><td>Both V100 SXM2 modules flat on SXM2-to-PCIe x16 adapters (~171 × 110 mm), #1 in front and #2 behind. Each has a 9 cm split-fin dual-tower server heatsink (P/N 0P306771, 10 copper heatpipes) and an 80 × 15 mm PWM fan pushing air front to back.</td></tr>
+<tr><td>Risers</td><td>90° shielded PCIe 3.0 x16 risers down through the shelf: V100 #1 to the black x16 slot nearest the CPU, V100 #2 to the white x16-length slot (wired x4).</td></tr>
+<tr><td>Board</td><td>Low-profile display GPU in the top short slot at the rear bracket. Xeon E-2124 and tower cooler in the middle; 4× 16GB ECC UDIMM; EPS 8-pin at the bottom-rear.</td></tr>
+<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) for the board.</td></tr>
+<tr><td>Floor</td><td>Dell R720 1100 W server PSU, fan end to the rear, 12-port 6-pin PCIe breakout on its front end; short C14-to-C13 lead from the rear inlet.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band zone" id="parts"><div class="wrap">
+<h2>Build sheet</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Current</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Motherboard</td><td><b>Dell Precision 3630</b></td><td>244 × 244 mm, Intel C246. One CPU x16 slot, one x16-length slot wired x4, one short slot. Four DIMM slots.</td></tr>
+<tr><td>CPU</td><td><b>Xeon E-2124</b> + tower cooler</td><td>4 cores / 4 threads, 3.3/4.3 GHz, 71 W, 16 CPU PCIe lanes, no integrated graphics. Supports ECC.</td></tr>
+<tr><td>RAM</td><td><b>64 GB</b>: 4× Transcend 16GB DDR4-2666 ECC UDIMM</td><td>Dual-channel, about 42.7 GB/s in theory. ECC stays on (all sticks are ECC). The four SK hynix non-ECC sticks are spare until the UD4 build.</td></tr>
+<tr><td>GPUs</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe adapters</td><td>32 GB VRAM. Both run Flash-Next with Strata's layer split.</td></tr>
+<tr><td>GPU slots</td><td>Black x16 → V100 #1; white slot (x4) → V100 #2</td><td>Strata's split works over thin links (the fork's test card ran on Gen3 x2), but the x4 card is slower to load and to stream weights during prompts.</td></tr>
+<tr><td>Display GPU</td><td>Low-profile card in the short slot</td><td>Needed: the E-2124 has no graphics. Optional if headless.</td></tr>
+<tr><td>Power</td><td><b>Dell R720 1100 W</b> + breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's EPS. Check the 3630's main power header: Dell uses its own connector, so plan the matching adapter.</td></tr>
+<tr><td>GPU cooling</td><td>2× 0P306771 heatsinks + 80 mm PWM fans</td><td>Cap GPUs at 200–250 W; V100 memory throttles at 85 °C.</td></tr>
+<tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Strata reads Flash-Next's ~29 GB n-gram table from disk; keep it on NVMe.</td></tr>
+<tr><td>OS / drivers</td><td><b>Linux</b>, driver 580, CUDA 12.x</td><td>Linux pins all expert memory (Windows caps it at 8 GiB). CUDA 13 dropped Volta.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.code{position:relative;margin:10px 0 14px}
+pre{overflow-x:auto;background:var(--zone);border:1px solid var(--line);padding:14px 16px;font-size:14px;line-height:1.5;margin:0}
+.copy{position:absolute;top:8px;right:8px;font:600 14px Inter,sans-serif;min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 28px;margin-top:8px}
+.tips div{border-top:2px solid var(--cob);padding-top:10px}
+.tips b{display:block;margin-bottom:4px}
+</style>
+<section class="band" id="tune"><div class="wrap">
+<h2>V100 tuning that applies on this board</h2>
+<div class="tips">
+<div><b>Run both cards in one Strata instance</b>Each card caches experts for its own layers, so two 16GB cards hold about twice as many as one. In the fork's test the GPU hit rate rose from 73% to 93–98% and generation from 19–22 to 55–58 tok/s.</div>
+<div><b>Mind the x4 slot</b>Try <code>--layer-split auto</code> first; Strata probes each card's link. Then compare explicit splits (the fork used 20/28 and 14/34) and keep whichever gives better prompt speed.</div>
+<div><b>Free VRAM for experts</b>Use int8 KV cache and <code>--prefill 1024</code> (halves the ~1.5 GB prompt buffer per card). Each extra card costs ~2 GB of buffers.</div>
+<div><b>Fit the model to 64 GB</b>The fork's Q2–IQ3 models need 37.6–54.8 GB of RAM plus VRAM, so they fit. UD-IQ4_XS will be tight; try it, since Strata lets the OS file cache hold what the GPUs don't.</div>
+<div><b>Power and heat</b>Cap each card at 200–250 W with <code>nvidia-smi -pl</code>, enable persistence mode, and start each benchmark from a cool idle: one V100 measured 616–967 tok/s on the same prompt depending on heat. Give V100 #2, which breathes #1's exhaust, the lower cap.</div>
+<div><b>Keep the display GPU out</b>Name the V100s with <code>--gpus 0,1</code> (this also enables the CUDA 12 engine) and hide a newer display card with <code>CUDA_VISIBLE_DEVICES</code>.</div>
+</div>
+<h3>Build and launch</h3>
+<div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
+<pre id="cmd1"># upstream Strata, CUDA 12 engine for Volta (Linux, CUDA 12.8)
+cmake -S . -B build -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF \
+  -DCMAKE_CUDA_ARCHITECTURES=70 -DSTRATA_EXPERIMENTAL_SM60=ON
+cmake --build build --target strata -j
+
+# power and persistence, per card
+sudo nvidia-smi -pm 1
+sudo nvidia-smi -i 0 -pl 250
+sudo nvidia-smi -i 1 -pl 220
+
+# Flash-Next across both V100s
+--gpus 0,1 --layer-split auto --spec 2 --prefill 1024   # plus int8 KV cache
+# Strata-V100 fork deployment: STRATA_SPLIT_RING=192</pre></div>
+</div></section>
+
+<section class="band zone" id="engines"><div class="wrap">
+<h2>Engines for this machine</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Workload</th><th>Engine</th><th>Notes on the 3630</th></tr></thead>
+<tbody>
+<tr><td>Flash-Next, closest to the HP</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>UD-IQ4_XS (~4-bit), if it fits in 64 GB + 32 GB.</td></tr>
+<tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Q2_0 to IQ3_S; fits comfortably. Lower answer quality than Q4.</td></tr>
+<tr><td>Dense 27B</td><td>llama.cpp-v100, tensor parallel</td><td>Works, but V100 #2's x4 link through the chipset makes card-to-card traffic slow; expect well below the NVLink figures. Better on the UD4.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.bars{display:grid;gap:14px;margin:6px 0 22px}
+.br{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;font-size:15px}
+.tr{height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
+.tr i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.tr i.lo{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.tr i.hp{background:var(--ink)}
+.br .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+@media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="perf"><div class="wrap">
+<h2>Expect close to the HP on generation at low bit-rates, well behind on long prompts</h2>
+<div class="duo">
+<div><h3>Generation, tok/s</h3><div class="bars" id="gen"></div></div>
+<div><h3>Prompt processing, long context, tok/s</h3><div class="bars" id="pp"></div></div>
+</div>
+<p style="font-size:14px;color:var(--mute)">Black: HP, measured (UD-Q4_K_XL, 131K). Blue: 3630 estimates, the pale part showing the range. The reference two-V100 rig (Ryzen 5 3600, DDR4-3200) measured 64–68 tok/s at Q2_0; the 3630 has less memory bandwidth, four cores and an x4 second link, so its estimates sit lower.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality vs HP</th></tr></thead>
+<tbody>
+<tr><td>HP: RTX 4500 Ada (measured)</td><td class="n">41.8</td><td class="n">2,316</td><td>Q4</td></tr>
+<tr><td><b>3630, fork Q2/IQ3, 2 cards (est.)</b></td><td class="n">45–60</td><td class="n">500–850</td><td>Lower</td></tr>
+<tr><td><b>3630, upstream UD-IQ4_XS, 2 cards (est., if it fits)</b></td><td class="n">28–40</td><td class="n">700–1,000</td><td>About equal</td></tr>
+<tr><td>Reference rig, fork Q2_0, 2 cards (measured)</td><td class="n">64–68</td><td class="n">~977 at 32K</td><td>Lower</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.sheet input{width:100%;min-width:5.5em;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.sheet input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sheet td{vertical-align:middle}
+.sheet td:first-child{white-space:nowrap}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
+</style>
+<section class="band zone" id="bench"><div class="wrap">
+<h2>Benchmark the 3630 and the HP the same way</h2>
+<ol>
+<li><b>Same model file on both machines.</b> Use Unsloth UD-IQ4_XS as the shared test; the HP's 41.8 / 2,316 was at UD-Q4_K_XL, so rerun the HP at UD-IQ4_XS too. Add a fork Q2/IQ3 run on the 3630 for the speed ceiling.</li>
+<li><b>Same Strata version and flags,</b> int8 KV and <code>--spec 2</code>, and record any flag that differs.</li>
+<li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens, no prefix cache. 128K matches the HP screenshot.</li>
+<li><b>Record per run:</b> generation tok/s, prompt tok/s, time to first token, each GPU's power, core and memory temperature, CPU use and RAM use.</li>
+<li><b>Control heat:</b> one warm-up run, then start each measured run from a cool idle; take the median of three.</li>
+</ol>
+<h3>Results sheet</h3>
+<div class="scroll"><table class="sheet stack" id="rs">
+<thead><tr><th>Run</th><th class="n">4K gen</th><th class="n">4K prompt</th><th class="n">32K gen</th><th class="n">32K prompt</th><th class="n">128K gen</th><th class="n">128K prompt</th></tr></thead>
+<tbody></tbody></table></div>
+<button type="button" class="btn" id="clr">Clear sheet</button>
+<p style="font-size:14px;color:var(--mute);margin-top:10px">Numbers you type stay in this browser only. The HP's 128K row is pre-filled from the screenshot.</p>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>Memory bandwidth, cores and the x4 link limit this board</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Area</th><th>Bottleneck?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>System memory (2× DDR4-2666)</td><td><b style="color:var(--warn)">Yes</b></td><td>~42.7 GB/s in theory, the main limit on experts not cached on the GPUs.</td></tr>
+<tr><td>CPU (4 cores, no HT)</td><td>Moderate</td><td>Strata's CPU pool computes experts the GPUs miss while feeding two cards; four threads leave little headroom.</td></tr>
+<tr><td>V100 #2 on x4</td><td>Moderate</td><td>Slower model loading and weight streaming during prompts; likely shares the chipset link with NVMe and SATA.</td></tr>
+<tr><td>RAM capacity (64 GB)</td><td>Moderate</td><td>Fine for Q2–IQ3; tight for UD-IQ4_XS.</td></tr>
+<tr><td>Long prompts on Volta</td><td>Yes vs Ada</td><td>Ada's prompt speed is about double a V100's.</td></tr>
+<tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>Breathes #1's exhaust; throttles first.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band zone" id="verify"><div class="wrap">
+<h2>Check these on the 3630</h2>
+<ul>
+<li><b>Main power:</b> Dell boards use their own main power connector rather than a standard 24-pin. Confirm what the PicoPSU plugs into and get the matching adapter.</li>
+<li><b>Dell front panel and fans:</b> Dell BIOSes can halt at boot without their front-panel, thermal sensor or system fan connected. Keep or adapt them in the Mac Pro case.</li>
+<li><b>Large BAR:</b> if the V100s aren't already detected, look for an above-4G option in the BIOS and update to the latest Dell BIOS.</li>
+<li><b>Heatsink fit:</b> confirm the 0P306771 heatsinks press evenly on the SXM2 modules; generic heatsinks without springs have cracked dies.</li>
+<li><b>Which link the x4 slot uses:</b> <code>nvidia-smi -q | grep -A3 "Link Width"</code> shows each card's width and generation.</li>
+</ul>
+</div></section>
+
+<section class="band" id="upgrades"><div class="wrap">
+<h2>Upgrades, cheapest first</h2>
+<ol>
+<li><b>A 6- or 8-core Xeon for the same socket</b> (E-2176G/E-2186G, or E-2278G/E-2288G if Dell's BIOS supports the E-2200 series): more threads for Strata's CPU pool. Check Dell's CPU list.</li>
+<li><b>128 GB with 4× 32GB DDR4 UDIMMs,</b> if the 3630 supports 32GB modules: room for UD-IQ4_XS and longer context. Check Dell's memory spec.</li>
+<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a>:</b> both cards at x16, quad-channel memory, all 8 sticks for 128 GB, and room for four GPUs. The upper bay, heatsinks and power carry over unchanged.</li>
+</ol>
+</div></section>
+
+<style>
+.checks{list-style:none;padding:0;max-width:none;columns:2 380px;column-gap:32px}
+.checks li{break-inside:avoid;margin-bottom:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--cob)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+footer{font-size:14px;color:var(--mute)}
+footer ul{columns:2 360px;column-gap:32px;max-width:none}
+</style>
+<section class="band zone" id="check"><div class="wrap">
+<h2>Checklist</h2>
+<ul class="checks" id="cl">
+<li><label><input type="checkbox" id="k1"><span>Linux, driver 580, CUDA 12.8 with a compatible GCC.</span></label></li>
+<li><label><input type="checkbox" id="k2"><span>Confirm both V100s are detected and their link widths (x16 and x4).</span></label></li>
+<li><label><input type="checkbox" id="k3"><span>Persistence mode on; power caps set, V100 #2 lower.</span></label></li>
+<li><label><input type="checkbox" id="k4"><span>Model files on NVMe.</span></label></li>
+<li><label><input type="checkbox" id="k5"><span>Build upstream Strata for sm_70 and the Strata-V100 fork.</span></label></li>
+<li><label><input type="checkbox" id="k6"><span>Run Flash-Next with <code>--gpus 0,1 --layer-split auto</code>, int8 KV, <code>--spec 2</code>.</span></label></li>
+<li><label><input type="checkbox" id="k7"><span>Compare auto against explicit layer splits.</span></label></li>
+<li><label><input type="checkbox" id="k8"><span>Try UD-IQ4_XS in 64 GB; fall back to IQ3 if it doesn't fit.</span></label></li>
+<li><label><input type="checkbox" id="k9"><span>Run the benchmark at 4K, 32K and 128K; fill in the results sheet.</span></label></li>
+<li><label><input type="checkbox" id="k10"><span>Rerun the HP at UD-IQ4_XS with the same prompts.</span></label></li>
+<li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load.</span></label></li>
+<li><label><input type="checkbox" id="k12"><span>Share two-V100 split results upstream.</span></label></li>
+</ul>
+</div></section>
+
+<footer class="band" id="sources"><div class="wrap">
+<h2 style="font-size:22px">Sources</h2>
+<ul>
+<li><a href="https://github.com/Niko1221/Strata/blob/main/docs/NVIDIA_V100.md">Upstream Strata V100 guide</a></li>
+<li><a href="https://github.com/jmnargi/Strata-V100">Strata-V100 fork</a> and <a href="https://github.com/jmnargi/Strata-V100/blob/main/docs/MULTI_GPU.md">its multi-GPU guide</a></li>
+<li><a href="https://github.com/1115714829/llama.cpp-v100">llama.cpp-v100</a></li>
+<li><a href="https://raw.githubusercontent.com/Niko1221/Strata/master/docs/MULTI_GPU.md">Upstream Strata multi-GPU docs</a></li>
+<li><a href="https://docs.nvidia.com/cuda/archive/13.3.1/cuda-features-archive/index.html">CUDA 13 dropping Volta</a></li>
+<li>HP benchmark: user's Strata monitor screenshot, Dec 4 2026</li>
+</ul>
+<p style="margin-top:14px">Figures marked est. are estimates; others are published or measured. Layout images are concept drawings. December 2026.</p>
+</div></footer>
+
+<script>
+{
+const gen=[{l:'HP RTX 4500 Ada',a:41.8,b:41.8,c:'hp',v:'41.8'},{l:'3630, fork Q2/IQ3 (est.)',a:45,b:60,c:'',v:'45–60'},{l:'3630, upstream IQ4_XS (est.)',a:28,b:40,c:'',v:'28–40'}];
+const pp=[{l:'HP RTX 4500 Ada',a:2316,b:2316,c:'hp',v:'2,316'},{l:'3630, fork Q2/IQ3 (est.)',a:500,b:850,c:'',v:'500–850'},{l:'3630, upstream IQ4_XS (est.)',a:700,b:1000,c:'',v:'700–1,000'}];
+const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
+draw('gen',gen);draw('pp',pp);
+for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}
+const ck='d3630-checks';let saved={};try{saved=JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){}
+for(const c of document.querySelectorAll('#cl input')){c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(ck,JSON.stringify(saved))}catch(e){}})}
+const runs=['HP, UD-Q4_K_XL','HP, UD-IQ4_XS','3630, UD-IQ4_XS','3630, fork IQ3','3630, fork Q2_0'];
+const cols=['g4','p4','g32','p32','g128','p128'];
+const sk='d3630-results';const pre={'0-g128':'41.8','0-p128':'2316'};
+let res={};try{res=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const body=document.querySelector('#rs tbody');
+const render=()=>{body.innerHTML=runs.map((r,i)=>`<tr><td>${esc(r)}</td>${cols.map(c=>{const k=i+'-'+c;const v=res[k]??pre[k]??'';return `<td class="n"><input id="r${i}${c}" inputmode="decimal" aria-label="${esc(r)} ${c}" value="${esc(v)}" data-k="${k}"></td>`}).join('')}</tr>`).join('')};
+render();
+body.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;res[t.dataset.k]=t.value;try{localStorage.setItem(sk,JSON.stringify(res))}catch(err){}});
+document.getElementById('clr').addEventListener('click',()=>{res={};try{localStorage.removeItem(sk)}catch(e){}render()});
+}
+</script>
+</body>
+</html>

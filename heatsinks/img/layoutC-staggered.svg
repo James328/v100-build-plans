@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1010" width="1600" height="1010" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Staggered V100s with two parallel air lanes, top view</title>
+<desc id="d">Top view of the Mac Pro 3,1 upper bay. V100 #1 sits at the front against the far wall; V100 #2 sits at the rear against the side panel. A divider wall with a short jog between the cards splits the bay into two lanes: lane 1 runs through #1 and then along the far wall beside #2; lane 2 runs along the side panel beside #1 and then through #2. Each card has a push fan at the front grille and an optional pull fan at the rear grille.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,2 L5,5 L0,8" fill="none" stroke="#5b6478" stroke-width="1.4"/></marker><pattern id="perf" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c9ced9"/><circle cx="4" cy="4" r="1.7" fill="#7d8597"/></pattern><pattern id="ov" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffe3e3"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d6336c" stroke-width="2" opacity=".6"/></pattern></defs>
+<rect width="1600" height="1010" fill="#f4f5f8"/>
+<text x="40" y="52" font-size="30" font-weight="700" fill="#1b2233">Staggered cards, two parallel lanes (recommended)</text>
+<text x="40" y="84" font-size="17" fill="#5b6478">Top view of the upper bay · front grille (left) → rear grille (right) · approximate scale, 1 mm ≈ 2 px · interior width ≈ 195 mm assumed from the 206 mm exterior</text>
+<text x="40" y="112" font-size="17" fill="#5b6478">Each card breathes only fresh air; no crossover duct. Push fans at the front grille, optional pull fans at the rear (two per card).</text>
+<rect x="330.0" y="230.0" width="890.0" height="390.0" fill="#fbfbfd"/>
+<rect x="314.0" y="214.0" width="922.0" height="16.0" fill="#c3c8d3"/>
+<rect x="314.0" y="620.0" width="922.0" height="8.0" fill="#dfe2e9" stroke="#9aa3b8"/>
+<rect x="306.0" y="214.0" width="24.0" height="414.0" fill="url(#perf)" stroke="#9aa3b8"/>
+<rect x="1220.0" y="214.0" width="24.0" height="414.0" fill="url(#perf)" stroke="#9aa3b8"/>
+<text x="830.0" y="206.0" font-size="13" fill="#5b6478" text-anchor="middle">far side wall (board side)</text>
+<text x="775.0" y="652.0" font-size="13" fill="#5b6478" text-anchor="middle">removable side panel</text>
+<path d="M374.0,250.0 L1220.0,250.0 L1220.0,406.0 L786.0,406.0 L660.0,438.0 L374.0,438.0 Z" fill="#2f7de1" opacity=".05"/>
+<path d="M374.0,450.0 L660.0,450.0 L786.0,418.0 L1220.0,418.0 L1220.0,616.0 L374.0,616.0 Z" fill="#f08c00" opacity=".05"/>
+<rect x="380.0" y="234.0" width="342.0" height="220.0" fill="#2f6b3a" opacity=".22" stroke="#2f6b3a"/>
+<rect x="450.0" y="254.0" width="200.0" height="180.0" fill="#e6e9f0" stroke="#aab3c4"/>
+<line x1="450.0" y1="264.0" x2="650.0" y2="264.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="274.0" x2="650.0" y2="274.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="284.0" x2="650.0" y2="284.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="294.0" x2="650.0" y2="294.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="304.0" x2="650.0" y2="304.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="314.0" x2="650.0" y2="314.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="324.0" x2="650.0" y2="324.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="334.0" x2="650.0" y2="334.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="344.0" x2="650.0" y2="344.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="354.0" x2="650.0" y2="354.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="364.0" x2="650.0" y2="364.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="374.0" x2="650.0" y2="374.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="384.0" x2="650.0" y2="384.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="394.0" x2="650.0" y2="394.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="404.0" x2="650.0" y2="404.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="414.0" x2="650.0" y2="414.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="450.0" y1="424.0" x2="650.0" y2="424.0" stroke="#aab3c4" stroke-width="1"/>
+<rect x="540.0" y="254.0" width="20.0" height="180.0" fill="#f4f5f8" stroke="#aab3c4"/>
+<circle cx="494.0" cy="274.0" r="4" fill="#c87533"/><circle cx="606.0" cy="274.0" r="4" fill="#c87533"/>
+<circle cx="494.0" cy="308.0" r="4" fill="#c87533"/><circle cx="606.0" cy="308.0" r="4" fill="#c87533"/>
+<circle cx="494.0" cy="342.0" r="4" fill="#c87533"/><circle cx="606.0" cy="342.0" r="4" fill="#c87533"/>
+<circle cx="494.0" cy="376.0" r="4" fill="#c87533"/><circle cx="606.0" cy="376.0" r="4" fill="#c87533"/>
+<circle cx="494.0" cy="410.0" r="4" fill="#c87533"/><circle cx="606.0" cy="410.0" r="4" fill="#c87533"/>
+<text x="550.0" y="349.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="6">V100 #1</text>
+<rect x="794.0" y="396.0" width="342.0" height="220.0" fill="#2f6b3a" opacity=".22" stroke="#2f6b3a"/>
+<rect x="866.0" y="416.0" width="200.0" height="180.0" fill="#e6e9f0" stroke="#aab3c4"/>
+<line x1="866.0" y1="426.0" x2="1066.0" y2="426.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="436.0" x2="1066.0" y2="436.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="446.0" x2="1066.0" y2="446.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="456.0" x2="1066.0" y2="456.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="466.0" x2="1066.0" y2="466.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="476.0" x2="1066.0" y2="476.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="486.0" x2="1066.0" y2="486.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="496.0" x2="1066.0" y2="496.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="506.0" x2="1066.0" y2="506.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="516.0" x2="1066.0" y2="516.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="526.0" x2="1066.0" y2="526.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="536.0" x2="1066.0" y2="536.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="546.0" x2="1066.0" y2="546.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="556.0" x2="1066.0" y2="556.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="566.0" x2="1066.0" y2="566.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="576.0" x2="1066.0" y2="576.0" stroke="#aab3c4" stroke-width="1"/>
+<line x1="866.0" y1="586.0" x2="1066.0" y2="586.0" stroke="#aab3c4" stroke-width="1"/>
+<rect x="956.0" y="416.0" width="20.0" height="180.0" fill="#f4f5f8" stroke="#aab3c4"/>
+<circle cx="910.0" cy="436.0" r="4" fill="#c87533"/><circle cx="1022.0" cy="436.0" r="4" fill="#c87533"/>
+<circle cx="910.0" cy="470.0" r="4" fill="#c87533"/><circle cx="1022.0" cy="470.0" r="4" fill="#c87533"/>
+<circle cx="910.0" cy="504.0" r="4" fill="#c87533"/><circle cx="1022.0" cy="504.0" r="4" fill="#c87533"/>
+<circle cx="910.0" cy="538.0" r="4" fill="#c87533"/><circle cx="1022.0" cy="538.0" r="4" fill="#c87533"/>
+<circle cx="910.0" cy="572.0" r="4" fill="#c87533"/><circle cx="1022.0" cy="572.0" r="4" fill="#c87533"/>
+<text x="966.0" y="511.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="6">V100 #2</text>
+<g><rect x="374.0" y="264.0" width="76.0" height="160.0" rx="4" fill="#20252f"/>
+<line x1="412.0" y1="276.0" x2="412.0" y2="412.0" stroke="#596071" stroke-width="6"/>
+<text x="412.0" y="349.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-90 412.0 344.0)">F1a push</text>
+<rect x="372.0" y="260.0" width="4" height="168.0" fill="#e8590c"/>
+<rect x="448.0" y="260.0" width="4" height="168.0" fill="#e8590c"/>
+</g>
+<g><rect x="374.0" y="456.0" width="76.0" height="160.0" rx="4" fill="#20252f"/>
+<line x1="412.0" y1="468.0" x2="412.0" y2="604.0" stroke="#596071" stroke-width="6"/>
+<text x="412.0" y="541.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-90 412.0 536.0)">F2a push</text>
+<rect x="372.0" y="452.0" width="4" height="168.0" fill="#e8590c"/>
+<rect x="448.0" y="452.0" width="4" height="168.0" fill="#e8590c"/>
+</g>
+<g opacity=".55"><rect x="1114.0" y="240.0" width="76.0" height="160.0" rx="4" fill="#20252f"/>
+<line x1="1152.0" y1="252.0" x2="1152.0" y2="388.0" stroke="#596071" stroke-width="6"/>
+<text x="1152.0" y="325.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-90 1152.0 320.0)">F1b pull</text>
+<rect x="1112.0" y="236.0" width="4" height="168.0" fill="#e8590c"/>
+<rect x="1188.0" y="236.0" width="4" height="168.0" fill="#e8590c"/>
+</g>
+<g opacity=".55"><rect x="1114.0" y="426.0" width="76.0" height="160.0" rx="4" fill="#20252f"/>
+<line x1="1152.0" y1="438.0" x2="1152.0" y2="574.0" stroke="#596071" stroke-width="6"/>
+<text x="1152.0" y="511.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-90 1152.0 506.0)">F2b pull</text>
+<rect x="1112.0" y="422.0" width="4" height="168.0" fill="#e8590c"/>
+<rect x="1188.0" y="422.0" width="4" height="168.0" fill="#e8590c"/>
+</g>
+<path d="M374.0,250.0 L450.0,250.0 L450.0,250.0 L1220.0,250.0" stroke="#1240e0" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374.0,616.0 L1220.0,616.0" stroke="#1240e0" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374.0,444.0 L660.0,444.0 L786.0,412.0 L1220.0,412.0" stroke="#1240e0" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="650.0" y="416.0" width="216.0" height="18.0" fill="url(#ov)" stroke="#d6336c" stroke-width="1"/>
+<path d="M270.0,290.0 L368.0,290.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M456.0,290.0 L644.0,290.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M270.0,390.0 L368.0,390.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M456.0,390.0 L644.0,390.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M656.0,290.0 L1100.0,290.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M656.0,390.0 L750.0,370.0 L1100.0,360.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1196.0,290.0 L1280.0,290.0" stroke="#f08c00" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1196.0,360.0 L1280.0,360.0" stroke="#f08c00" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M270.0,496.0 L368.0,496.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M456.0,496.0 L710.0,496.0 L858.0,496.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M872.0,496.0 L1060.0,496.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1196.0,496.0 L1280.0,496.0" stroke="#f08c00" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M270.0,576.0 L368.0,576.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M456.0,576.0 L710.0,576.0 L858.0,576.0" stroke="#2f7de1" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M872.0,576.0 L1060.0,576.0" stroke="#f08c00" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M1196.0,576.0 L1280.0,576.0" stroke="#f08c00" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<path d="M456.0,470.0 L690.0,470.0 L810.0,446.0 L858.0,446.0" stroke="#2f7de1" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#ah)"/>
+<line x1="1300.0" y1="230.0" x2="1300.0" y2="620.0" stroke="#5b6478" stroke-width="1.4" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="1312.0" y="430.0" font-size="14" fill="#5b6478">≈195</text>
+<line x1="1328.0" y1="250.0" x2="1328.0" y2="412.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="1336.0" y="330.0" font-size="13" fill="#5b6478">lane 1 beside #2 ≈ 80</text>
+<line x1="1328.0" y1="412.0" x2="1328.0" y2="616.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="1336.0" y="514.0" font-size="13" fill="#5b6478">lane 2 ≈ 100</text>
+<line x1="234.0" y1="250.0" x2="234.0" y2="444.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="226.0" y="346.0" font-size="13" fill="#5b6478" text-anchor="end">lane 1 ≈ 97</text>
+<line x1="234.0" y1="444.0" x2="234.0" y2="616.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="226.0" y="530.0" font-size="13" fill="#5b6478" text-anchor="end">lane 2 ≈ 86</text>
+<text x="226.0" y="562.0" font-size="13" fill="#5b6478" text-anchor="end">beside #1</text>
+<line x1="412.0" y1="182.0" x2="412.0" y2="264.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="412.0" cy="182.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="412.0" y="187.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">1</text>
+<line x1="412.0" y1="654.0" x2="412.0" y2="616.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="412.0" cy="654.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="412.0" y="659.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">2</text>
+<line x1="722.0" y1="182.0" x2="722.0" y2="428.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="722.0" cy="182.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="722.0" y="187.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">3</text>
+<line x1="758.0" y1="510.0" x2="758.0" y2="424.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="758.0" cy="510.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="758.0" y="515.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">4</text>
+<line x1="570.0" y1="654.0" x2="570.0" y2="550.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="570.0" cy="654.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="570.0" y="659.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">5</text>
+<line x1="930.0" y1="182.0" x2="930.0" y2="290.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="930.0" cy="182.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="930.0" y="187.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">6</text>
+<line x1="1152.0" y1="182.0" x2="1152.0" y2="240.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="1152.0" cy="182.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1152.0" y="187.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">7</text>
+<line x1="1152.0" y1="654.0" x2="1152.0" y2="586.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="1152.0" cy="654.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1152.0" y="659.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">8</text>
+<line x1="990.0" y1="654.0" x2="990.0" y2="616.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="990.0" cy="654.0" r="14" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="990.0" y="659.0" font-size="14" font-weight="700" fill="#1b2233" text-anchor="middle">9</text>
+<line x1="40" y1="713" x2="1560" y2="713" stroke="#9aa3b8"/>
+<circle cx="54.0" cy="740" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="745" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">1</text>
+<text x="78.0" y="739" font-size="15" font-weight="600" fill="#1b2233">F1a · push fan for V100 #1</text>
+<text x="78.0" y="759" font-size="13" fill="#5b6478">Delta 80×38 at the front grille, far-wall side</text>
+<circle cx="54.0" cy="796" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="801" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">2</text>
+<text x="78.0" y="795" font-size="15" font-weight="600" fill="#1b2233">F2a · push fan for V100 #2</text>
+<text x="78.0" y="815" font-size="13" fill="#5b6478">Delta 80×38 beside F1a; ≈ 80 + 80 mm fits the ≈ 195 mm width</text>
+<circle cx="54.0" cy="852" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="857" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">3</text>
+<text x="78.0" y="851" font-size="15" font-weight="600" fill="#1b2233">Divider wall with jog</text>
+<text x="78.0" y="871" font-size="13" fill="#5b6478">Steps ≈ 15 mm between the cards; rides just above #2's adapter edge</text>
+<circle cx="560.6666666666667" cy="740" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="745" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">4</text>
+<text x="584.6666666666667" y="739" font-size="15" font-weight="600" fill="#1b2233">Heatsink overlap ≈ 9 mm</text>
+<text x="584.6666666666667" y="759" font-size="13" fill="#5b6478">Only this strip lines up; grows if the bay is narrower</text>
+<circle cx="560.6666666666667" cy="796" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="801" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">5</text>
+<text x="584.6666666666667" y="795" font-size="15" font-weight="600" fill="#1b2233">Lane 2 beside #1</text>
+<text x="584.6666666666667" y="815" font-size="13" fill="#5b6478">Fresh air runs past #1 to #2; keep #2's 8-pin cable out of this lane</text>
+<circle cx="560.6666666666667" cy="852" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="857" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">6</text>
+<text x="584.6666666666667" y="851" font-size="15" font-weight="600" fill="#1b2233">Lane 1 beside #2</text>
+<text x="584.6666666666667" y="871" font-size="13" fill="#5b6478">#1 exhaust runs along the far wall to the rear grille</text>
+<circle cx="1067.3333333333335" cy="740" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="745" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">7</text>
+<text x="1091.3333333333335" y="739" font-size="15" font-weight="600" fill="#1b2233">F1b · optional pull fan</text>
+<text x="1091.3333333333335" y="759" font-size="13" fill="#5b6478">Rear of lane 1; matched model and PWM curve</text>
+<circle cx="1067.3333333333335" cy="796" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="801" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">8</text>
+<text x="1091.3333333333335" y="795" font-size="15" font-weight="600" fill="#1b2233">F2b · optional pull fan</text>
+<text x="1091.3333333333335" y="815" font-size="13" fill="#5b6478">Rear of lane 2, centred on V100 #2</text>
+<circle cx="1067.3333333333335" cy="852" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="857" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">9</text>
+<text x="1091.3333333333335" y="851" font-size="15" font-weight="600" fill="#1b2233">Side-panel clearance</text>
+<text x="1091.3333333333335" y="871" font-size="13" fill="#5b6478">Lane 2's outer wall sits ≈ 2 mm inside the panel; check ribs and latch</text>
+<text x="40" y="958" font-size="14" font-weight="600" fill="#1b2233">Airflow</text>
+<line x1="110" y1="953" x2="144" y2="953" stroke="#2f7de1" stroke-width="4" marker-end="url(#ah)"/>
+<text x="154" y="958" font-size="14" fill="#5b6478">fresh air</text>
+<line x1="248.39999999999998" y1="953" x2="282.4" y2="953" stroke="#f08c00" stroke-width="4" marker-end="url(#ah)"/>
+<text x="292.4" y="958" font-size="14" fill="#5b6478">after a V100</text>
+<rect x="409.59999999999997" y="950" width="30" height="6" fill="#1240e0"/><text x="449.59999999999997" y="958" font-size="14" fill="#5b6478">duct wall</text>
+<rect x="539.5999999999999" y="946" width="6" height="14" fill="#e8590c"/><text x="553.5999999999999" y="958" font-size="14" fill="#5b6478">foam gasket</text>
+<rect x="659.5999999999999" y="946" width="30" height="14" fill="url(#ov)" stroke="#d6336c"/><text x="699.5999999999999" y="958" font-size="14" fill="#5b6478">heatsink overlap</text>
+<rect x="829.5999999999999" y="946" width="30" height="14" fill="#20252f" opacity=".55"/><text x="869.5999999999999" y="958" font-size="14" fill="#5b6478">optional fan</text>
+<text x="40" y="988" font-size="14" fill="#5b6478">Assumes ≈ 90 mm-wide heatsinks with fins running front to back (P/N 0P306771 unverified). Four Delta PFC0812DE-class fans can draw ≈ 13 A at full speed: feed them from the 12 V breakout through a fused hub.</text>
+</svg>

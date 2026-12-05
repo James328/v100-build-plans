@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SXM2 Heatsink Handling and Cooling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: an engineering build document, dense and exact
+   IDEA a hardware datasheet: cobalt title strip, spec panels, numbered checks
+   PICTURE the side-profile cutaway of the Mac Pro conversion, render beside it
+   COLOUR white ground, black ink, cobalt #1240e0 strip and accents, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT strip with title, verdict and four figures; cutaway wide with render beside; sections below share one 1240px column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e6eaf6);--mute:light-dark(#4b5368,#9ba4bc);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#d5dbef,#27315a);--cob:#1240e0;--acc:light-dark(#1240e0,#86a2ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.zone{background:var(--zone)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
+.site .home{font:600 16px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;text-decoration:none;margin-inline-end:auto}
+.site nav{display:flex;gap:4px;flex-wrap:wrap}
+.site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.site nav a:hover{color:#fff;background:#1c2238}
+.site nav a[aria-current=page]{background:#1240e0;color:#fff}
+.site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
+</style>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../index.html">Overview</a><a href="../ud4/index.html">GA-X99-UD4 build</a><a href="../d3630/index.html">Dell 3630 build</a><a href="../heatsinks/index.html" aria-current="page">Air cooling</a><a href="../cooling/index.html">Water cooling</a></nav></div>
+
+<style>
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:18ch}
+.strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
+.kf div{background:var(--cob);padding:14px 16px}
+.kf b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kf span{font-size:14px;color:#dbe3ff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+.nav a{text-decoration:none;color:var(--ink)}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+ol,ul{padding-inline-start:1.3em;max-width:80ch}
+li{margin-bottom:6px}
+.warn{border-inline-start:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);padding:12px 16px;margin:6px 0 18px;max-width:80ch}
+.warn p{margin:0}
+.rules{counter-reset:r;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);max-width:none;margin-top:18px}
+.rules li{background:var(--bg);padding:14px 16px;margin:0;counter-increment:r}
+.rules li::before{content:counter(r);display:block;font:600 28px/1 "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:8px}
+.zone .rules li{background:var(--zone)}
+pre{background:var(--zone);border:1px solid var(--line);padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.5;max-width:80ch}
+.band:not(.zone) pre{background:var(--zone)}
+.zone pre{background:var(--bg)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.checks{list-style:none;padding:0;max-width:none;columns:2 380px;column-gap:32px}
+.checks li{break-inside:avoid;margin-bottom:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--cob)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+footer{font-size:14px;color:var(--mute)}
+footer ul{columns:2 360px;column-gap:32px;max-width:none}
+</style>
+
+<header class="band strip"><div class="wrap">
+<h1>SXM2 heatsink handling and cooling</h1>
+<p class="lede">The V100 SXM2 is a bare die with four HBM2 stacks beside it and no metal lid. Even, moderate clamping pressure matters more than hard tightening. NVIDIA publishes no heatsink torque for SXM2, so this plan uses server-maker figures and checks contact before the cards run hot.</p>
+<div class="kf">
+<div><b>0.68–0.90 N·m</b><span>Module-to-adapter screws</span></div>
+<div><b>0.25 → 0.5 N·m</b><span>Plain heatsink screws: start → cap</span></div>
+<div><b>&lt;75 °C</b><span>Core, sustained target</span></div>
+<div><b>&lt;80 °C</b><span>HBM2, sustained target</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#diagram">Layout</a><a href="#printed">Printed ducts</a><a href="#summary">Summary</a><a href="#tools">Tools</a><a href="#handling">Handling</a><a href="#paste">Paste</a><a href="#torque">Torque</a><a href="#imprint">Imprint test</a><a href="#airflow">Airflow</a><a href="#burnin">Burn-in</a><a href="#maint">Maintenance</a><a href="#sources">Sources</a></nav>
+
+<style>
+.hero-fig{margin:0}
+.hero-fig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#f4f5f8}
+.pair{display:grid;gap:14px}
+.pair figure{align-self:start}
+@media(min-width:1100px){.pair{grid-template-columns:1fr 1fr;gap:20px}}
+.hero-fig figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
+</style>
+<section class="band zone" id="diagram"><div class="wrap">
+<h2>Air cooling layouts: stagger the cards so each gets fresh air</h2>
+<p>Three layouts, best first. Default fan: Delta 80×38 PWM (PFC0812DE class) in sealed ducts with foam gaskets; the 80×25 positions in the Option 2 side view can take 80×38 if the depth allows. Test the leading candidates on the Dell 3630 at a 200 W cap and compare V100 #2's memory temperature before cutting the Mac Pro.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layout</th><th>What V100 #2 breathes</th><th>Fans</th><th>Build effort</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><b>1 · Staggered cards (C)</b></td><td>Fresh air only (≈9 mm heatsink overlap at ≈195 mm width)</td><td>2 push, 2 optional pull</td><td>One divider wall with a jog; #2's adapter moved ≈81 mm toward the side panel</td><td>Measured bay width ≥ ≈190 mm. Recommended</td></tr>
+<tr><td>2 · In-line push-pull</td><td>#1's exhaust, plus optional roof bypass</td><td>3 (front, middle, rear)</td><td>Simplest duct</td><td>Bay too narrow to stagger; fallback</td></tr>
+<tr><td>3 · In-line, side-lane air (A / B)</td><td>A: #1 exhaust diluted with fresh air · B: fresh air via crossover</td><td>A: 4 · B: 4</td><td>A: moderate · B: hardest (stacked crossover)</td><td>Cards must stay in line</td></tr>
+</tbody></table></div>
+
+<h3 id="staggered" style="margin-top:36px">Option 1 · Staggered cards, two parallel lanes (recommended)</h3>
+<p>Mount V100 #1 at the front against the far wall and V100 #2 at the rear against the side panel. A divider wall splits the bay into two lanes that never cross: lane 1 runs through #1 and then along the far wall beside #2; lane 2 runs along the side panel beside #1 and then through #2. Both push fans sit side by side at the front grille, and both optional pull fans at the rear.</p>
+<figure class="hero-fig">
+<a href="img/layoutC-staggered.svg"><img src="img/layoutC-staggered.svg" alt="Top view of layout C: V100 #1 at the front against the far wall and V100 #2 at the rear against the side panel. A divider wall with a short jog forms two lanes. Lane 1: push fan F1a, V100 #1, then along the far wall to optional pull fan F1b. Lane 2: push fan F2a, along the side panel beside #1, through V100 #2, to optional pull fan F2b. The heatsinks overlap by only about 9 mm across the width." width="1600" height="1010"></a>
+<figcaption>Approximate scale (1 mm ≈ 2 px). Interior width ≈195 mm is assumed from the 206 mm exterior, and heatsinks are assumed ≈90 mm wide. Click to open full size.</figcaption>
+</figure>
+<div class="duo" style="margin-top:20px">
+<div>
+<h3 style="margin-top:0">Check before building</h3>
+<ul>
+<li><b>Measure the bay width.</b> At ≈195 mm the heatsinks overlap ≈9 mm; at ≈185 mm, ≈20 mm, and part of #2's intake takes #1's exhaust (still better than in line).</li>
+<li><b>Measure the heatsink width.</b> 90 mm is assumed; Dell's C4140 SXM2 heatsink is 160×90 mm, but P/N 0P306771 is unverified.</li>
+<li><b>Side-panel clearance.</b> Lane 2's outer wall sits ≈2 mm inside the panel; check its ribs and latch.</li>
+<li><b>Divider wall.</b> It jogs ≈15 mm between the cards and rides just above #2's adapter edge; notch it around components.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Routing and power</h3>
+<ul>
+<li><b>Risers.</b> #2's riser drops through the shelf ≈80 mm further from the board; still well within a 30 cm riser.</li>
+<li><b>Cables.</b> Run #2's 8-pin through lane 1 or under the shelf, not across lane 2's intake.</li>
+<li><b>Fans.</b> Four Delta PFC0812DE-class fans can draw ≈13 A at full speed. Feed them from the 12 V breakout through a fused hub, not motherboard headers or the PicoPSU, and run one PWM curve.</li>
+<li><b>Test.</b> On the Dell 3630, compare #2's memory temperature at 200 W in this layout against the in-line layout.</li>
+</ul>
+</div>
+</div>
+
+<h3 style="margin-top:36px">Option 2 · Cards in line, push-pull (side view)</h3>
+<figure class="hero-fig">
+<a href="img/pushpull-cutaway.svg"><img src="img/pushpull-cutaway.svg" alt="Side-profile cutaway of the upper bay: an 80x25 mm push fan in front of V100 #1, one 80x38 mm fan between the cards pulling from #1 and pushing into #2, and an 80x25 mm pull fan behind #2, all inside one sealed duct from the front grille to the rear grille, with an optional roof bypass duct feeding fresh air to the middle fan." width="1600" height="920"></a>
+<figcaption>Concept at approximate scale (1 mm ≈ 2 px). Fan positions replace the back-to-back pull/push pair between the cards with one thicker fan. Verify bay height and depth against the measured case before cutting shrouds; test against single-fan cooling first (see <a href="#pushpull">Push-pull option</a>). Click to open full size.</figcaption>
+</figure>
+<h3 id="parallel" style="margin-top:36px">Option 3 · cards in line, side-lane air (layouts A and B)</h3>
+<p>If the cards must stay in line, the ≈80 mm of width beside the adapters lets a second front fan can send fresh air to #2 instead. Layout A dilutes #1's exhaust with a side-lane fan and needs no crossing ducts; layout B fully separates the two streams but needs a stacked crossover duct.</p>
+<figure class="hero-fig">
+<a href="img/parallel-topview.svg"><img src="img/parallel-topview.svg" alt="Two top views of the upper bay. A: a side-lane Delta 80x38 fan at the front grille sends fresh air beside V100 #1 into the plenum before the middle fan, mixing with #1's exhaust. B: a crossover duct swaps #1's exhaust to the side lane and fresh side-lane air into V100 #2's intake, so each card gets only fresh air." width="1600" height="1500" loading="lazy"></a>
+<figcaption>Interior width ≈195 mm is assumed from the Mac Pro 3,1's 206 mm exterior; measure the real bay. Try layout A first: it adds one fan and two duct walls. Compare it on the Dell 3630 against the in-line layout at the same 200 W cap before building B. Click to open full size.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="printed"><div class="wrap">
+<h2>Printable ducts and shrouds (first pass)</h2>
+<p>Parametric models of every duct, sleeve and fan adapter for the three modelled layouts, generated from the dimensions on this page. Treat them as a starting point: measure the bay, heatsinks and fans, edit <code>PARAMS</code> in <code>ducts.py</code>, and regenerate before printing the full set. Layout B (crossover) is not modelled.</p>
+<div class="duo">
+<div>
+<h3 style="margin-top:0">How the parts work</h3>
+<ul>
+<li><b>Fan adapters</b>: a flange for the 80×38 fan's own screws plus a short taper to the heatsink face.</li>
+<li><b>Heatsink sleeves</b>: roof and two side walls, open bottom and ends. They slide over the fins, sit beside the copper base, and the roof seals the gap between the fin towers.</li>
+<li><b>Plenums and lane ducts</b>: closed rectangular tubes that join the pieces. Lane ducts have foot posts with M3 pilot holes for fixing to the shelf.</li>
+<li>Parts butt together; seal every joint with foam tape and wrap it with aluminium tape.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Printing</h3>
+<ul>
+<li><b>Material:</b> PETG minimum; ASA, ABS or PC for sleeves and anything downstream of a heatsink. Not PLA: V100 exhaust can sit near its softening point.</li>
+<li><b>Walls:</b> 2 mm (5 perimeters at 0.4 mm). Infill doesn't matter.</li>
+<li><b>Orientation:</b> tubes standing on an open end, flanges flat, sleeves roof-down. All parts fit a 220 mm bed (largest 186 × 74 × 20 mm and 150 × 84 × 102 mm).</li>
+<li><b>Test-fit first:</b> print one sleeve and one front adapter and try them on a real heatsink before printing the rest.</li>
+</ul>
+<p><a href="downloads/v100-ducts-all.zip" download="v100-ducts-all.zip">Download everything (all layouts, 118 KB zip)</a></p>
+</div>
+</div>
+<h3 style="margin-top:36px">Staggered cards (recommended)</h3>
+<p>Eight parts. Lane 1 (blue, teal, orange, purple) runs through V100 #1 and along the far wall; lane 2 (red, green, gold, light blue) runs past #1 and through V100 #2.</p>
+<div class="pair">
+<figure class="hero-fig">
+<a href="img/ducts-staggered-assembly.jpg"><img src="img/ducts-staggered-assembly.jpg" alt="Rendered assembly of the printed ducts for the Staggered cards (recommended) layout, shown translucent over the heatsinks, fans and adapter boards." width="1760" height="902" loading="lazy"></a>
+</figure>
+<figure class="hero-fig">
+<a href="img/ducts-staggered-parts.jpg"><img src="img/ducts-staggered-parts.jpg" alt="Individual printed parts for the Staggered cards (recommended) layout with their sizes." loading="lazy"></a>
+<figcaption>Lane ducts are split at the jogs so each piece fits a 220 mm bed. <a href="downloads/v100-ducts-staggered.zip" download="v100-ducts-staggered.zip">Download STLs + generator (50 KB zip)</a>.</figcaption>
+</figure>
+</div>
+<h3 style="margin-top:36px">Cards in line, push-pull</h3>
+<p>Seven parts: three fan adapters and transitions, two sleeves, a mid plenum with a roof opening, and the optional roof bypass.</p>
+<div class="pair">
+<figure class="hero-fig">
+<a href="img/ducts-inline-pushpull-assembly.jpg"><img src="img/ducts-inline-pushpull-assembly.jpg" alt="Rendered assembly of the printed ducts for the Cards in line, push-pull layout, shown translucent over the heatsinks, fans and adapter boards." width="1760" height="902" loading="lazy"></a>
+</figure>
+<figure class="hero-fig">
+<a href="img/ducts-inline-pushpull-parts.jpg"><img src="img/ducts-inline-pushpull-parts.jpg" alt="Individual printed parts for the Cards in line, push-pull layout with their sizes." loading="lazy"></a>
+<figcaption>The roof bypass rides on top of the HS1 sleeve and drops into the mid plenum; leave it out to start. <a href="downloads/v100-ducts-inline-pushpull.zip" download="v100-ducts-inline-pushpull.zip">Download STLs + generator (37 KB zip)</a>.</figcaption>
+</figure>
+</div>
+<h3 style="margin-top:36px">Cards in line, side-lane air (layout A)</h3>
+<p>The same in-line parts with a side window in the mid plenum, plus a side-lane duct that carries fresh air from fan FB past V100 #1.</p>
+<div class="pair">
+<figure class="hero-fig">
+<a href="img/ducts-inline-sidelane-assembly.jpg"><img src="img/ducts-inline-sidelane-assembly.jpg" alt="Rendered assembly of the printed ducts for the Cards in line, side-lane air (layout A) layout, shown translucent over the heatsinks, fans and adapter boards." width="1760" height="902" loading="lazy"></a>
+</figure>
+<figure class="hero-fig">
+<a href="img/ducts-inline-sidelane-parts.jpg"><img src="img/ducts-inline-sidelane-parts.jpg" alt="Individual printed parts for the Cards in line, side-lane air (layout A) layout with their sizes." loading="lazy"></a>
+<figcaption>The side window is the main restriction; trim the neck to fit the real gap between the plenum and the lane. <a href="downloads/v100-ducts-inline-sidelane.zip" download="v100-ducts-inline-sidelane.zip">Download STLs + generator (44 KB zip)</a>.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band" id="summary"><div class="wrap">
+<h2>Summary: key numbers and five rules</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Target</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td>SXM2 module to adapter screws</td><td>6–8 lbf-in (0.68–0.90 N·m); inner 4 first, then outer 4, diagonal</td><td>HPE CS-Storm SXM2 procedure</td></tr>
+<tr><td>Heatsink screws, spring-loaded captive</td><td>Turn until the spring stops seat; 2 turns per screw per pass, 1-2-3-4 diagonal</td><td>HPE CS-Storm SXM2 procedure (no torque given)</td></tr>
+<tr><td>Heatsink screws, plain (no springs or stops)</td><td>Start at 0.25 N·m (2.2 lbf-in); never above 0.5 N·m (4.4 lbf-in)</td><td>Dual-V100 homelab build (0.25 N·m); server GPU module specs of 4.5–5 lbf-in as the ceiling</td></tr>
+<tr><td>Tightening passes</td><td>50% → 75% → 100% of target, cross pattern</td><td>NVIDIA developer forum guidance</td></tr>
+<tr><td>Core temperature, sustained</td><td>Under 75 °C (max operating 83 °C, 50% slowdown 87 °C, shutdown 90 °C)</td><td>V100 product brief</td></tr>
+<tr><td>HBM2 temperature, sustained</td><td>Under 80 °C (max operating 85 °C)</td><td>V100 product brief</td></tr>
+<tr><td>Power cap while testing</td><td>150 W first, then 200 W, then 250 W</td><td>Build plan</td></tr>
+</tbody></table></div>
+<ol class="rules">
+<li>Tighten in a cross pattern, a little at a time. Never run one screw down fully before the others.</li>
+<li>Use a torque screwdriver in the 0.1–1 N·m range. Wrist feel is not reliable at these values.</li>
+<li>Do an imprint (paste-spread) test before the first real power-on. It shows whether the heatsink touches the die and all four HBM2 stacks.</li>
+<li>Make the 80 mm fan's air go through the fins, not around them. Seal every gap in the shroud.</li>
+<li>Ramp the power cap in steps and watch memory temperature, especially on V100 #2, which breathes #1's exhaust.</li>
+</ol>
+<div class="warn" style="margin-top:22px"><p>The P/N 0P306771 heatsink could not be found in any public listing. Confirm its hole pattern and fastener type against the SXM2 module before relying on any number here. Known screw-down SXM2 heatsinks for V100 include Dell V383C (PowerEdge C4140) and Dell JNMFW (PowerEdge C4130).</p></div>
+</div></section>
+
+<section class="band zone" id="tools"><div class="wrap">
+<h2>Tools and supplies</h2>
+<div class="warn"><p>Most low-cost "inch-pound" torque screwdrivers start at 10 in-lb (1.13 N·m), above every value in this plan. Do not buy those for this job. The heatsink needs 0.12–0.5 N·m and the module screws 0.68–0.90 N·m.</p></div>
+<h3>Buying list</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Recommended pick</th><th>Approx. price</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Torque driver, low range (heatsink)</td><td><a href="https://cpc.farnell.com/wiha/26865/esd-torque-s-driver-0-1-0-6-nm/dp/TL14832">Wiha TorqueVario-S ESD 0.1–0.6 N·m, part 26865</a></td><td>£100–160 (UK; plain 26888 version <a href="https://cpc.farnell.com/wiha/26888/torque-driver-0-1-0-6nm/dp/TL15206">£101.50 ex VAT</a>)</td><td>Covers every heatsink pass; ±6%; ESD-safe handle; comes with a 1/4" bit holder</td></tr>
+<tr><td>Torque driver, mid range (module screws)</td><td><a href="https://uk.rs-online.com/web/p/torque-screwdrivers/5416191">Wera 7440 Kraftform 0.3–1.2 N·m, part 05074700001</a></td><td>~£89 ex VAT (UK)</td><td>Covers 0.68–0.90 N·m module screws; 0.05 N·m steps; standard 1/4" bits. ESD version: <a href="https://ie.rs-online.com/web/p/torque-screwdrivers/7383576">05074730001</a></td></tr>
+<tr><td>One-tool alternative</td><td><a href="https://lowes.com/pd/Capri-Tools-Digital-Torque-Screwdriver-Dual-Direction-0-88-17-7-in-lbs-10-200-cNm-1-02-20-41-kg-cm/1002326774">Capri Tools CP26000-200 digital, 10–200 cNm</a></td><td>Check stock (out of stock at Lowe's)</td><td>Covers 0.1–2 N·m, but rated ±2% only from 40–200 cNm, so the 0.12–0.25 N·m passes are below its rated band</td></tr>
+<tr><td>Bits</td><td>1/4" hex bits in PH1, PH2, T10 and T15 (Wera or Wiha)</td><td>~$10–20</td><td>Fit both drivers; confirm the screw heads on your adapter and heatsink first</td></tr>
+<tr><td>ESD protection</td><td><a href="https://www.ifixit.com/products/portable-anti-static-mat">iFixit Portable Anti-Static Mat</a> (wrist strap and ground cord included)</td><td>~$35–40</td><td>Grounded work surface plus strap in one kit</td></tr>
+<tr><td>Thermal paste</td><td>Arctic MX-6, 4 g</td><td>~$6–8</td><td>Non-conductive; 4 g covers both cards, the imprint tests and a repaste</td></tr>
+<tr><td>Phase-change pad (optional)</td><td>Honeywell PTM7950 from a reseller that cuts genuine bulk stock (e.g. <a href="https://help.moddiy.com/en/article/questions-about-honeywell-packaging-w1uxve">Moddiy</a>)</td><td>~$10–20</td><td>Holds up better than paste for long hot runs; retail packs with a big red Honeywell logo are not factory packaging</td></tr>
+<tr><td>Cleaning</td><td>99% isopropyl alcohol, lint-free wipes, plastic spudger</td><td>~$15</td><td>Removes old paste without scratching the die</td></tr>
+<tr><td>Measuring</td><td>Digital calipers (150 mm) and a steel straightedge</td><td>~$20–30</td><td>Thermal pad thickness, standoff height, heatsink flatness</td></tr>
+<tr><td>Inspection</td><td>Clip-on phone macro lens or 10x loupe</td><td>~$10–15</td><td>Checks die and HBM2 corners for chips</td></tr>
+<tr><td>Sealing</td><td>Aluminium foil tape and thin closed-cell foam tape</td><td>~$10</td><td>Seals shroud gaps so air goes through the fins</td></tr>
+</tbody></table></div>
+<h3>Budget torque options (one tool, about $75–105)</h3>
+<p>The 0.12 and 0.19 N·m passes only snug the screws evenly; only the final values need a calibrated tool. A single driver covering about 0.25–0.9 N·m (2.2–8 in-lb) is enough.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Driver</th><th>Range</th><th>Price found</th><th>Fit for this plan</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.newegg.com/p/2ZF-00D9-00068">FIRSTINFO H51832</a></td><td>2–12 in-lb (0.23–1.36 N·m), 0.1 in-lb steps, ±6%, calibration certificate</td><td>$95.90 (Newegg)</td><td>Best single budget pick: covers the 0.25 N·m heatsink start, the 0.5 N·m cap and the 6–8 in-lb module screws</td></tr>
+<tr><td><a href="https://www.aih.com/Product/WIMW194">Performance Tool M194</a></td><td>3–15 in-lb (0.34–1.7 N·m), ±5%</td><td>$72–90</td><td>Covers module screws; heatsink must start at 0.34 N·m (3 in-lb) instead of 0.25</td></tr>
+<tr><td><a href="https://homedepot.com/p/Capri-Tools-Certified-1-5-to-6-in-lbs-Precision-Torque-Screwdriver-Set-in-0-05-in-lb-Increments-20175S/305333868">Capri Tools 20175S</a></td><td>1.5–6 in-lb (0.17–0.68 N·m), 0.05 in-lb steps</td><td>$103.40 (Home Depot)</td><td>Covers the whole heatsink range; module screws only at the 6 in-lb minimum</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Avoid uncalibrated mini electric screwdrivers with 0.1–0.5 N·m clutch settings and unbranded kits with no stated accuracy. If the heatsink has spring-loaded shouldered screws, the torque driver is only needed for the module screws.</p>
+<h3>Before you start</h3>
+<ul class="checks" id="cl">
+<li><label><input type="checkbox" id="t1"><span>Torque screwdriver(s) covering 0.25–0.9 N·m, with PH1/PH2/T10/T15 bits as needed</span></label></li>
+<li><label><input type="checkbox" id="t2"><span>Isopropyl alcohol 90%+ and lint-free cloths (not paper towel)</span></label></li>
+<li><label><input type="checkbox" id="t3"><span>Plastic putty knife or old card for old paste</span></label></li>
+<li><label><input type="checkbox" id="t4"><span>Non-conductive paste or PTM7950-type pad</span></label></li>
+<li><label><input type="checkbox" id="t5"><span>Spare thermal pads in the measured thickness</span></label></li>
+<li><label><input type="checkbox" id="t6"><span>Anti-static wrist strap and mat</span></label></li>
+<li><label><input type="checkbox" id="t7"><span>Calipers and a straightedge</span></label></li>
+<li><label><input type="checkbox" id="t8"><span>Macro lens or loupe for die inspection</span></label></li>
+<li><label><input type="checkbox" id="t9"><span>80 mm high-static-pressure fans, 25 or 38 mm thick, if replacing the 80 x 15 mm fans</span></label></li>
+<li><label><input type="checkbox" id="t10"><span>Foam or aluminium tape for shroud gaps</span></label></li>
+<li><label><input type="checkbox" id="t11"><span>Socket cap or anti-static bag for any module out of its adapter</span></label></li>
+</ul>
+</div></section>
+
+<section class="band" id="handling"><div class="wrap">
+<h2>Handling and inspection</h2>
+<p>Inspect both the module and the heatsink before anything is tightened. A chipped die corner or a bent heatsink base will not get better under clamping force.</p>
+<div class="duo">
+<div>
+<h3>Removing an old heatsink</h3>
+<ol>
+<li>Loosen the screws in the reverse of the tightening order, a couple of turns each, in the same diagonal pattern. Do not take one screw out while the others are tight.</li>
+<li>If paste has bonded the heatsink to the die, run the card for a few minutes first to warm and soften it.</li>
+<li>Wiggle the heatsink gently side to side to break the bond, then lift straight up. Do not twist or pry: the module can come up with it and stress the connector.</li>
+</ol>
+<h3>Handling the module</h3>
+<ul>
+<li>Hold the module by its PCB edges. Never touch the SXM2 connector contacts or the die surface.</li>
+<li>Fit socket protective caps whenever the module is out of the adapter.</li>
+<li>Line up the guide pins with pin 1 on the adapter, lower it straight down and do not slide it across the connector.</li>
+</ul>
+</div>
+<div>
+<h3>Inspection checklist</h3>
+<ul>
+<li>Die corners and edges: no chips or cracks (use a loupe or macro photo).</li>
+<li>HBM2 stacks: no cracks, all four present and level with each other.</li>
+<li>Small parts around the die and on the interposer: none missing or bridged by old paste.</li>
+<li>Heatsink base: flat under a straightedge, no light visible under it, no gouges where it meets the die.</li>
+<li>Thermal pads on the heatsink (usually at each end over the power stages): in good condition and stuck down.</li>
+<li>Screw threads and standoffs on the adapter: undamaged, not cross-threaded.</li>
+<li>Fastener type: captive screws with springs and shoulder stops, or plain screws. This decides which torque method you use.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band zone" id="paste"><div class="wrap">
+<h2>Thermal paste must cover the die and all four HBM2 stacks</h2>
+<p>The stacks can sit at a slightly different height from the die, so paste that is too thin or too sparse leaves the memory without contact.</p>
+<div class="duo">
+<div>
+<h3>What to use</h3>
+<ul>
+<li>A non-conductive paste of medium viscosity that resists pump-out at high temperature (Arctic MX-6, or a server grease such as G-751). A PTM7950-type phase-change pad also suits bare-die cards that run hot for long periods.</li>
+<li>No liquid metal. It conducts, and there are exposed components on and around the interposer.</li>
+<li>If the heatsink is new with pre-applied paste or film, use that and add nothing.</li>
+</ul>
+</div>
+<div>
+<h3>How to apply</h3>
+<ol>
+<li>Clean the die, stacks and heatsink base with isopropyl on a cloth that is damp, not dripping. Keep debris off the module. Let it dry.</li>
+<li>Put 5 small dabs in an X pattern across the die and stacks. Do not spread it; the heatsink's pressure spreads it.</li>
+<li>Add a small dab to any HBM2 stack that sits outside the X.</li>
+<li>Lower the heatsink straight down in one move. If it lifts after touching, clean and reapply.</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="torque"><div class="wrap">
+<h2>Torque: start low, check contact, tighten more only if temperatures call for it</h2>
+<p>Under-tightening costs a few degrees and can be fixed. Over-tightening can crack the die or an HBM2 stack and cannot.</p>
+<h3>Step 1: module to adapter (if the module was removed)</h3>
+<ol>
+<li>Start all 8 screws by hand so each is just engaged.</li>
+<li>Tighten the 4 inner screws in a diagonal pattern, then the 4 outer screws in a diagonal pattern.</li>
+<li>Final torque: 6–8 lbf-in (0.68–0.90 N·m) per screw. If the adapter numbers its screw holes, follow its numbers.</li>
+</ol>
+<h3>Step 2: heatsink to module</h3>
+<div class="duo">
+<div>
+<p><b>Spring-loaded captive screws with shoulder stops</b> (OEM server heatsinks). The spring sets the clamping force; torque only seats the screw.</p>
+<ol>
+<li>Start all four screws by hand.</li>
+<li>Turn each one 2 full turns at a time, in the order 1-2-3-4 diagonal, and repeat.</li>
+<li>Stop when each screw meets its shoulder and resistance rises sharply. Check each spring is compressed by the same amount.</li>
+<li>With a torque driver, a final 4–6 lbf-in (0.45–0.68 N·m) seats a shouldered screw. Do not go past the stop.</li>
+</ol>
+</div>
+<div>
+<p><b>Plain screws with no springs or stops</b> (common on generic adapter heatsinks). Torque sets the clamping force directly, so measure it.</p>
+<ol>
+<li>Start all four by hand until the heatsink just touches the paste.</li>
+<li>Pass 1: 0.12 N·m (~1.1 lbf-in), cross pattern.</li>
+<li>Pass 2: 0.19 N·m (~1.7 lbf-in), same pattern.</li>
+<li>Pass 3: 0.25 N·m (~2.2 lbf-in), same pattern.</li>
+<li>Imprint test before going higher. If contact is incomplete, raise in 0.05 N·m steps, re-testing each time; stop at 0.5 N·m (4.4 lbf-in).</li>
+</ol>
+</div>
+</div>
+<h3>Fix these, don't tighten through them</h3>
+<ul>
+<li>The heatsink rocks, or one corner sits higher: a thermal pad is too thick, or a standoff is the wrong height.</li>
+<li>A screw bottoms out before the heatsink is firm: the thread is too short or a washer is missing.</li>
+<li>A screw keeps turning without tightening: the thread is stripped. Replace the screw or insert.</li>
+</ul>
+</div></section>
+
+<section class="band zone" id="imprint"><div class="wrap">
+<h2>Imprint test: 15 minutes, once per card, before the first real run</h2>
+<ol>
+<li>Apply paste and tighten exactly as planned.</li>
+<li>Leave it 5 minutes, then remove the heatsink as described under Handling.</li>
+<li>Photograph both the module and the heatsink base before touching anything.</li>
+<li>Read the imprint with the table below.</li>
+<li>Clean everything, apply fresh paste and do the final mount. Never reuse the test paste.</li>
+</ol>
+<div class="scroll"><table class="stack">
+<thead><tr><th>What you see</th><th>Meaning</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Thin, even, almost see-through layer over the die and all four stacks</td><td>Good contact</td><td>Clean, reapply, remount at the same torque</td></tr>
+<tr><td>Thick paste or untouched dabs on one or more HBM2 stacks</td><td>Stacks not touching</td><td>Check pad thickness and standoffs; then raise torque one step</td></tr>
+<tr><td>Paste thin on one side, thick on the other</td><td>Heatsink tilted</td><td>Re-check tightening order and pad heights; do not just add torque</td></tr>
+<tr><td>Bare metal or a dry patch in the die centre</td><td>Base not flat, or too little paste</td><td>Check flatness; use more paste</td></tr>
+<tr><td>Paste squeezed far beyond the package onto parts</td><td>Too much paste</td><td>Clean thoroughly; use smaller dabs</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="airflow"><div class="wrap">
+<h2>Airflow: the 80 x 15 mm fans are the weakest link in the upper bay</h2>
+<p>Server SXM2 heatsinks have dense fins and depend on fans with high static pressure. NVIDIA staff on its developer forums repeatedly tell V100 owners that workstation cooling usually falls short.</p>
+<div class="duo">
+<div>
+<h3>Fans</h3>
+<ul>
+<li>Use 80 x 25 mm or 80 x 38 mm high-static-pressure PWM fans if they fit the bay's ~125 mm height. Server fans like the Foxconn PVA080G12Q are loud at full speed but have the pressure these fins need.</li>
+<li>Push-pull (a second fan on each heatsink's exhaust side) is the fallback if thicker fans don't fit.</li>
+<li>Fans should default to 100% if the control signal is lost.</li>
+</ul>
+<h3>Shrouds and ducting</h3>
+<ul>
+<li>Cover the whole fin face with no gap between fan and fins. Seal gaps with foam or aluminium tape.</li>
+<li>Keep the bay a closed tunnel from front grille to rear grille; seal mid-shelf openings.</li>
+<li>Give the adapter board's power stages some airflow too, or add a small fan there.</li>
+</ul>
+</div>
+<div>
+<h3>V100 #2 behind V100 #1</h3>
+<p>#2 breathes #1's exhaust, so it runs hotter and throttles first. Options, cheapest first:</p>
+<ol>
+<li>Cap #2 lower than #1 (e.g. 200 W and 225 W). Strata's layer split takes turns, so the loss is small.</li>
+<li>Add a bypass duct bringing fresh front-grille air straight to #2's fan.</li>
+<li>Offset the cards sideways so #2's fan isn't in #1's exhaust.</li>
+<li>Move to water cooling if #2's memory still runs above 80 °C at the cap you want.</li>
+</ol>
+<h3>Fan control</h3>
+<p>The motherboard can't see GPU temperatures, so drive the GPU fans from a script reading <code>nvidia-smi</code>. Run 100% while testing, then a curve on the hotter of core and memory: e.g. 40% below 50 °C rising to 100% at 70 °C.</p>
+</div>
+</div>
+<h3 id="pushpull">Push-pull option</h3>
+<p>A second fan on each heatsink's exhaust side adds static pressure, which dense server fins need. It also cools #1's exhaust, which helps #2 a little. Treat it as a tested upgrade, not the default. The cutaway shows room between the cards and behind #2.</p>
+<div class="duo">
+<div>
+<ul>
+<li><b>Shroud first.</b> Each heatsink has two fin towers. The shroud must enclose both towers and the gap between them, or the extra pressure leaks out the sides.</li>
+<li><b>One tunnel, three fan positions.</b> With the cards in line, #1's pull fan and #2's push fan would sit back to back. Build one sealed duct from front grille to rear grille with fans at the front of #1, between the cards, and behind #2. One thicker fan can fill the middle position.</li>
+<li><b>Compare with thicker fans.</b> A single 80 x 25 or 80 x 38 mm high-static-pressure fan per card may match push-pull with 80 x 15 mm fans, with fewer parts.</li>
+<li><b>Match the fans.</b> Same model, same PWM curve. A faster fan behind a slower one mostly fights it.</li>
+<li><b>Power and noise.</b> Add up the fan current from the labels and feed the fans from the 12 V breakout, not the PicoPSU's 300 W budget. Expect a lot of noise at full speed.</li>
+<li><b>It does not remove #2's preheated air.</b> Keep the lower power cap or bypass duct for #2 as the fallback.</li>
+</ul>
+</div>
+<div>
+<p><b>How to decide, on the Dell 3630 test bed</b></p>
+<ol>
+<li>Build the shrouds as full-length ducts with fan mounts at both ends.</li>
+<li>Run burn-in stage 3 (200 W, 30 min) with one fan per card. Record core and memory temperatures for both cards.</li>
+<li>Add the pull fans, #2 first, and repeat at the same power cap and room temperature.</li>
+<li>Keep the extra fans only if memory drops clearly below 80 °C or a higher power cap becomes usable.</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<section class="band zone" id="burnin"><div class="wrap">
+<h2>First power-on and staged burn-in</h2>
+<p>Run this on the Dell 3630 test bed first; the upper bay and cooling are the same as the UD4 build, so results carry over. Keep a hand near the power switch for the first minute.</p>
+<pre><code>sudo nvidia-smi -pm 1                 # persistence mode
+sudo nvidia-smi -i 0 -pl 150          # start both cards at 150 W
+sudo nvidia-smi -i 1 -pl 150
+nvidia-smi --query-gpu=index,temperature.gpu,temperature.memory,power.draw,clocks.sm,fan.speed,clocks_throttle_reasons.active --format=csv -l 2</code></pre>
+<p>If <code>temperature.memory</code> shows N/A, read the HBM2 value with <code>nvidia-smi -q -d TEMPERATURE</code>.</p>
+<h3>Stages (GPU fans at 100% throughout)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Stage</th><th>Power cap</th><th>Load</th><th>Duration</th><th>Move on when</th></tr></thead>
+<tbody>
+<tr><td>1. Idle</td><td>default</td><td>Desktop or SSH only</td><td>10 min</td><td>Core under 45 °C, cards within 5 °C of each other</td></tr>
+<tr><td>2. Light</td><td>150 W</td><td>Strata or a GPU stress test</td><td>15 min</td><td>Core under 70 °C, memory under 75 °C</td></tr>
+<tr><td>3. Target</td><td>200 W</td><td>Same</td><td>30 min</td><td>Core under 75 °C, memory under 80 °C, no thermal throttle flags</td></tr>
+<tr><td>4. Stretch</td><td>250 W</td><td>Same</td><td>30 min</td><td>Same limits; otherwise settle at 200–225 W</td></tr>
+</tbody></table></div>
+<div class="warn" style="margin-top:18px"><p><b>Stop and power off if:</b> core reaches 83 °C or memory 85 °C; temperature climbs more than ~15 °C in the first 30 seconds of load (no contact, not weak airflow); one card runs 10 °C+ hotter than the other at the same power (on #1 suspect the mount; on #2 check airflow first); a fan stops, or any smell or crackle.</p></div>
+<p>Record the stage 3 and 4 numbers for both cards. They are the baseline for spotting a drying-out paste later.</p>
+</div></section>
+
+<section class="band" id="maint"><div class="wrap">
+<h2>Monitoring and maintenance</h2>
+<ul>
+<li>Log temperatures, power and throttle reasons during long runs; alert if memory passes 80 °C.</li>
+<li>Every 3 months: blow dust out of the fins and the front grille. Dense server fins clog quickly.</li>
+<li>Repaste if, at the same power cap and room temperature, core or memory runs 8–10 °C above the recorded baseline.</li>
+<li>After moving or shipping the case, check the heatsink screws haven't loosened (re-seat; don't add torque beyond the plan).</li>
+<li>Room temperature shows up directly on the cards. Plan for summer.</li>
+<li>With water cooling later, the same rules apply to the blocks: cross pattern, small steps, imprint test, and no copper parts in an aluminium loop.</li>
+</ul>
+</div></section>
+
+<footer class="band zone" id="sources"><div class="wrap">
+<h2 style="font-size:22px">Sources</h2>
+<ul>
+<li><a href="https://hpe.com/psnow/resources/ebooks/a00113939en_us_v2/Remove_and_Install_GPU_and_Heatsink.html">HPE CS-Storm 500NX: Remove and Install GPU Module and Heatsink</a></li>
+<li><a href="https://forums.developer.nvidia.com/t/is-there-a-torque-requirement-for-securing-the-copper-plate-to-the-module-for-heat-dissipation/386913">NVIDIA developer forum: torque for copper plate on module</a></li>
+<li><a href="https://jayakody2000lk.blogspot.com/2026/07/building-dual-v100-ai-workstation-for.html">Building a Dual V100 AI Workstation for Local LLMs</a></li>
+<li><a href="https://bargainhardware.co.uk/media/quick-specs/gpu/Nvidia-Tesla-V100-Specifications.pdf">NVIDIA Tesla V100 PCIe product brief</a></li>
+<li><a href="https://pubs.lenovo.com/sr670-v2/install_the_gpu_to_sxm_gpu_board">Lenovo SR670 V2: install the GPU to the SXM GPU board</a></li>
+<li><a href="https://pubs.lenovo.com/sr675-v3/install_the_sxm_gpu_board">Lenovo SR675 V3: install the SXM GPU board</a></li>
+<li><a href="https://www.dell.com/support/contents/en-us/videos/videoplayer/how-to-replace-gpu-configuration-k-for-poweredge-c4140/6079821973001">Dell PowerEdge C4140 SXM2 GPU replacement</a></li>
+<li><a href="https://forum.level1techs.com/t/looking-for-suggestions-on-sxm2-to-pcie-adapter/251698">Level1Techs: SXM2 to PCIe adapter</a></li>
+<li><a href="https://forums.developer.nvidia.com/t/tesla-v100-sw-thermal-slowdown-active/160924">NVIDIA developer forum: V100 thermal slowdown</a></li>
+<li><a href="https://www.itcreations.com/product/123779">IT Creations: Dell SXM2 heatsink V383C</a> and <a href="https://www.itcreations.com/product/99983">JNMFW</a></li>
+</ul>
+</div></footer>
+
+<script>
+{
+const key='v100-heatsink-tools';let saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+for(const c of document.querySelectorAll('#cl input')){c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}})}
+}
+</script>
+</body>
+</html>

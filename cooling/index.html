@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V100 Water Cooling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: an engineering build document, dense and exact
+   IDEA a hardware datasheet: cobalt title strip, spec panels, numbered checks
+   PICTURE the coolant loop drawn as a flow strip, part by part
+   COLOUR white ground, black ink, cobalt #1240e0 strip and accents, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT strip with title, verdict and four figures; cutaway wide with render beside; sections below share one 1240px column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e6eaf6);--mute:light-dark(#4b5368,#9ba4bc);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#d5dbef,#27315a);--cob:#1240e0;--acc:light-dark(#1240e0,#86a2ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.zone{background:var(--zone)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
+.site .home{font:600 16px/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;text-decoration:none;margin-inline-end:auto}
+.site nav{display:flex;gap:4px;flex-wrap:wrap}
+.site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.site nav a:hover{color:#fff;background:#1c2238}
+.site nav a[aria-current=page]{background:#1240e0;color:#fff}
+.site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
+</style>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../index.html">Overview</a><a href="../ud4/index.html">GA-X99-UD4 build</a><a href="../d3630/index.html">Dell 3630 build</a><a href="../heatsinks/index.html">Air cooling</a><a href="../cooling/index.html" aria-current="page">Water cooling</a></nav></div>
+<style>
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+.strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
+.kf div{background:var(--cob);padding:14px 16px}
+.kf b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kf span{font-size:14px;color:#dbe3ff}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+.nav a{text-decoration:none;color:var(--ink)}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band strip"><div class="wrap">
+<h1>Water cooling the V100 bay: worth it once air hits its limit</h1>
+<p class="lede">The two V100s sit in line, so V100 #2 breathes #1's exhaust and will throttle first. A water loop fixes that and runs quieter. It works the same on the Dell 3630 and the UD4, because both builds share the upper bay. Log temperatures on air first, and switch only if V100 #2 runs hot.</p>
+<div class="kf">
+<div><b>85 °C</b><span>V100 memory throttle point</span></div>
+<div><b>400–500 W</b><span>GPU heat at 200–250 W caps</span></div>
+<div><b>~$230–405</b><span>DIY copper loop, est.</span></div>
+<div><b>$490</b><span>eBay dual kit with NVLink board</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#cutaway">Cutaway</a><a href="#loop">Loop</a><a href="#why">Air vs water</a><a href="#options">Options</a><a href="#parts">DIY parts</a><a href="#rad">Radiator and fit</a><a href="#risks">Risks</a><a href="#decide">Decision</a><a href="#sources">Sources</a></nav>
+
+<style>
+.hero-fig{margin:0}
+.hero-fig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#f4f5f8}
+.hero-fig figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
+</style>
+<section class="band" id="cutaway"><div class="wrap">
+<h2>Where everything goes: water-cooled cutaway</h2>
+<p>Traced from the Rev A UD4 air cutaway, with copper SXM2 blocks in place of the heatsinks. The 240 mm radiator stands behind the front grille in the lower compartment, so the stacked drive cage, breakout board and PSU each move ≈55 mm rearward; the cage keeps both 3.5″ HDDs and both 2.5″ SSDs and sits beside the side panel. The ≈36 mm gap between the adapters is too narrow for the pump, so a mini pump/reservoir lies on its side on V100 #2, the loop's highest point. Hoses are drawn at their real 16 mm outside diameter.</p>
+<figure class="hero-fig">
+<a href="img/water-cutaway.svg"><img src="img/water-cutaway.svg" alt="Side cutaway of the water-cooled Mac Pro 3,1 build, Rev B. Lower compartment: 240 mm radiator with two 120 mm intake fans behind the front grille; stacked drive cage with two 3.5-inch HDDs and two 2.5-inch SSDs, breakout board and R720 PSU each moved about 55 mm rearward; GA-X99-UD4 with SATA ports, PicoPSU, chipset, DIMMs, tower cooler, slots, low-profile GPU and rear I/O. Cables: PCIe 8-pin to both adapters through the gap between the cards, EPS to the CPU, 12 V to the PicoPSU, SATA data and power to the drives, SATA power to the pump, AC from the rear inlet. Upper bay: copper water blocks on both V100s, pump and reservoir on V100 #2, and four 10/16 mm hoses." width="1720" height="1350"></a>
+<figcaption>What changes from Rev A: heatsinks and 80 mm fans out; radiator in; drive cage, breakout board and PSU shift ≈55 mm back (dashed outlines show the Rev A positions); hoses pass through a front grommet and the gap between the cards. About 580 mm of tubing in four runs as drawn; buy 2 m, since the runs also cross the bay's width. Click to open full size.</figcaption>
+</figure>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0 8px}
+.flow .p{flex:1 1 150px;border:1px solid var(--line);background:var(--bg);padding:14px 14px 12px;position:relative}
+.flow .p b{display:block;font:600 17px/1.2 "Space Grotesk",sans-serif;margin-bottom:4px}
+.flow .p span{font-size:14px;color:var(--mute)}
+.flow .p i{position:absolute;top:10px;right:12px;font-style:normal;font-size:13px;color:var(--acc);font-weight:600}
+.flow .ar{flex:none;align-self:center;color:var(--acc);font-size:22px}
+.flow .p.hot{border-color:var(--acc)}
+@media(max-width:600px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);align-self:center}.flow .p{flex:none}}
+</style>
+<section class="band zone" id="loop"><div class="wrap">
+<h2>One series loop for both cards</h2>
+<p>The coolant passes through each block in turn. Both cards then get water within a degree or two of each other, unlike air, where #2 gets air #1 has already heated. Put the reservoir at the highest point you can, so air bubbles collect there.</p>
+<div class="flow" role="list">
+<div class="p" role="listitem"><i>1</i><b>Radiator</b><span>240–360 mm, fans pulling cool air in through the front grille</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>2</i><b>Pump + reservoir</b><span>DDC or D5 combo; fill and bleed point</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>3</i><b>V100 #1 block</b><span>Cold plate over the GPU die and its on-package HBM2</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>4</i><b>V100 #2 block</b><span>Same water, ~1–2 °C warmer</span></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>5</i><b>Back to radiator</b><span>Short runs; tubing stays in the upper bay</span></div>
+</div>
+<p style="color:var(--mute);font-size:14px">The CPU stays on its air tower cooler in both builds.</p>
+</div></section>
+
+<section class="band" id="why"><div class="wrap">
+<h2>What water changes</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Issue</th><th>Air (current plan)</th><th>Water loop</th></tr></thead>
+<tbody>
+<tr><td>V100 #2 inlet temperature</td><td>Breathes #1's exhaust; runs hotter and throttles first</td><td>Both cards see nearly the same coolant temperature</td></tr>
+<tr><td>Memory throttling (85 °C)</td><td>Depends on heatsink contact and fan speed; split power caps to compensate</td><td>Large margin; both cards can share one power cap</td></tr>
+<tr><td>Noise under long runs</td><td>Two 80 × 15 mm fans at high speed</td><td>120 mm radiator fans at low speed</td></tr>
+<tr><td>Heatsink contact on SXM2</td><td>Generic heatsinks report poor contact; risk of cracked dies without springs</td><td>Purpose-made SXM2 blocks with their own mounting hardware</td></tr>
+<tr><td>Cost and work</td><td>Already bought</td><td>~$230–490 more; filling, leak testing, coolant changes</td></tr>
+<tr><td>Speed gain</td><td colspan="2">None at the same clocks. Water only keeps the cards from slowing down when hot, and a hot V100 measured 616 vs 967 tok/s on the same prompt.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band zone" id="options"><div class="wrap">
+<h2>Four ways to do it</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Option</th><th class="n">Cost</th><th>What you get</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td><b>A. Budget DIY copper</b><br>2× AliExpress copper SXM2 blocks</td><td class="n">~$230</td><td>Keeps your SXM2-to-PCIe adapters and risers. Blocks were ~$43–49 each when checked earlier.</td><td>Unbranded; check mounting holes and the HBM2 contact. Long shipping.</td></tr>
+<tr><td><b>B. DIY copper, US stock</b><br>2× generic copper SXM2 blocks from US sellers</td><td class="n">~$405</td><td>Same layout as A. Blocks ~$85–87 each, shipped from the US with 30-day returns.</td><td>Same no-name blocks; Hong Kong listings of similar blocks run $110–150.</td></tr>
+<tr><td><b>C. Premium DIY</b><br>2× Bykski N-TESLA-V100SXM2-32G-SR</td><td class="n">~$790</td><td>One-piece nickel-plated copper, made for SXM2 P100/V100 16GB and 32GB, mounting hardware included.</td><td>Price. Best fit and finish of the options.</td></tr>
+<tr><td><b>D. eBay dual kit</b><br>Shenzhen seller, item 298274912464</td><td class="n">$490</td><td>Dual SXM2 adapter board with built-in NVLink, 2 aluminium blocks, 2× 240 mm radiators and fans.</td><td>No pump listed. Replaces your PCIe adapters, so mounting and risers change. Aluminium: no copper parts in the loop. Listing details are inconsistent; ask the seller first.</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Option D is only worth it if NVLink matters, which means dense 27B models split across both cards with llama.cpp-v100. NVLink doesn't help Flash-Next on Strata.</p>
+</div></section>
+
+<section class="band" id="parts"><div class="wrap">
+<h2>DIY loop parts list</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Pick</th><th class="n">Budget</th><th class="n">US stock</th></tr></thead>
+<tbody>
+<tr><td>GPU blocks (2)</td><td>Copper SXM2 blocks with mounting kit</td><td class="n">$90</td><td class="n">$175</td></tr>
+<tr><td>Pump + reservoir</td><td>Small DDC combo, e.g. Barrow SPD10-T ($65)</td><td class="n">$40</td><td class="n">$65</td></tr>
+<tr><td>Radiator</td><td>240 mm copper, 30–40 mm thick</td><td class="n">$40</td><td class="n">$80</td></tr>
+<tr><td>Fans (2)</td><td>120 mm PWM</td><td class="n">$15</td><td class="n">$20</td></tr>
+<tr><td>Fittings, tubing, coolant</td><td>G1/4 compression or barbs, soft tubing, pre-mix coolant, drain valve</td><td class="n">$45</td><td class="n">$65</td></tr>
+<tr><td><b>Total, est.</b></td><td></td><td class="n"><b>~$230</b></td><td class="n"><b>~$405</b></td></tr>
+</tbody></table></div>
+<p style="margin-top:14px;color:var(--mute);font-size:14px">Block and pump prices were checked on Dec 4–5, 2026. The radiator, fan and fittings figures are typical prices, not specific listings.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.two ul{margin:0;padding-left:20px}.two li{margin-bottom:8px}
+</style>
+<section class="band zone" id="rad"><div class="wrap">
+<h2>Radiator size and where it fits</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Sizing</h3>
+<ul>
+<li>Two V100s at 200–250 W each put 400–500 W into the loop.</li>
+<li>A common rule for quiet loops is about 100–150 W per 120 mm of radiator. That points to 360 mm, or a 240 mm with fans run faster.</li>
+<li>Capping both cards at 200 W (400 W total) makes a thick 240 mm workable. Expect the V100 to lose little speed at that cap.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Places to try in the Mac Pro 3,1 (measure first)</h3>
+<ul>
+<li><b>Front of the upper bay</b>, behind the intake grille: the bay is only ~125 mm tall, so a single 120 mm radiator fits upright; a 240 mm would have to lie flat and compete with the GPUs for space.</li>
+<li><b>Front of the lower compartment</b>, standing upright: a 240 mm radiator is ~273 mm long and the compartment is ~301 mm tall. The drive cage would have to move.</li>
+<li><b>Outside the case</b> on the rear, through grommeted holes: easiest fit and the coolest air, but less tidy.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap">
+<h2>Risks and how to handle them</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Risk</th><th>Why it matters here</th><th>Handle it by</th></tr></thead>
+<tbody>
+<tr><td>Leaks</td><td>The GPU bay sits <b>above</b> the motherboard; a drip goes through the shelf cut-outs onto the board.</td><td>Leak-test for 24 hours with only the pump running (jumper the PSU, nothing else powered). Put drip loops before the shelf pass-throughs and paper towel under the fittings on first fill.</td></tr>
+<tr><td>Mixed metals</td><td>Aluminium and copper in one loop corrode.</td><td>Kit D: aluminium only. DIY: copper, brass or nickel only; use coolant with corrosion inhibitor.</td></tr>
+<tr><td>Block fit on SXM2</td><td>Uneven pressure can crack the GPU or HBM2 dies.</td><td>Use the block's own springs and screws; tighten in a cross pattern; run the <a href="../heatsinks/index.html#imprint">imprint test</a> to check the paste covers the die and all four HBM2 stacks.</td></tr>
+<tr><td>Upkeep</td><td>A DGX Station owner found a V100 copper block clogged with oxidation after years of use.</td><td>Change coolant every 12–18 months; look into the reservoir for cloudiness.</td></tr>
+<tr><td>Pump failure</td><td>No flow means fast overheating.</td><td>Connect the pump tach to a fan header and set an alarm; keep the GPU power caps on.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.dec{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:none}
+.dec li{border-left:4px solid var(--acc);background:var(--bg);padding:12px 16px}
+.dec b{display:block;margin-bottom:2px}
+</style>
+<section class="band zone" id="decide"><div class="wrap">
+<h2>Decide with the 3630 benchmark temperatures</h2>
+<p>The <a href="../d3630/index.html#bench">HP benchmark on the 3630</a> already logs each card's memory temperature. Use the 128K runs, which are the longest sustained load.</p>
+<ol class="dec">
+<li><b>V100 #2 memory stays under ~80 °C at 220–250 W</b>Stay on air. Keep the split power caps.</li>
+<li><b>V100 #2 runs 80–85 °C, or speed drops between runs</b>Try air fixes first: re-check paste and mounting, then a bypass duct to #2, staggering the cards, or a 200 W cap on #2 (see <a href="../heatsinks/index.html#airflow">Air cooling</a>). Go to option A or B if that isn't enough.</li>
+<li><b>Throttling even at 200 W, or the fan noise is too much</b>DIY copper loop (A or B). It moves to the UD4 build unchanged.</li>
+<li><b>You also want dense 27B models over NVLink</b>Consider kit D, after asking the seller about the pump and how the board connects to the host.</li>
+</ol>
+</div></section>
+
+<style>footer{font-size:14px;color:var(--mute)}footer ul{columns:2 360px;column-gap:32px;max-width:none}</style>
+<footer class="band" id="sources"><div class="wrap">
+<h2 style="font-size:22px">Sources</h2>
+<ul>
+<li><a href="https://www.ebay.com/itm/298274912464">eBay: Tesla V100 SXM2 dual water cooling kit (item 298274912464)</a></li>
+<li><a href="https://www.aliexpress.us/item/3256810257025917.html">AliExpress: copper SXM2 water block</a> (price from earlier check)</li>
+<li><a href="https://www.neweggbusiness.com/p/9B-1WK-01BK-00HU6">Newegg Business: copper V100/A100 SXM2 block, US stock</a></li>
+<li><a href="https://www.newegg.ca/p/1WK-01BK-00KB1">Newegg: similar SXM2 block, Hong Kong</a></li>
+<li><a href="https://www.newegg.com/p/37B-000W-003Z4">Newegg: Bykski N-TESLA-V100SXM2-32G-SR</a></li>
+<li><a href="https://www.newegg.com/p/37B-007P-00030">Newegg: Barrow SPD10-T pump/reservoir combo</a></li>
+<li><a href="https://forums.developer.nvidia.com/t/nvidia-dgx-station-v100-one-gpu-gets-very-hot-after-booting/292713">NVIDIA forums: DGX Station V100 block clogged with oxidation</a></li>
+<li><a href="https://github.com/jmnargi/Strata-V100">Strata-V100 fork (heat and prompt-speed note)</a></li>
+</ul>
+</div></footer>
+</body>
+</html>

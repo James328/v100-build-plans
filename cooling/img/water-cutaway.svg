@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1350" width="1720" height="1350" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Water-cooled dual V100 in a Mac Pro 3,1: side cutaway (Rev B)</title>
+<desc id="d">Side cutaway of the Mac Pro 3,1 dual-V100 build traced from the Rev A air cutaway, converted to water cooling. Lower compartment: 240 mm radiator with two 120 mm intake fans behind the front grille; stacked drive cage with two 3.5-inch HDDs and two 2.5-inch SSDs, breakout board and R720 PSU each moved about 55 mm rearward; GA-X99-UD4 with SATA ports, PicoPSU, chipset, DIMMs, tower cooler, slots and rear I/O. Cables: PCIe 8-pin to both adapters, EPS to the CPU, 12 V to the PicoPSU, SATA data and power to the drives, AC from the rear inlet. Upper bay: copper SXM2 blocks on both V100 adapters, a mini DDC pump and reservoir lying on V100 #2, and four 10/16 mm hoses.</desc>
+<defs><pattern id="perf" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#d3d7df"/><circle cx="3.5" cy="3.5" r="1.4" fill="#808899"/></pattern><pattern id="radfin" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#cfd4dc"/><line x1="0" y1="0" x2="0" y2="4" stroke="#9aa2b1" stroke-width="1"/></pattern><pattern id="psu" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#2c3038"/><circle cx="3" cy="3" r="1.3" fill="#191c21"/></pattern><linearGradient id="res" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9cc8f5"/><stop offset=".5" stop-color="#d9ecff"/><stop offset="1" stop-color="#8bbcf0"/></linearGradient><linearGradient id="nickel" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eceff3"/><stop offset="1" stop-color="#b9c0cc"/></linearGradient><linearGradient id="shell" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6e8ed"/><stop offset="1" stop-color="#d6d9e0"/></linearGradient><marker id="chev" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1,1 L8,5 L1,9" fill="none" stroke="context-stroke" stroke-width="2"/></marker><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,2 L5,5 L0,8" fill="none" stroke="#5b6478" stroke-width="1.4"/></marker></defs>
+<rect width="1720" height="1350" fill="#f4f5f8"/>
+<text x="40" y="50" font-size="30" font-weight="700" fill="#1b2233">Water-cooled dual Tesla V100 SXM2 in a Mac Pro 3,1 (A1186) · GA-X99-UD4 variant</text>
+<text x="40" y="82" font-size="17" fill="#5b6478">Side-profile cutaway · front intake (left) → rear exhaust (right) · exterior 511 H × 475 D × 206 W mm · traced from Rev A, 1 mm ≈ 1.5 px · hoses drawn at their real 16 mm outside diameter</text>
+<path d="M473.0,921.0 Q473.0,939.0 491.0,939.0 L525.5,939.0 Q540.5,939.0 540.5,924.0 L540.5,918.0 L1118.0,918.0 L1118.0,924.0 Q1118.0,939.0 1133.0,939.0 L1167.5,939.0 Q1185.5,939.0 1185.5,921.0 L1185.5,193.5 Q1185.5,172.5 1164.5,172.5 L1130.0,172.5 Q1118.0,172.5 1118.0,184.5 L1118.0,217.5 Q1118.0,229.5 1106.0,229.5 L552.5,229.5 Q540.5,229.5 540.5,217.5 L540.5,184.5 Q540.5,172.5 528.5,172.5 L494.0,172.5 Q473.0,172.5 473.0,193.5 Z" fill="url(#shell)" stroke="#9aa1b0" stroke-width="2"/>
+<rect x="498.5" y="238.5" width="661.5" height="664.5" fill="#eef0f4" stroke="#b7bdc9"/>
+<rect x="500.0" y="243.0" width="658.5" height="657.0" fill="#fafbfd"/>
+<rect x="474.5" y="243.0" width="25.5" height="660.0" fill="url(#perf)" stroke="#a7aebb"/>
+<rect x="1158.5" y="243.0" width="25.5" height="660.0" fill="#e3e6ec" stroke="#a7aebb"/>
+<rect x="1161.5" y="261.0" width="19.5" height="636.0" fill="url(#perf)"/>
+<rect x="500.0" y="433.5" width="658.5" height="7.5" fill="#c3c8d2" stroke="#a7aebb"/>
+<rect x="536.0" y="432.5" width="27.0" height="9.5" fill="#fafbfd"/>
+<rect x="794.0" y="432.5" width="48.0" height="9.5" fill="#fafbfd"/>
+<rect x="993.5" y="432.5" width="18.0" height="9.5" fill="#fafbfd"/>
+<rect x="1076.0" y="432.5" width="18.0" height="9.5" fill="#fafbfd"/>
+<rect x="501.5" y="433.5" width="12.0" height="13.5" fill="#c3c8d2" stroke="#a7aebb"/>
+<rect x="789.5" y="430.5" width="366.0" height="457.5" fill="#15181e" rx="3"/>
+<line x1="795.5" y1="442.5" x2="1149.5" y2="442.5" stroke="#e0565b" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="849.5" y="456.5" font-size="10" fill="#f0a0a3">↑ ≈ 8 mm into shelf relief slot</text>
+<circle cx="800.0" cy="445.5" r="3.5" fill="#6a7080"/>
+<circle cx="965.0" cy="445.5" r="3.5" fill="#6a7080"/>
+<circle cx="1145.0" cy="445.5" r="3.5" fill="#6a7080"/>
+<circle cx="1145.0" cy="660.0" r="3.5" fill="#6a7080"/>
+<circle cx="1145.0" cy="877.5" r="3.5" fill="#6a7080"/>
+<circle cx="965.0" cy="877.5" r="3.5" fill="#6a7080"/>
+<circle cx="800.0" cy="877.5" r="3.5" fill="#6a7080"/>
+<rect x="824.0" y="475.5" width="94.5" height="156.0" fill="#0b0d11" stroke="#262a33" rx="4"/>
+<line x1="833.0" y1="507.0" x2="908.0" y2="529.5" stroke="#e3a33b" stroke-width="5"/>
+<line x1="833.0" y1="549.0" x2="908.0" y2="571.5" stroke="#e3a33b" stroke-width="5"/>
+<rect x="789.5" y="484.5" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="789.5" y="502.5" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="789.5" y="522.0" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="789.5" y="540.0" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="789.5" y="559.5" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="789.5" y="577.5" width="13.5" height="9.0" fill="#2f6fe0"/>
+<rect x="1073.0" y="498.0" width="36.0" height="4.5" fill="#454b57"/>
+<rect x="1073.0" y="555.0" width="36.0" height="4.5" fill="#454b57"/>
+<rect x="1073.0" y="616.5" width="36.0" height="4.5" fill="#454b57"/>
+<rect x="974.0" y="588.0" width="135.0" height="4.5" fill="#454b57"/>
+<text x="1017.5" y="604.5" font-size="10" fill="#e6eaf6" text-anchor="middle">PCIE_4 · leave empty</text>
+<rect x="974.0" y="519.0" width="138.0" height="13.5" fill="#c5cad4" rx="2"/>
+<text x="1043.0" y="526.0" font-size="10" fill="#1b2233" text-anchor="middle">PCIE_2 · x16 → V100 #2</text>
+<rect x="974.0" y="627.0" width="138.0" height="13.5" fill="#c5cad4" rx="2"/>
+<text x="1043.0" y="634.0" font-size="10" fill="#1b2233" text-anchor="middle">PCIE_1 · x16 → V100 #1</text>
+<rect x="930.5" y="457.5" width="225.0" height="19.5" fill="#4a505c" rx="2"/>
+<text x="950.0" y="471.0" font-size="11" fill="#eef1f7">LP GPU</text>
+<rect x="1118.0" y="460.5" width="33.0" height="12.0" fill="#5f6673"/>
+<rect x="1160.0" y="474.0" width="19.5" height="18.0" fill="#c3c8d2" stroke="#a7aebb"/>
+<rect x="1160.0" y="504.0" width="19.5" height="18.0" fill="#c3c8d2" stroke="#a7aebb"/>
+<rect x="1160.0" y="532.5" width="19.5" height="18.0" fill="#c3c8d2" stroke="#a7aebb"/>
+<rect x="1161.5" y="624.0" width="15.0" height="9.0" fill="#454b57"/>
+<rect x="1161.5" y="640.5" width="15.0" height="9.0" fill="#454b57"/>
+<rect x="1161.5" y="655.5" width="15.0" height="15.0" fill="#454b57"/>
+<rect x="1161.5" y="681.0" width="15.0" height="9.0" fill="#454b57"/>
+<rect x="1161.5" y="696.0" width="15.0" height="9.0" fill="#454b57"/>
+<rect x="1161.5" y="717.0" width="15.0" height="13.5" fill="#454b57"/>
+<circle cx="1169.0" cy="750.0" r="3.5" fill="#454b57"/>
+<circle cx="1169.0" cy="763.5" r="3.5" fill="#454b57"/>
+<rect x="834.5" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="845.75" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="857.0" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="868.25" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="1038.5" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="1049.75" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="1061.0" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="1072.25" y="657.0" width="6.75" height="205.5" fill="#2f7d3a"/>
+<rect x="917.0" y="690.0" width="120.0" height="121.5" fill="#dde1e7" stroke="#a6adb9" rx="3"/>
+<circle cx="977.0" cy="750.0" r="52.5" fill="#1f2a3b"/>
+<line x1="977.0" y1="750.0" x2="1027.711105880176" y2="736.4120001321177" stroke="#7d8597" stroke-width="2"/>
+<line x1="977.0" y1="750.0" x2="990.5879998678823" y2="699.2888941198239" stroke="#7d8597" stroke-width="2"/>
+<line x1="977.0" y1="750.0" x2="939.8768939877062" y2="712.8768939877062" stroke="#7d8597" stroke-width="2"/>
+<line x1="977.0" y1="750.0" x2="926.2888941198239" y2="763.5879998678823" stroke="#7d8597" stroke-width="2"/>
+<line x1="977.0" y1="750.0" x2="963.4120001321177" y2="800.7111058801761" stroke="#7d8597" stroke-width="2"/>
+<line x1="977.0" y1="750.0" x2="1014.1231060122938" y2="787.1231060122938" stroke="#7d8597" stroke-width="2"/>
+<circle cx="977.0" cy="750.0" r="13.5" fill="#4a505c"/>
+<text x="977.0" y="822.0" font-size="11" font-weight="600" fill="#eef1f7" text-anchor="middle">Xeon E5-2690 v4 + cooler</text>
+<rect x="998.0" y="868.5" width="19.5" height="12.0" fill="#f4f5f8" stroke="#888"/>
+<rect x="768.5" y="663.0" width="24.0" height="82.5" fill="#2f7a3f" stroke="#1e4a27"/>
+<rect x="789.5" y="666.0" width="15.0" height="78.0" fill="#f2f3f6" stroke="#9aa2b1"/>
+<rect x="774.5" y="723.0" width="12.0" height="15.0" fill="#15181e"/>
+<path d="M650.0,429.0 L1002.5,429.0 L1002.5,628.5" fill="none" stroke="#b8bfcc" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M950.0,426.0 L1085.0,426.0 L1085.0,520.5" fill="none" stroke="#b8bfcc" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="501.5" y="687.0" width="37.5" height="180.0" rx="4" fill="#20252f"/>
+<rect x="514.5" y="759.0" width="11.5" height="36" rx="4" fill="#596071"/>
+<path d="M505.5,702.0 L535.0,718.0" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,738.0 L535.0,754.0" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,774.0 L535.0,790.0" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,810.0 L535.0,826.0" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,846.0 L535.0,862.0" stroke="#596071" stroke-width="3"/>
+<rect x="501.5" y="499.5" width="37.5" height="180.0" rx="4" fill="#20252f"/>
+<rect x="514.5" y="571.5" width="11.5" height="36" rx="4" fill="#596071"/>
+<path d="M505.5,514.5 L535.0,530.5" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,550.5 L535.0,566.5" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,586.5 L535.0,602.5" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,622.5 L535.0,638.5" stroke="#596071" stroke-width="3"/>
+<path d="M505.5,658.5 L535.0,674.5" stroke="#596071" stroke-width="3"/>
+<rect x="539.0" y="478.5" width="45.0" height="415.5" fill="url(#radfin)" stroke="#7a8293" stroke-width="2"/>
+<rect x="539.0" y="478.5" width="45.0" height="24.0" fill="#2a2e36"/>
+<rect x="539.0" y="870.0" width="45.0" height="24.0" fill="#2a2e36"/>
+<rect x="539.5" y="448.5" width="20" height="30.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="536.5" y="469.5" width="26" height="7.5" fill="#5b616e"/>
+<rect x="560.5" y="462.0" width="20" height="16.5" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="570.5" y="462.0" width="21.0" height="21.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="588.5" y="648.0" width="229.5" height="163.5" fill="#e3e6ec" stroke="#9aa2b1" stroke-width="2" rx="4" opacity=".96"/>
+<rect x="594.5" y="655.5" width="220.5" height="37.5" fill="#6b7180" rx="3"/>
+<text x="704.0" y="679.0" font-size="11" fill="#eef1f7" text-anchor="middle">3.5″ HDD</text>
+<rect x="594.5" y="700.5" width="220.5" height="37.5" fill="#6b7180" rx="3"/>
+<text x="704.0" y="724.0" font-size="11" fill="#eef1f7" text-anchor="middle">3.5″ HDD</text>
+<rect x="594.5" y="747.0" width="150.0" height="12.0" fill="#1f232b" rx="2"/>
+<text x="669.5" y="757.0" font-size="10" fill="#eef1f7" text-anchor="middle">2.5″ SSD</text>
+<rect x="594.5" y="769.5" width="150.0" height="12.0" fill="#1f232b" rx="2"/>
+<text x="669.5" y="779.5" font-size="10" fill="#eef1f7" text-anchor="middle">2.5″ SSD</text>
+<rect x="506.0" y="648.0" width="229.5" height="163.5" fill="none" stroke="#b6bcc8" stroke-dasharray="6 4" rx="4"/>
+<rect x="506.0" y="837.0" width="61.5" height="55.5" fill="none" stroke="#b6bcc8" stroke-dasharray="6 4"/>
+<rect x="650.0" y="835.5" width="348.0" height="57.0" fill="url(#psu)" stroke="#111" rx="4"/>
+<rect x="977.0" y="843.0" width="18.0" height="42.0" fill="#0f1115"/>
+<text x="810.5" y="868.5" font-size="12" fill="#e6eaf6" text-anchor="middle">R720 1100 W PSU · 230 × 81 × 40</text>
+<rect x="588.5" y="837.0" width="61.5" height="55.5" fill="#2f7a3f" stroke="#1e4a27"/>
+<rect x="593.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<rect x="602.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<rect x="611.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<rect x="620.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<rect x="629.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<rect x="638.0" y="831.0" width="7.5" height="7.5" fill="#15181e"/>
+<path d="M596.0,831.0 L596.0,817.5 L821.0,817.5 L821.0,450.0 L821.0,430.5 L590.0,430.5 L567.5,430.5 L567.5,420.0" fill="none" stroke="#3a3424" stroke-width="7.2" stroke-linejoin="round"/>
+<path d="M596.0,831.0 L596.0,817.5 L821.0,817.5 L821.0,450.0 L821.0,430.5 L590.0,430.5 L567.5,430.5 L567.5,420.0" fill="none" stroke="#f2c230" stroke-width="4.7" stroke-linejoin="round"/>
+<path d="M596.0,831.0 L596.0,817.5 L821.0,817.5 L821.0,450.0 L821.0,430.5 L590.0,430.5 L567.5,430.5 L567.5,420.0" fill="none" stroke="#3a3424" stroke-width="1" stroke-linejoin="round"/>
+<path d="M605.0,831.0 L605.0,813.0 L830.0,813.0 L830.0,427.5 L839.0,427.5 L854.0,427.5 L854.0,420.0" fill="none" stroke="#3a3424" stroke-width="7.2" stroke-linejoin="round"/>
+<path d="M605.0,831.0 L605.0,813.0 L830.0,813.0 L830.0,427.5 L839.0,427.5 L854.0,427.5 L854.0,420.0" fill="none" stroke="#f2c230" stroke-width="4.7" stroke-linejoin="round"/>
+<path d="M605.0,831.0 L605.0,813.0 L830.0,813.0 L830.0,427.5 L839.0,427.5 L854.0,427.5 L854.0,420.0" fill="none" stroke="#3a3424" stroke-width="1" stroke-linejoin="round"/>
+<path d="M623.0,831.0 L623.0,826.5 L1014.5,826.5 L1014.5,868.5" fill="none" stroke="#e07a26" stroke-width="3" stroke-linejoin="round"/>
+<path d="M632.0,831.0 L632.0,822.0 L779.0,822.0 L779.0,745.5" fill="none" stroke="#d63a2f" stroke-width="3" stroke-linejoin="round"/>
+<path d="M815.0,675.0 L809.0,675.0 L809.0,489.0 L803.0,489.0" fill="none" stroke="#2f6fe0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M815.0,720.0 L807.2,720.0 L807.2,507.0 L803.0,507.0" fill="none" stroke="#2f6fe0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M744.5,765.0 L805.4,765.0 L805.4,526.5 L803.0,526.5" fill="none" stroke="#2f6fe0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M744.5,775.5 L803.6,775.5 L803.6,544.5 L803.0,544.5" fill="none" stroke="#2f6fe0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M771.5,690.0 L764.0,690.0 L764.0,673.5 L815.0,673.5" fill="none" stroke="#8a55d8" stroke-width="2" stroke-linejoin="round"/>
+<path d="M771.5,690.0 L764.0,690.0 L764.0,718.5 L815.0,718.5" fill="none" stroke="#8a55d8" stroke-width="2" stroke-linejoin="round"/>
+<path d="M771.5,690.0 L764.0,690.0 L764.0,766.5 L744.5,766.5" fill="none" stroke="#8a55d8" stroke-width="2" stroke-linejoin="round"/>
+<path d="M771.5,690.0 L764.0,690.0 L764.0,783.0 L744.5,783.0" fill="none" stroke="#8a55d8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1160.0" y="844.5" width="16.5" height="21.0" fill="#15171c" rx="2"/>
+<path d="M998.0,864.0 C1028.0,864.0 1028.0,885.0 1058.0,885.0 L1130.0,885.0 C1154.0,885.0 1154.0,855.0 1160.0,855.0" fill="none" stroke="#15171c" stroke-width="4"/>
+<line x1="590.0" y1="507.0" x2="777.5" y2="507.0" stroke="#f3b36b" stroke-width="3" marker-end="url(#ah)" opacity=".85"/>
+<line x1="590.0" y1="615.0" x2="777.5" y2="615.0" stroke="#f3b36b" stroke-width="3" marker-end="url(#ah)" opacity=".85"/>
+<text x="680.0" y="561.0" font-size="12" fill="#c77a2c" text-anchor="middle">warm air off the radiator</text>
+<line x1="449.0" y1="750.0" x2="497.0" y2="750.0" stroke="#7fa8ef" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="449.0" y1="510.0" x2="497.0" y2="510.0" stroke="#7fa8ef" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="501.5" y="268.5" width="22.5" height="120.0" rx="3" fill="#20252f" opacity=".45"/>
+<line x1="530.0" y1="261.0" x2="1149.5" y2="261.0" stroke="#a9c3f3" stroke-width="3" marker-end="url(#ah)" opacity=".8"/>
+<rect x="542.0" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="653.0" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="773.0" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="533.0" y="418.5" width="256.5" height="3.75" fill="#2f6b3a"/>
+<rect x="578.0" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="593.0" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="758.0" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="773.0" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="537.5" y="405.0" width="24.0" height="13.5" fill="#15171c"/>
+<rect x="557.0" y="412.5" width="207.0" height="6.0" fill="#3f7d4b"/>
+<rect x="557.0" y="399.0" width="207.0" height="13.5" fill="#c87533" stroke="#8a4f1f"/>
+<rect x="563.0" y="381.0" width="195.0" height="18.0" fill="url(#nickel)" stroke="#8d95a3" rx="3"/>
+<text x="660.5" y="394.5" font-size="11" font-weight="600" fill="#1b2233" text-anchor="middle">V100 #1 · copper SXM2 block</text>
+<rect x="852.5" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="963.5" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="1083.5" y="421.5" width="6.0" height="12.0" fill="#a8afbf"/>
+<rect x="843.5" y="418.5" width="256.5" height="3.75" fill="#2f6b3a"/>
+<rect x="888.5" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="903.5" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="1068.5" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="1083.5" y="412.5" width="9.0" height="6.0" fill="#4b5263"/>
+<rect x="848.0" y="405.0" width="24.0" height="13.5" fill="#15171c"/>
+<rect x="867.5" y="412.5" width="207.0" height="6.0" fill="#3f7d4b"/>
+<rect x="867.5" y="399.0" width="207.0" height="13.5" fill="#c87533" stroke="#8a4f1f"/>
+<rect x="873.5" y="381.0" width="195.0" height="18.0" fill="url(#nickel)" stroke="#8d95a3" rx="3"/>
+<text x="971.0" y="394.5" font-size="11" font-weight="600" fill="#1b2233" text-anchor="middle">V100 #2 · copper SXM2 block</text>
+<rect x="560.5" y="351.0" width="20" height="30.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="557.5" y="372.0" width="26" height="7.5" fill="#5b616e"/>
+<rect x="740.5" y="351.0" width="20" height="30.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="737.5" y="372.0" width="26" height="7.5" fill="#5b616e"/>
+<rect x="868.0" y="352.5" width="20" height="28.5" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="854.0" y="352.5" width="24.0" height="21.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="1054.0" y="352.5" width="20" height="28.5" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="1064.0" y="352.5" width="24.0" height="21.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="894.5" y="282.0" width="105.0" height="93.0" fill="url(#res)" stroke="#6b8fb8" rx="5"/>
+<rect x="897.5" y="330.0" width="99.0" height="42.0" fill="#5aa0e8" opacity=".5"/>
+<rect x="999.5" y="282.0" width="49.5" height="93.0" fill="#1f2329" rx="4"/>
+<text x="1023.5" y="333.0" font-size="10" fill="#e6eaf6" text-anchor="middle">DDC</text>
+<rect x="924.5" y="270.0" width="18.0" height="12.0" fill="#3b3f48" stroke="#111"/>
+<rect x="876.5" y="294.0" width="18.0" height="21.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<rect x="1049.0" y="315.0" width="15.0" height="21.0" fill="#3b3f48" stroke="#111" rx="2"/>
+<path d="M792.5,663.0 L798.5,663.0 L798.5,432.0 L798.5,415.5 L1014.5,415.5 L1014.5,375.0" fill="none" stroke="#8a55d8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<path d="M549.5,448.5 L549.5,373.5 C549.5,310.5 570.5,310.5 570.5,351.0" fill="none" stroke="#2a2e36" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M549.5,448.5 L549.5,373.5 C549.5,310.5 570.5,310.5 570.5,351.0" fill="none" stroke="#2f7de1" stroke-width="3.5" stroke-dasharray="2 26" stroke-linecap="round" marker-mid="url(#chev)"/>
+<path d="M750.5,351.0 C750.5,288.0 834.5,298.5 876.5,298.5" fill="none" stroke="#2a2e36" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750.5,351.0 C750.5,288.0 834.5,298.5 876.5,298.5" fill="none" stroke="#2f7de1" stroke-width="3.5" stroke-dasharray="2 26" stroke-linecap="round" marker-mid="url(#chev)"/>
+<path d="M1064.0,325.5 C1100.0,325.5 1124.0,363.0 1088.0,363.0" fill="none" stroke="#2a2e36" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1064.0,325.5 C1100.0,325.5 1124.0,363.0 1088.0,363.0" fill="none" stroke="#f08c00" stroke-width="3.5" stroke-dasharray="2 26" stroke-linecap="round" marker-mid="url(#chev)"/>
+<path d="M854.0,363.0 C827.0,363.0 807.5,373.5 807.5,426.0 L807.5,450.0 C807.5,466.5 795.5,466.5 779.0,466.5 L624.5,466.5 C603.5,466.5 603.5,472.5 591.5,472.5" fill="none" stroke="#2a2e36" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M854.0,363.0 C827.0,363.0 807.5,373.5 807.5,426.0 L807.5,450.0 C807.5,466.5 795.5,466.5 779.0,466.5 L624.5,466.5 C603.5,466.5 603.5,472.5 591.5,472.5" fill="none" stroke="#f08c00" stroke-width="3.5" stroke-dasharray="2 26" stroke-linecap="round" marker-mid="url(#chev)"/>
+<rect x="656.0" y="466.5" width="18" height="30.0" fill="#3b3f48" stroke="#111"/>
+<rect x="651.0" y="495.0" width="28" height="9.0" fill="#c9302c"/>
+<line x1="449.0" y1="939.0" x2="449.0" y2="172.5" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="441.0" y="855.0" font-size="14" fill="#5b6478" transform="rotate(-90 441.0 855.0)" text-anchor="middle">511 mm</text>
+<line x1="473.0" y1="966.0" x2="1185.5" y2="966.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="829.25" y="986.0" font-size="15" fill="#5b6478" text-anchor="middle">475 mm</text>
+<line x1="1137.5" y1="433.5" x2="1137.5" y2="243.0" stroke="#5b6478" stroke-width="1.2" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="1149.5" y="337.5" font-size="12" font-weight="600" fill="#5b6478" transform="rotate(-90 1149.5 337.5)" text-anchor="middle">Upper bay ≈ 127</text>
+<text x="509.0" y="552.0" font-size="0">.</text>
+<line x1="434.0" y1="174" x2="512.0" y2="328.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="512.0" cy="328.5" r="3" fill="#3b4252"/>
+<text x="428.0" y="172" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">Slim 80 mm fan (optional)</text>
+<text x="428.0" y="191" font-size="12.5" fill="#5b6478" text-anchor="end">air over the adapters’ power stages</text>
+<line x1="434.0" y1="244" x2="590.0" y2="387.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="590.0" cy="387.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="242" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">Copper SXM2 water block (×2)</text>
+<text x="428.0" y="261" font-size="12.5" fill="#5b6478" text-anchor="end">138 × 78 mm · G1/4 ports · replaces heatsink</text>
+<line x1="434.0" y1="314" x2="549.5" y2="388.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="549.5" cy="388.5" r="3" fill="#3b4252"/>
+<text x="428.0" y="312" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">H1 · radiator → V100 #1</text>
+<text x="428.0" y="331" font-size="12.5" fill="#5b6478" text-anchor="end">coolest water, up the front grommet</text>
+<line x1="434.0" y1="384" x2="522.5" y2="436.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="522.5" cy="436.5" r="3" fill="#3b4252"/>
+<text x="428.0" y="382" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">Factory aluminium mid-shelf</text>
+<text x="428.0" y="401" font-size="12.5" fill="#5b6478" text-anchor="end">front grommet + gap cut-out between cards</text>
+<line x1="434.0" y1="454" x2="561.5" y2="585.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="561.5" cy="585.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="452" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">240 mm radiator · 30 mm</text>
+<text x="428.0" y="471" font-size="12.5" fill="#5b6478" text-anchor="end">≈ 277 × 124 mm · copper/brass only</text>
+<line x1="434.0" y1="524" x2="519.5" y2="720.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="519.5" cy="720.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="522" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">2 × 120 × 25 mm intake fans</text>
+<text x="428.0" y="541" font-size="12.5" fill="#5b6478" text-anchor="end">pull cool air in through the front grille</text>
+<line x1="434.0" y1="594" x2="680.0" y2="660.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="680.0" cy="660.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="592" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">Stacked drive cage, moved 55 mm back</text>
+<text x="428.0" y="611" font-size="12.5" fill="#5b6478" text-anchor="end">2× 3.5″ HDD + 2× 2.5″ SSD · near the side panel</text>
+<line x1="434.0" y1="664" x2="780.5" y2="705.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="780.5" cy="705.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="662" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">300 W DC-ATX (PicoPSU)</text>
+<text x="428.0" y="681" font-size="12.5" fill="#5b6478" text-anchor="end">24-pin header · SATA power to drives + pump</text>
+<line x1="434.0" y1="734" x2="740.0" y2="855.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="740.0" cy="855.0" r="3" fill="#3b4252"/>
+<text x="428.0" y="732" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">Dell R720 1100 W PSU, moved 55 mm back</text>
+<text x="428.0" y="751" font-size="12.5" fill="#5b6478" text-anchor="end">dashed outlines: Rev A positions</text>
+<line x1="434.0" y1="804" x2="618.5" y2="862.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="618.5" cy="862.5" r="3" fill="#3b4252"/>
+<text x="428.0" y="802" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="end">12-port 6-pin PCIe breakout board</text>
+<text x="428.0" y="821" font-size="12.5" fill="#5b6478" text-anchor="end">card-edge end · 2× PCIe 8-pin · EPS · 12 V</text>
+<line x1="1206.5" y1="164" x2="954.5" y2="297.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="954.5" cy="297.0" r="3" fill="#3b4252"/>
+<text x="1212.5" y="162" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">Mini DDC pump + reservoir</text>
+<text x="1212.5" y="181" font-size="12.5" fill="#5b6478" text-anchor="start">≈ 62 × 62 × 103 mm · on its side on V100 #2</text>
+<line x1="1206.5" y1="228" x2="782.0" y2="306.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="782.0" cy="306.0" r="3" fill="#3b4252"/>
+<text x="1212.5" y="226" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">H2 · V100 #1 → reservoir</text>
+<text x="1212.5" y="245" font-size="12.5" fill="#5b6478" text-anchor="start">into the reservoir’s front end</text>
+<line x1="1206.5" y1="292" x2="1086.5" y2="337.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1086.5" cy="337.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="290" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">H3 · pump → V100 #2</text>
+<text x="1212.5" y="309" font-size="12.5" fill="#5b6478" text-anchor="start">90° fittings keep it under the roof</text>
+<line x1="1206.5" y1="356" x2="807.5" y2="400.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="807.5" cy="400.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="354" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">H4 · V100 #2 → radiator</text>
+<text x="1212.5" y="373" font-size="12.5" fill="#5b6478" text-anchor="start">down the gap between the cards, under the shelf</text>
+<line x1="1206.5" y1="420" x2="1137.5" y2="466.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1137.5" cy="466.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="418" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">PCIE_3 · low-profile display GPU</text>
+<text x="1212.5" y="437" font-size="12.5" fill="#5b6478" text-anchor="start">rear bracket</text>
+<line x1="1206.5" y1="484" x2="1092.5" y2="520.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1092.5" cy="520.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="482" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">PCIE_2 · x16 → V100 #2</text>
+<text x="1212.5" y="501" font-size="12.5" fill="#5b6478" text-anchor="start">riser up through the shelf</text>
+<line x1="1206.5" y1="548" x2="1092.5" y2="628.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1092.5" cy="628.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="546" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">PCIE_1 · x16 → V100 #1 · keep PCIE_4 empty</text>
+<text x="1212.5" y="565" font-size="12.5" fill="#5b6478" text-anchor="start">riser up through the shelf</text>
+<line x1="1206.5" y1="612" x2="1137.5" y2="720.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1137.5" cy="720.0" r="3" fill="#3b4252"/>
+<text x="1212.5" y="610" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">Gigabyte GA-X99-UD4 (ATX)</text>
+<text x="1212.5" y="629" font-size="12.5" fill="#5b6478" text-anchor="start">305 × 244 mm · I/O at rear · slots up</text>
+<line x1="1206.5" y1="676" x2="1017.5" y2="772.5" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1017.5" cy="772.5" r="3" fill="#3b4252"/>
+<text x="1212.5" y="674" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">Xeon E5-2690 v4 + tower cooler</text>
+<text x="1212.5" y="693" font-size="12.5" fill="#5b6478" text-anchor="start">stays on air · 8-pin EPS on bottom edge</text>
+<line x1="1206.5" y1="740" x2="1076.0" y2="810.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1076.0" cy="810.0" r="3" fill="#3b4252"/>
+<text x="1212.5" y="738" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">8× 16GB DDR4 (128 GB)</text>
+<text x="1212.5" y="757" font-size="12.5" fill="#5b6478" text-anchor="start">quad-channel, 2 per channel</text>
+<line x1="1206.5" y1="804" x2="1167.5" y2="855.0" stroke="#3b4252" stroke-width="1"/>
+<circle cx="1167.5" cy="855.0" r="3" fill="#3b4252"/>
+<text x="1212.5" y="802" font-size="15.5" font-weight="700" fill="#1b2233" text-anchor="start">C14 → C13 AC extension</text>
+<text x="1212.5" y="821" font-size="12.5" fill="#5b6478" text-anchor="start">short run: rear inlet → PSU AC end</text>
+<line x1="40" y1="998" x2="1680" y2="998" stroke="#9aa3b8"/>
+<text x="40" y="1028" font-size="15" font-weight="700" fill="#1b2233">Cables</text>
+<line x1="120" y1="1022" x2="154" y2="1022" stroke="#3a3424" stroke-width="7"/><line x1="120" y1="1022" x2="154" y2="1022" stroke="#f2c230" stroke-width="4.5"/><line x1="120" y1="1022" x2="154" y2="1022" stroke="#3a3424" stroke-width="1"/>
+<text x="164" y="1027" font-size="14" fill="#5b6478">PCIe 8-pin → V100</text>
+<line x1="329.8" y1="1022" x2="363.8" y2="1022" stroke="#e07a26" stroke-width="3.5"/>
+<text x="373.8" y="1027" font-size="14" fill="#5b6478">EPS 12 V → CPU</text>
+<line x1="517.4000000000001" y1="1022" x2="551.4000000000001" y2="1022" stroke="#d63a2f" stroke-width="3.5"/>
+<text x="561.4000000000001" y="1027" font-size="14" fill="#5b6478">12 V → DC-ATX</text>
+<line x1="697.6000000000001" y1="1022" x2="731.6000000000001" y2="1022" stroke="#2f6fe0" stroke-width="3.5"/>
+<text x="741.6000000000001" y="1027" font-size="14" fill="#5b6478">SATA data</text>
+<line x1="848.2000000000002" y1="1022" x2="882.2000000000002" y2="1022" stroke="#8a55d8" stroke-width="3.5"/>
+<text x="892.2000000000002" y="1027" font-size="14" fill="#5b6478">SATA power</text>
+<line x1="120" y1="1052" x2="154" y2="1052" stroke="#8a55d8" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="164" y="1057" font-size="14" fill="#5b6478">pump power (SATA)</text>
+<line x1="329.8" y1="1052" x2="363.8" y2="1052" stroke="#b8bfcc" stroke-width="6"/>
+<text x="373.8" y="1057" font-size="14" fill="#5b6478">PCIe 3.0 x16 riser</text>
+<line x1="547.0" y1="1052" x2="581.0" y2="1052" stroke="#15171c" stroke-width="3.5"/>
+<text x="591.0" y="1057" font-size="14" fill="#5b6478">AC power</text>
+<text x="40" y="1088" font-size="15" font-weight="700" fill="#1b2233">Coolant</text>
+<line x1="120" y1="1082" x2="160" y2="1082" stroke="#2a2e36" stroke-width="12" stroke-linecap="round"/><line x1="122" y1="1082" x2="158" y2="1082" stroke="#2f7de1" stroke-width="3" stroke-dasharray="2 8"/>
+<text x="172" y="1087" font-size="14" fill="#5b6478">10/16 mm hose, first half of loop</text>
+<line x1="420" y1="1082" x2="460" y2="1082" stroke="#2a2e36" stroke-width="12" stroke-linecap="round"/><line x1="422" y1="1082" x2="458" y2="1082" stroke="#f08c00" stroke-width="3" stroke-dasharray="2 8"/>
+<text x="472" y="1087" font-size="14" fill="#5b6478">second half (after the pump and V100 #2)</text>
+<line x1="790" y1="1082" x2="826" y2="1082" stroke="#f3b36b" stroke-width="3" marker-end="url(#ah)"/><text x="836" y="1087" font-size="14" fill="#5b6478">airflow</text>
+<rect x="1250" y="1012" width="430" height="86" fill="#fff" stroke="#9aa2b1" stroke-width="1.5"/>
+<text x="1264" y="1038" font-size="15" font-weight="700" fill="#1b2233">MAC PRO 3,1 · DUAL V100 CONVERSION</text>
+<text x="1264" y="1060" font-size="13" fill="#5b6478">Water-cooled variant · side cutaway · units mm · 1 mm ≈ 1.5 px</text>
+<text x="1264" y="1080" font-size="13" fill="#5b6478">Rev B · traced from Rev A · concept layout</text>
+<line x1="40" y1="1132" x2="1680" y2="1132" stroke="#9aa3b8"/>
+<text x="40" y="1160" font-size="16" font-weight="700" fill="#1b2233">Hose schedule · 10/16 mm (3/8″ ID × 5/8″ OD) soft tubing, G1/4 fittings · loop: radiator → V100 #1 → reservoir → pump → V100 #2 → radiator</text>
+<rect x="40.0" y="1182" width="34" height="10" fill="#2a2e36" rx="5"/><rect x="44.0" y="1185" width="26" height="4" fill="#2f7de1" rx="2"/>
+<text x="84.0" y="1192" font-size="15" font-weight="600" fill="#1b2233">H1 radiator → V100 #1</text>
+<text x="84.0" y="1212" font-size="13" fill="#5b6478">≈ 107 mm drawn · cut ≈ 130 mm (+15%)</text>
+<rect x="450.0" y="1182" width="34" height="10" fill="#2a2e36" rx="5"/><rect x="454.0" y="1185" width="26" height="4" fill="#2f7de1" rx="2"/>
+<text x="494.0" y="1192" font-size="15" font-weight="600" fill="#1b2233">H2 V100 #1 → reservoir</text>
+<text x="494.0" y="1212" font-size="13" fill="#5b6478">≈ 103 mm drawn · cut ≈ 120 mm (+15%)</text>
+<rect x="860.0" y="1182" width="34" height="10" fill="#2a2e36" rx="5"/><rect x="864.0" y="1185" width="26" height="4" fill="#f08c00" rx="2"/>
+<text x="904.0" y="1192" font-size="15" font-weight="600" fill="#1b2233">H3 pump → V100 #2</text>
+<text x="904.0" y="1212" font-size="13" fill="#5b6478">≈ 51 mm drawn · cut ≈ 60 mm (+15%)</text>
+<rect x="1270.0" y="1182" width="34" height="10" fill="#2a2e36" rx="5"/><rect x="1274.0" y="1185" width="26" height="4" fill="#f08c00" rx="2"/>
+<text x="1314.0" y="1192" font-size="15" font-weight="600" fill="#1b2233">H4 V100 #2 → radiator</text>
+<text x="1314.0" y="1212" font-size="13" fill="#5b6478">≈ 227 mm drawn · cut ≈ 270 mm (+15%)</text>
+<text x="40" y="1250" font-size="14" fill="#5b6478">Total tubing ≈ 580 mm as drawn; buy 2 m, because the runs also cross the bay’s width. Use 90° rotary fittings wherever a bend is tighter than ≈ 50 mm radius.</text>
+<text x="40" y="1274" font-size="14" fill="#5b6478">Changes from Rev A: heatsinks and 80 mm fans out; radiator takes the front of the lower compartment, so the drive cage, breakout board and PSU each move ≈ 55 mm back (dashed outlines).</text>
+<text x="40" y="1298" font-size="14" fill="#5b6478">The drive cage now overlaps the board in this side view; it sits beside the side panel, clear of the board, PicoPSU and SATA cables. The ≈ 36 mm gap between the adapters is too narrow for the pump.</text>
+<text x="40" y="1322" font-size="14" fill="#5b6478">Part sizes: SXM2 block from a generic 13.8 × 7.8 cm listing; pump/res from Bykski B-TANK-DDC-MI (62 × 62 × 102.6 mm); radiator and fans typical 240 mm sizes. Check every part you buy.</text>
+</svg>

@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Push-pull fan and shroud layout for two in-line V100 SXM2 heatsinks</title>
+<desc id="d">Side-profile cutaway of the Mac Pro 3,1 upper bay. One sealed duct runs from the front grille to the rear grille: an 80x25 mm push fan in front of V100 #1, one 80x38 mm fan between the cards that pulls from #1 and pushes into #2, and an 80x25 mm pull fan behind #2. An optional bypass duct along the roof feeds fresh air to the middle fan.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,2 L5,5 L0,8" fill="none" stroke="#5b6478" stroke-width="1.4"/></marker><pattern id="perf" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c9ced9"/><circle cx="4" cy="4" r="1.7" fill="#7d8597"/></pattern><pattern id="fins" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#dfe3ec"/><line x1="0" y1="0" x2="0" y2="10" stroke="#b4bccc" stroke-width="1"/></pattern><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2f7de1"/><stop offset="1" stop-color="#f08c00"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#f08c00"/><stop offset="1" stop-color="#d6336c"/></linearGradient></defs>
+<rect width="1600" height="920" fill="#f4f5f8"/>
+<text x="40" y="52" font-size="30" font-weight="700" fill="#1b2233">Push-pull fan and shroud layout · V100 upper bay</text>
+<text x="40" y="84" font-size="17" fill="#5b6478">Side-profile cutaway of the Mac Pro 3,1 upper bay · front intake (left) → rear exhaust (right) · approximate scale, 1 mm ≈ 2 px · concept, verify against the measured case</text>
+<path d="M316.0,490.0 L316.0,164.0 Q316.0,140.0 340.0,140.0 L404.0,140.0 Q420.0,140.0 420.0,156.0 L420.0,192.0 L1190.0,192.0 L1190.0,156.0 Q1190.0,140.0 1206.0,140.0 L1270.0,140.0 Q1294.0,140.0 1294.0,164.0 L1294.0,490.0" fill="#dfe2e9" stroke="#9aa3b8" stroke-width="2"/>
+<rect x="360.0" y="208.0" width="890.0" height="282.0" fill="#fbfbfd" stroke="none"/>
+<rect x="360.0" y="208.0" width="890.0" height="12.0" fill="#e7e9ef"/>
+<rect x="336.0" y="208.0" width="24.0" height="282.0" fill="url(#perf)" stroke="#9aa3b8"/>
+<rect x="1250.0" y="208.0" width="24.0" height="282.0" fill="url(#perf)" stroke="#9aa3b8"/>
+<rect x="360.0" y="470.0" width="890.0" height="8.0" fill="#c3c8d3" stroke="#9aa3b8"/>
+<rect x="422.0" y="454.0" width="6.0" height="16.0" fill="#a8afbf"/>
+<rect x="740.0" y="454.0" width="6.0" height="16.0" fill="#a8afbf"/>
+<rect x="410.0" y="450.0" width="342.0" height="4.0" fill="#2f6b3a"/>
+<rect x="434.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="450.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="710.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="726.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="414.0" y="436.0" width="18.0" height="14.0" fill="#2a2f3a"/>
+<rect x="496.0" y="442.0" width="168.0" height="8.0" fill="#3f7d4b"/>
+<rect x="480.0" y="426.0" width="200.0" height="16.0" fill="#c87533" stroke="#8a4f1f" stroke-width="1"/>
+<rect x="484.0" y="274.0" width="86.0" height="152.0" fill="url(#fins)" stroke="#b4bccc"/>
+<rect x="590.0" y="274.0" width="86.0" height="152.0" fill="url(#fins)" stroke="#b4bccc"/>
+<path d="M496.0,428.0 L496.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M511.0,428.0 L511.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M526.0,428.0 L526.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M541.0,428.0 L541.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M556.0,428.0 L556.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M602.0,428.0 L602.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M617.0,428.0 L617.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M632.0,428.0 L632.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M647.0,428.0 L647.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M662.0,428.0 L662.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<text x="580.0" y="498.0" font-size="15" font-weight="600" fill="#1b2233" text-anchor="middle">V100 #1</text>
+<rect x="836.0" y="454.0" width="6.0" height="16.0" fill="#a8afbf"/>
+<rect x="1154.0" y="454.0" width="6.0" height="16.0" fill="#a8afbf"/>
+<rect x="824.0" y="450.0" width="342.0" height="4.0" fill="#2f6b3a"/>
+<rect x="848.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="864.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="1124.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="1140.0" y="444.0" width="10.0" height="6.0" fill="#4b5263"/>
+<rect x="828.0" y="436.0" width="18.0" height="14.0" fill="#2a2f3a"/>
+<rect x="912.0" y="442.0" width="168.0" height="8.0" fill="#3f7d4b"/>
+<rect x="896.0" y="426.0" width="200.0" height="16.0" fill="#c87533" stroke="#8a4f1f" stroke-width="1"/>
+<rect x="900.0" y="274.0" width="86.0" height="152.0" fill="url(#fins)" stroke="#b4bccc"/>
+<rect x="1006.0" y="274.0" width="86.0" height="152.0" fill="url(#fins)" stroke="#b4bccc"/>
+<path d="M912.0,428.0 L912.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M927.0,428.0 L927.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M942.0,428.0 L942.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M957.0,428.0 L957.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M972.0,428.0 L972.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M1018.0,428.0 L1018.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M1033.0,428.0 L1033.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M1048.0,428.0 L1048.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M1063.0,428.0 L1063.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<path d="M1078.0,428.0 L1078.0,280.0" fill="none" stroke="#c87533" stroke-width="3" opacity=".85"/>
+<text x="996.0" y="498.0" font-size="15" font-weight="600" fill="#1b2233" text-anchor="middle">V100 #2</text>
+<rect x="404.0" y="268.0" width="766.0" height="170.0" fill="#1240e0" opacity=".06"/>
+<rect x="404.0" y="264.0" width="766.0" height="4.0" fill="#1240e0"/>
+<rect x="404.0" y="434.0" width="76.0" height="4.0" fill="#1240e0"/>
+<rect x="680.0" y="434.0" width="216.0" height="4.0" fill="#1240e0"/>
+<rect x="1096.0" y="434.0" width="74.0" height="4.0" fill="#1240e0"/>
+<rect x="404.0" y="272.0" width="50.0" height="160.0" rx="4" fill="#20252f" stroke="#0b0d12"/>
+<rect x="424.0" y="330.0" width="10" height="44.0" rx="3" fill="#596071"/>
+<path d="M409.0,286.0 L449.0,300.0" stroke="#596071" stroke-width="3"/>
+<path d="M409.0,326.0 L449.0,340.0" stroke="#596071" stroke-width="3"/>
+<path d="M409.0,366.0 L449.0,380.0" stroke="#596071" stroke-width="3"/>
+<path d="M409.0,406.0 L449.0,420.0" stroke="#596071" stroke-width="3"/>
+<text x="429.0" y="522.0" font-size="0">F1</text>
+<rect x="750.0" y="272.0" width="76.0" height="160.0" rx="4" fill="#20252f" stroke="#0b0d12"/>
+<rect x="783.0" y="330.0" width="10" height="44.0" rx="3" fill="#596071"/>
+<path d="M755.0,286.0 L821.0,300.0" stroke="#596071" stroke-width="3"/>
+<path d="M755.0,326.0 L821.0,340.0" stroke="#596071" stroke-width="3"/>
+<path d="M755.0,366.0 L821.0,380.0" stroke="#596071" stroke-width="3"/>
+<path d="M755.0,406.0 L821.0,420.0" stroke="#596071" stroke-width="3"/>
+<text x="788.0" y="522.0" font-size="0">F2</text>
+<rect x="1120.0" y="272.0" width="50.0" height="160.0" rx="4" fill="#20252f" stroke="#0b0d12"/>
+<rect x="1140.0" y="330.0" width="10" height="44.0" rx="3" fill="#596071"/>
+<path d="M1125.0,286.0 L1165.0,300.0" stroke="#596071" stroke-width="3"/>
+<path d="M1125.0,326.0 L1165.0,340.0" stroke="#596071" stroke-width="3"/>
+<path d="M1125.0,366.0 L1165.0,380.0" stroke="#596071" stroke-width="3"/>
+<path d="M1125.0,406.0 L1165.0,420.0" stroke="#596071" stroke-width="3"/>
+<text x="1145.0" y="522.0" font-size="0">F3</text>
+<rect x="400.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<rect x="452.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<rect x="746.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<rect x="824.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<rect x="1116.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<rect x="1168.0" y="268.0" width="5" height="166.0" fill="#e8590c" opacity=".9"/>
+<path d="M360.0,258.0 L716.0,258.0 L732.0,262.0 L732.0,264.0" fill="none"/>
+<rect x="360.0" y="226.0" width="372.0" height="34.0" fill="#e7f0ff" stroke="#1240e0" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="700.0" y="226.0" width="32.0" height="40.0" fill="#e7f0ff" stroke="#1240e0" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="702.0" y="259.0" width="28.0" height="7.0" fill="#e7f0ff"/>
+<path d="M300.0,390.0 L396.0,390.0" stroke="#2f7de1" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M460.0,390.0 L672.0,390.0" stroke="url(#g1)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M686.0,390.0 L740.0,390.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M834.0,390.0 L888.0,390.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M900.0,390.0 L1088.0,390.0" stroke="url(#g2)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M1176.0,390.0 L1300.0,390.0" stroke="#d6336c" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M300.0,350.0 L396.0,350.0" stroke="#2f7de1" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M460.0,350.0 L672.0,350.0" stroke="url(#g1)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M686.0,350.0 L740.0,350.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M834.0,350.0 L888.0,350.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M900.0,350.0 L1088.0,350.0" stroke="url(#g2)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M1176.0,350.0 L1300.0,350.0" stroke="#d6336c" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M300.0,310.0 L396.0,310.0" stroke="#2f7de1" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M460.0,310.0 L672.0,310.0" stroke="url(#g1)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M686.0,310.0 L740.0,310.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M834.0,310.0 L888.0,310.0" stroke="#f08c00" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M900.0,310.0 L1088.0,310.0" stroke="url(#g2)" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M1176.0,310.0 L1300.0,310.0" stroke="#d6336c" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+<path d="M300.0,243.0 L680.0,243.0" stroke="#2f7de1" stroke-width="3" fill="none" marker-end="url(#ah)" stroke-dasharray="8 5"/>
+<path d="M716.0,246.0 L716.0,286.0" stroke="#2f7de1" stroke-width="3" fill="none" stroke-dasharray="8 5" marker-end="url(#ah)"/>
+<path d="M372.0,441.0 L436.0,441.0" stroke="#2f7de1" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<path d="M792.0,441.0 L856.0,441.0" stroke="#2f7de1" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<path d="M720.0,454.0 L720.0,530.0" stroke="#b8bfcc" stroke-width="7" fill="none"/>
+<path d="M1136.0,454.0 L1136.0,530.0" stroke="#b8bfcc" stroke-width="7" fill="none"/>
+<line x1="1330.0" y1="470.0" x2="1330.0" y2="220.0" stroke="#5b6478" stroke-width="1.4" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<text x="1340.0" y="345.0" font-size="14" fill="#5b6478" transform="rotate(-90 1340.0 345.0)" text-anchor="middle">upper bay ≈ 125</text>
+<line x1="404.0" y1="562.0" x2="1170.0" y2="562.0" stroke="#5b6478" stroke-width="1.4" marker-start="url(#dim)" marker-end="url(#dim)"/>
+<line x1="404.0" y1="550.0" x2="404.0" y2="574.0" stroke="#5b6478"/><line x1="1170.0" y1="550.0" x2="1170.0" y2="574.0" stroke="#5b6478"/>
+<text x="786.0" y="554.0" font-size="14" fill="#5b6478" text-anchor="middle">one sealed duct, F1 face to F3 face ≈ 383 mm (interior depth ≈ 445)</text>
+<line x1="236.0" y1="190.0" x2="348.0" y2="280.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="236.0" cy="190.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="236.0" y="195.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">1</text>
+<line x1="384.0" y1="160.0" x2="428.0" y2="274.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="384.0" cy="160.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="384.0" y="165.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">2</text>
+<line x1="464.0" y1="170.0" x2="460.0" y2="266.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="464.0" cy="170.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="464.0" y="175.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">3</text>
+<line x1="544.0" y1="190.0" x2="568.0" y2="264.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="544.0" cy="190.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="544.0" y="195.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">4</text>
+<line x1="620.0" y1="160.0" x2="524.0" y2="238.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="620.0" cy="160.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="620.0" y="165.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">5</text>
+<line x1="788.0" y1="170.0" x2="788.0" y2="272.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="788.0" cy="170.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="788.0" y="175.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">6</text>
+<line x1="860.0" y1="160.0" x2="860.0" y2="266.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="860.0" cy="160.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="860.0" y="165.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">7</text>
+<line x1="960.0" y1="190.0" x2="996.0" y2="320.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="960.0" cy="190.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="960.0" y="195.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">8</text>
+<line x1="1144.0" y1="170.0" x2="1144.0" y2="272.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="1144.0" cy="170.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1144.0" y="175.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">9</text>
+<line x1="1300.0" y1="190.0" x2="1262.0" y2="280.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="1300.0" cy="190.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1300.0" y="195.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">10</text>
+<line x1="264.0" y1="514.0" x2="376.0" y2="441.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="264.0" cy="514.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="264.0" y="519.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">11</text>
+<line x1="816.0" y1="518.0" x2="788.0" y2="436.0" stroke="#1b2233" stroke-width="1.2"/>
+<circle cx="816.0" cy="518.0" r="15" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="816.0" y="523.0" font-size="15" font-weight="700" fill="#1b2233" text-anchor="middle">12</text>
+<line x1="40" y1="634" x2="1560" y2="634" stroke="#9aa3b8"/>
+<circle cx="54.0" cy="663" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="668" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">1</text>
+<text x="78.0" y="662" font-size="15" font-weight="600" fill="#1b2233">Front intake grille</text>
+<text x="78.0" y="682" font-size="13" fill="#5b6478">Cool room air in; keep 10+ mm clear in front of F1</text>
+<circle cx="54.0" cy="715" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="720" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">2</text>
+<text x="78.0" y="714" font-size="15" font-weight="600" fill="#1b2233">F1 · 80×25 mm push fan</text>
+<text x="78.0" y="734" font-size="13" fill="#5b6478">High static pressure, PWM; fixed to the duct, not the fins</text>
+<circle cx="54.0" cy="767" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="772" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">3</text>
+<text x="78.0" y="766" font-size="15" font-weight="600" fill="#1b2233">Shroud transition + gasket</text>
+<text x="78.0" y="786" font-size="13" fill="#5b6478">Foam gasket at every fan face; duct walls meet the fin edges</text>
+<circle cx="54.0" cy="819" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="54.0" y="824" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">4</text>
+<text x="78.0" y="818" font-size="15" font-weight="600" fill="#1b2233">Duct top plate</text>
+<text x="78.0" y="838" font-size="13" fill="#5b6478">Runs the full length; seals the gap between the two fin towers</text>
+<circle cx="560.6666666666667" cy="663" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="668" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">5</text>
+<text x="584.6666666666667" y="662" font-size="15" font-weight="600" fill="#1b2233">Optional bypass duct (≈20 mm)</text>
+<text x="584.6666666666667" y="682" font-size="13" fill="#5b6478">Fresh air from the front grille straight into F2's intake</text>
+<circle cx="560.6666666666667" cy="715" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="720" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">6</text>
+<text x="584.6666666666667" y="714" font-size="15" font-weight="600" fill="#1b2233">F2 · 80×38 mm middle fan</text>
+<text x="584.6666666666667" y="734" font-size="13" fill="#5b6478">Pulls from #1 and pushes into #2; replaces a back-to-back pair</text>
+<circle cx="560.6666666666667" cy="767" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="772" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">7</text>
+<text x="584.6666666666667" y="766" font-size="15" font-weight="600" fill="#1b2233">Transition into #2</text>
+<text x="584.6666666666667" y="786" font-size="13" fill="#5b6478">Mixes #1 exhaust with bypass air before HS2</text>
+<circle cx="560.6666666666667" cy="819" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="560.6666666666667" y="824" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">8</text>
+<text x="584.6666666666667" y="818" font-size="15" font-weight="600" fill="#1b2233">Dual-tower heatsink</text>
+<text x="584.6666666666667" y="838" font-size="13" fill="#5b6478">Side walls enclose both towers so no air skips the fins</text>
+<circle cx="1067.3333333333335" cy="663" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="668" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">9</text>
+<text x="1091.3333333333335" y="662" font-size="15" font-weight="600" fill="#1b2233">F3 · 80×25 mm pull fan</text>
+<text x="1091.3333333333335" y="682" font-size="13" fill="#5b6478">Pulls through HS2 and exhausts toward the rear grille</text>
+<circle cx="1067.3333333333335" cy="715" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="720" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">10</text>
+<text x="1091.3333333333335" y="714" font-size="15" font-weight="600" fill="#1b2233">Rear exhaust grille</text>
+<text x="1091.3333333333335" y="734" font-size="13" fill="#5b6478">Hot air out; keep 10+ mm clear behind F3</text>
+<circle cx="1067.3333333333335" cy="767" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="772" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">11</text>
+<text x="1091.3333333333335" y="766" font-size="15" font-weight="600" fill="#1b2233">Adapter bleed air</text>
+<text x="1091.3333333333335" y="786" font-size="13" fill="#5b6478">Small gap under the duct floor washes the adapter power stages</text>
+<circle cx="1067.3333333333335" cy="819" r="13" fill="#fff" stroke="#1b2233" stroke-width="2"/>
+<text x="1067.3333333333335" y="824" font-size="13" font-weight="700" fill="#1b2233" text-anchor="middle">12</text>
+<text x="1091.3333333333335" y="818" font-size="15" font-weight="600" fill="#1b2233">Duct floor</text>
+<text x="1091.3333333333335" y="838" font-size="13" fill="#5b6478">Stops at each heatsink base; sits 6–8 mm above the adapter PCB</text>
+<text x="40" y="900" font-size="14" font-weight="600" fill="#1b2233">Airflow</text>
+<line x1="110" y1="895" x2="144" y2="895" stroke="#2f7de1" stroke-width="4" marker-end="url(#ah)"/>
+<text x="154" y="900" font-size="14" fill="#5b6478">intake air</text>
+<line x1="245.0" y1="895" x2="279.0" y2="895" stroke="#f08c00" stroke-width="4" marker-end="url(#ah)"/>
+<text x="289.0" y="900" font-size="14" fill="#5b6478">warmed by V100 #1</text>
+<line x1="432.5" y1="895" x2="466.5" y2="895" stroke="#d6336c" stroke-width="4" marker-end="url(#ah)"/>
+<text x="476.5" y="900" font-size="14" fill="#5b6478">exhaust after V100 #2</text>
+<rect x="650.0" y="888" width="6" height="14" fill="#e8590c"/><text x="664.0" y="900" font-size="14" fill="#5b6478">foam gasket</text>
+<rect x="770.0" y="892" width="30" height="6" fill="#1240e0"/><text x="810.0" y="900" font-size="14" fill="#5b6478">sealed shroud / duct</text>
+<rect x="970.0" y="888" width="30" height="14" fill="#e7f0ff" stroke="#1240e0" stroke-dasharray="5 3"/><text x="1010.0" y="900" font-size="14" fill="#5b6478">optional</text>
+<text x="1560" y="870" font-size="14" fill="#5b6478" text-anchor="end">All three fans: same model family, one PWM curve, 12 V from the breakout board</text>
+</svg>
