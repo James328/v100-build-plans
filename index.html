@@ -114,7 +114,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4</td><td>2× V100 16GB, x16 + x16 (x16/x8/x8/x8 with four)</td><td>1× RTX 4500 Ada 24GB, Gen4 x16</td></tr>
 <tr><td>Best model fit</td><td>Fork Q2–IQ3; UD-IQ4_XS tight</td><td>UD-IQ4_XS with room</td><td>UD-Q4_K_XL, 256K context</td></tr>
 <tr><td>Flash-Next gen, tok/s</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est. · 64–68 measured elsewhere at Q2</td><td><b>41.8</b> measured (UD-Q4_K_XL)</td></tr>
+<tr><td>Dense 27B (Q4)</td><td>Fits; TP2 slowed by the x4 slot</td><td>63–72 tok/s est. · 78.6 measured with NVLink</td><td>Fits on one 24 GB card</td></tr>
 <tr><td>Long-prompt speed</td><td>500–1,000 tok/s, est.</td><td>1,000–1,200 tok/s, est.</td><td><b>2,316 tok/s</b> measured at 131K</td></tr>
+<tr><td>NVLink and growth</td><td>Test bed only</td><td>Cabled NVLink carrier at x16 per GPU (~$410–480); four cards for ~$1,670 more</td><td>—</td></tr>
 <tr><td>Case work</td><td>Grommet and riser cut-outs</td><td>Plus a ~10 mm shelf relief slot</td><td>None</td></tr>
 <tr><td>Extra cost</td><td>None (owned)</td><td>~$145 board + CPU and cooler</td><td>None (company machine)</td></tr>
 </tbody></table></div>

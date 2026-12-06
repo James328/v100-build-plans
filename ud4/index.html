@@ -72,7 +72,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Dual V100 build on a Gigabyte GA-X99-UD4</h1>
-<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. On Strata with both cards, Flash-Next should roughly match the HP workstation on generation at similar quality, at about half its long-prompt speed.</p>
+<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. On Strata with both cards, Flash-Next should roughly match the HP workstation on generation at similar quality, at about half its long-prompt speed. A dense 27B runs side by side on llama.cpp-v100: ~63–72 tok/s at Q4 (est.), 78.6 measured with NVLink.</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>128 GB</b><span>DDR4, quad-channel</span></div>
@@ -147,7 +147,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <tbody>
 <tr><td>Flash-Next, best quality</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>Both, layer split</td><td>Tested with UD-IQ4_XS (~4-bit). Volta prompt-attention kernel. Two-V100 split not yet measured upstream.</td></tr>
 <tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Both, layer split</td><td>64–68 tok/s measured on 2× V100 16GB at Q2_0. Q2_0 to IQ3_S only, so lower answer quality.</td></tr>
-<tr><td>Dense 27B</td><td><b>llama.cpp-v100</b></td><td>Both, tensor parallel</td><td>NVLink-aware, DFlash2 speculative decoding. No CPU offload, so no Flash-Next on 32 GB.</td></tr>
+<tr><td>Dense 27B</td><td><b>llama.cpp-v100</b></td><td>Both, tensor parallel</td><td>NVLink-aware, DFlash2 speculative decoding. No CPU offload, so no Flash-Next on 32 GB. Qwen3.8-27B now; Qwen4-27B (dense, announced) once its weights are public.</td></tr>
+<tr><td>Dense 27B, four cards</td><td>1Cat-vLLM</td><td>4× V100 16GB, TP4 on a quad NVLink board</td><td>61.8 tok/s at 128K, 50.4 at 256K measured (NVFP4). See <a href="#upgrades">Upgrades</a>.</td></tr>
 <tr><td>Flash-Next at full speed</td><td>1Cat-vLLM / ReVolta</td><td>4× V100 32GB</td><td>Future option; no CPU expert offload.</td></tr>
 </tbody></table></div>
 <h3>How Strata's two-card mode works</h3>
@@ -224,22 +225,34 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <tr><td>System memory (4× DDR4)</td><td>Moderate</td><td>Limits experts not cached on the GPUs; much smaller with two cards caching 93–98%.</td></tr>
 <tr><td>PCIe 3.0, 40 lanes</td><td>No</td><td>The V100 is PCIe 3.0 anyway; x16/x16 plus the x8 display slot.</td></tr>
 <tr><td>CPU (Broadwell, AVX2)</td><td>Minor</td><td>Generation is limited by memory, not compute.</td></tr>
-<tr><td>GPU-to-GPU link</td><td>Tensor-parallel only</td><td>Strata doesn't need it. For llama.cpp-v100, check <code>nvidia-smi topo -m</code> (expect PHB) and <code>p2pBandwidthLatencyTest</code>.</td></tr>
+<tr><td>GPU-to-GPU link</td><td>Tensor-parallel only</td><td>Strata doesn't need it. Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a> for the NVLink plan.</td></tr>
 <tr><td>Long prompts on Volta</td><td>Yes vs Ada</td><td>About half the HP's speed at 114–131K.</td></tr>
 <tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>It breathes #1's exhaust and will run hotter and throttle first.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band zone" id="links"><div class="wrap">
-<h2>NVLink helps dense models only, not Flash-Next</h2>
+<h2>NVLink: keep the UD4 and use a cabled carrier with two host cards</h2>
+<p>NVLink speeds up dense tensor-parallel models, not Strata's Flash-Next layer split. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so a carrier's PLX switch loses its usual advantage. What's left to choose is host bandwidth and compatibility. Without NVLink, dense 27B runs ~10–20% slower on generation and ~25–40% slower on prompts (est.).</p>
+<h3>Three ways to host a 2-way SXM2 NVLink carrier on X99</h3>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Option</th><th>Added cost</th><th>Result</th></tr></thead>
+<thead><tr><th>Option</th><th>Slots</th><th>Host bandwidth</th><th class="n">Total</th><th>Verdict</th></tr></thead>
 <tbody>
-<tr><td>Plain UD4, through the CPU</td><td class="n">$0</td><td>~10–20% slower generation, ~25–40% slower prompts than NVLink (est.)</td></tr>
-<tr><td>PCIe switch card in a UD4 slot</td><td class="n">~$100–300</td><td>Direct GPU-to-GPU transfers; both cards share one x16 uplink</td></tr>
-<tr><td>Switch-chip board (ASUS X99-E WS, ASRock X99 WS-E)</td><td class="n">Replaces UD4</td><td>Four GPUs at x16; CEB/E-ATX size</td></tr>
-<tr><td><b>2-way NVLink SXM2 carrier</b></td><td class="n">Like a switch card</td><td>Reaches the published 78.6 / 1,841 tok/s on 27B</td></tr>
+<tr><td><b>B. UD4 + non-PLX carrier, two x16 host cards</b></td><td>PCIE_1 + PCIE_2</td><td>x16 per GPU (~13 GB/s each)</td><td class="n">~$556–622</td><td><b>Recommended.</b> Full bandwidth, no bifurcation, no board change</td></tr>
+<tr><td>A. UD4 + PLX carrier (PEX8747/8749)</td><td>PCIE_1</td><td>x16 shared; the active card can take all of it</td><td class="n">~$560</td><td>Fallback. Same speed for Strata's split; keeps PCIE_2 free for a second PLX pair</td></tr>
+<tr><td>C. Bifurcating X99 + non-PLX carrier, x8/x8</td><td>1 slot</td><td>x8 per GPU, hard cap</td><td class="n">~$552–582</td><td>Skip. Slowest, X99 bifurcation is mostly beta or modded BIOS, and Supermicro C612 boards need RDIMMs</td></tr>
 </tbody></table></div>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Totals include the UD4 (~$145); with the board already bought, each is ~$410–480 more. PLX carrier $385 is an eBay sold median; the rest are current asking prices, Dec 5, 2026.</p>
+<h3>Before buying and after install</h3>
+<ul>
+<li>Confirm the kit ships in <b>x16 mode</b>: two host cards and four SFF-8654 8i cables (e.g. TNS-2SXM2-4P54). One host card with two cables is the x8/x8 version and needs bifurcation.</li>
+<li>Ask the seller whether NVLink works in x16 mode.</li>
+<li>Cable order matters: one builder's first boot failed until the SFF cables were swapped.</li>
+<li>PLX carriers: link-training problems have been reported with SXM2 adapters on the X99-E WS (cause unconfirmed).</li>
+<li>Mac Pro fit: SFF-8654 cables route through the mid-shelf more easily than 90° ribbon risers. An edge-connector PLX carrier still needs a x16 riser.</li>
+<li>After install: <code>nvidia-smi topo -m</code> should show NV# between GPU0 and GPU1, <code>nvidia-smi nvlink -s</code> should list active links, then run <code>p2pBandwidthLatencyTest</code>. Driver 580 (nvidia-open did not work for one builder).</li>
+</ul>
+<p>The NVLink water kit in <a href="#cooling">Cooling</a> is still an option that brings its own carrier.</p>
 </div></section>
 
 <section class="band" id="verify"><div class="wrap">
@@ -266,12 +279,40 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="upgrades"><div class="wrap">
-<h2>Upgrades, best value first</h2>
-<ol>
-<li><b>Two more V100 16GB</b> (~$270–390 each): more cards cache more experts, so generation rises further; prompts don't. Needs mounting beyond the two-card upper bay; plan for water.</li>
-<li><b>NVLink carrier or the NVLink water kit:</b> only if dense 27B models across both cards matter.</li>
-<li><b>4× V100 32GB with 1Cat-vLLM:</b> ~80 tok/s without and ~138 tok/s with MTP4 on Flash-Next, plus much faster prompts. The most expensive route.</li>
-</ol>
+<h2>Upgrades: four 16GB cards on a quad NVLink board</h2>
+<p>eBay sold medians, item plus shipping, Nov–Dec 2026: V100 16GB <b>$195</b>, SXM2 heatsink <b>$49</b>, V100 32GB <b>$900</b>. The two 16GB cards, adapters and heatsinks are already owned.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Stage</th><th>Buy</th><th class="n">Cost</th><th class="n">Running</th><th>What it runs</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Two 16GB cards on adapters (owned)</td><td class="n">$0</td><td class="n">$0</td><td>32 GB: Strata 2-card split; 27B Q4 TP2 over PCIe</td></tr>
+<tr><td>2</td><td>Quad board $847 + PEX switch card $235 + 4 SFF-8654 cables $100</td><td class="n">$1,182</td><td class="n">$1,182</td><td>Adds NVLink, no VRAM: +10–20% generation, +25–40% prompt on dense TP2 (est.)</td></tr>
+<tr><td>3</td><td>Third card + heatsink</td><td class="n">$244</td><td class="n">$1,426</td><td>48 GB: Strata 3-card split; dense TP2 plus a spare</td></tr>
+<tr><td>4</td><td>Fourth card + heatsink</td><td class="n">$244</td><td class="n">$1,670</td><td>64 GB: TP4 with 1Cat-vLLM, measured 61.8 tok/s at 128K (Qwen3.8-27B NVFP4); Flash-Next via Strata CPU offload</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Buying cards 3 and 4 with the board finishes it in one step for the same $1,670. <b>The 32GB route</b> costs ~$4,540 more for 128 GB (reusing adapters and heatsinks, selling the 16GB pair for ~$340). It buys capacity only: Flash-Next fully on GPU with 1Cat-vLLM (~80 tok/s, ~138 with MTP4), 100B+ MoE models, BF16 27B. It stays open later on the same quad board and heatsinks.</p>
+<h3>Quad board or two dual boards</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Quad board (~$1,182)</th><th>Two PLX dual boards (~$770)</th></tr></thead>
+<tbody>
+<tr><td>NVLink</td><td>All four linked, ~50 GB/s each way per pair</td><td>Full links inside each pair; PCIe through the Xeon between pairs</td></tr>
+<tr><td>Flash-Next on Strata</td><td>Baseline</td><td>About the same (layer split doesn't use NVLink)</td></tr>
+<tr><td>Dense 27B, TP4</td><td>61.8 tok/s at 128K, measured</td><td>Generation −15 to −25%, prompt −50 to −60% (est.)</td></tr>
+<tr><td>Dense 27B, TP2 per pair</td><td>—</td><td>~78.6 tok/s Q4 per pair; two users at once, total close to the quad</td></tr>
+<tr><td>UD4 hookup</td><td>Switch card with four SFF-8654 ports in one slot</td><td>One PLX board per x16 slot (PCIE_1 + PCIE_2)</td></tr>
+</tbody></table></div>
+<ul style="margin-top:12px">
+<li><b>Quad board</b> if dense 27B single-user speed or a later 4× 32GB matters.</li>
+<li><b>Two dual boards</b> if Flash-Next stays the main job: ~$400 cheaper and the first pair stays as is.</li>
+</ul>
+<h3>Notes for either path</h3>
+<ul>
+<li>Four cards don't fit the two-card upper bay; plan the mounting and cooling (water) with the board.</li>
+<li>Use heatsinks that mount to the module (10-heatpipe server type like the 0P306771), so they move to the quad board; check height.</li>
+<li>Confirm the quad board's host interface before buying the switch card, and that NVLink works with two or three sockets filled.</li>
+<li>Keep one adapter as a test bench for each new module.</li>
+<li>Don't mix 16GB and 32GB cards in one tensor-parallel group; the smallest card sets the limit.</li>
+<li>Volta support ends with driver 580; plan on about 2–3 years of use.</li>
+</ul>
 </div></section>
 
 <style>

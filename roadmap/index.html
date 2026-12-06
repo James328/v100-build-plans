@@ -71,15 +71,15 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>From the Strata app to a local, multi-model coding setup</h1>
-<p class="lede">One user, VS Code, web apps and dashboards. Flash-Next on the V100 pair does the real work. A P40 runs the small helper models. One router gives every tool the same address.</p>
+<p class="lede">One user, VS Code, web apps and dashboards. Two main models share the V100s: Flash-Next (MoE, Strata with CPU offload) and a dense 27B (Qwen3.8-27B now, Qwen4-27B when its weights are out). A P40 runs the small helper models. One router gives every tool the same address.</p>
 <div class="kf">
 <div><b>Today</b><span>VS Code agent → Strata</span></div>
 <div><b>Phase 1</b><span>Dell 3630 test bed and HP benchmark</span></div>
 <div><b>Phase 2</b><span>GA-X99-UD4 + P40 helper card</span></div>
-<div><b>Phase 3</b><span>NVLink, more cards or a bigger box</span></div>
+<div><b>Phase 3</b><span>NVLink, then four 16GB cards</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#phases">Phases</a><a href="#map">Routing map</a><a href="#stack">Software stack</a><a href="#p40">P40 notes</a><a href="#workflow">Workflow</a><a href="#context">Context</a><a href="#tuning">Context tuning</a><a href="#embeddings">Embeddings</a><a href="#memory">Memory layer</a><a href="#secure">Secure access</a><a href="#review">Cross-model review</a><a href="#next">Next actions</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#phases">Phases</a><a href="#models">Two models</a><a href="#map">Routing map</a><a href="#stack">Software stack</a><a href="#p40">P40 notes</a><a href="#workflow">Workflow</a><a href="#context">Context</a><a href="#tuning">Context tuning</a><a href="#embeddings">Embeddings</a><a href="#memory">Memory layer</a><a href="#secure">Secure access</a><a href="#review">Cross-model review</a><a href="#next">Next actions</a></nav>
 
 <style>
 .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:8px}
@@ -97,7 +97,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li>VS Code built-in agent with a Custom Endpoint, or Kilo Code: <code>http://127.0.0.1:8080/v1</code>, any key.</li>
 <li>Try the Flash-Next Coder build and a lower thinking effort for quick edits.</li></ul></div>
 <div class="ph"><span class="t">Phase 1 · owned</span><h3>Dell 3630 test bed</h3><ul>
-<li>2× V100 16GB on Strata's layer split, Linux, driver 580, CUDA 12.</li>
+<li>2× V100 16GB: Strata's layer split for Flash-Next, llama.cpp-v100 for dense 27B. Linux, driver 580, CUDA 12.</li>
 <li>Run the HP benchmark at 4K / 32K / 128K.</li>
 <li>Log V100 #2 temperatures; check the Dell power connector.</li></ul>
 <a class="go" href="../d3630/index.html">3630 plan →</a></div>
@@ -106,12 +106,27 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li>P40 24GB runs the helper models.</li>
 <li>LiteLLM router: <code>coder</code>, <code>fast</code>, <code>embed</code>.</li></ul>
 <a class="go" href="../ud4/index.html">UD4 plan →</a></div>
-<div class="ph"><span class="t">Phase 3 · optional</span><h3>Grow by need</h3><ul>
-<li>NVLink the V100s (board or the water kit) for dense tensor-parallel models.</li>
-<li>More V100s, or 16GB + 32GB pairs.</li>
-<li>Bigger jump: 8× V100 32GB server, or 2× RTX 3090.</li></ul>
-<a class="go" href="../cooling/index.html">Water cooling →</a></div>
+<div class="ph"><span class="t">Phase 3 · ~$400–1,670</span><h3>NVLink, then four cards</h3><ul>
+<li>NVLink carrier on the UD4: non-PLX kit, two x16 host cards in PCIE_1 + PCIE_2 (~$410–480).</li>
+<li>Cards 3 and 4 at ~$244 each with heatsink: quad board ($1,182) for dense TP4, or a second dual board (~$385) if Flash-Next leads.</li>
+<li>Don't mix 16GB and 32GB in one tensor-parallel group; 4× 32GB later is ~$4,540 more.</li></ul>
+<a class="go" href="../ud4/index.html#upgrades">Four-card path →</a></div>
 </div>
+<h2 id="models" style="margin-top:40px">Two main models, side by side</h2>
+<p>Both run on the same V100s, one at a time. Flash-Next is the stronger model today; the dense 27B line comes back every Qwen generation and runs on ordinary tensor-parallel engines, so it is the safer long-term bet.</p>
+<div class="scroll"><table class="stack" style="background:var(--bg)">
+<thead><tr><th></th><th>Flash-Next (Qwen3.8)</th><th>Dense 27B (Qwen3.8-27B → Qwen4-27B)</th></tr></thead>
+<tbody>
+<tr><td>Type</td><td>125B MoE, 6B active, plus a 51B n-gram table</td><td>Dense 27B; ~16 GB at 4-bit, ~27 GB FP8</td></tr>
+<tr><td>Engine</td><td>Strata (upstream or V100 fork), CPU expert offload</td><td>llama.cpp-v100 (TP2) or 1Cat-vLLM (TP4)</td></tr>
+<tr><td>Fits in</td><td>Doesn't fit 64 GB VRAM; experts stream from 128 GB system RAM</td><td>Fully on GPU; lots of KV room on 32–64 GB</td></tr>
+<tr><td>2 cards, no NVLink</td><td>35–48 tok/s at UD-IQ4_XS (est.); 64–68 at Q2 (fork, measured)</td><td>63–72 tok/s Q4 (est.)</td></tr>
+<tr><td>2 cards, NVLink</td><td>No change (layer split doesn't use it)</td><td>78.6 tok/s Q4, 1,841 tok/s prompt at 16K (measured)</td></tr>
+<tr><td>4 cards</td><td>3–4 card split, not yet measured</td><td>TP4: 61.8 tok/s at 128K, 50.4 at 256K (NVFP4, measured)</td></tr>
+<tr><td>Gains most from</td><td>More RAM bandwidth and more cards caching experts</td><td>NVLink and the quad board</td></tr>
+<tr><td>Risk</td><td>Strata and Flash-Next are both previews</td><td>Qwen4-27B weights not out yet; re-check if the architecture changes</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Volta support ends with driver 580, so either path has about 2–3 years.</p>
 </div></section>
 
 <style>
@@ -133,7 +148,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer.</p>
 <div class="map" role="group" aria-label="Routing map">
 <div class="col"><h3>Tools</h3>
-<div class="nd"><b>VS Code agent</b><span class="tag c">coder</span></div>
+<div class="nd"><b>VS Code agent</b><span class="tag c">coder</span><span class="tag c">coder-dense</span></div>
 <div class="nd"><b>Agent helper tasks</b><small>commit messages, summaries, compaction</small><br><span class="tag f">fast</span></div>
 <div class="nd"><b>Codebase index</b><span class="tag e">embed</span></div>
 <div class="nd"><b>OpenCode / Qwen Code</b><span class="tag c">coder</span><span class="tag f">fast</span></div>
@@ -143,6 +158,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </div>
 <div class="col"><h3>Model servers</h3>
 <div class="nd c"><b>Strata · Flash-Next</b><small>:8001 · 128K context, int8 KV</small></div>
+<div class="nd c"><b>llama.cpp-v100 · dense 27B</b><small>:8004 · <code>coder-dense</code> · takes turns with Flash-Next on the V100s</small></div>
 <div class="nd f"><b>llama-server · 7–14B helper</b><small>:8002 · commit messages, summaries, compaction</small></div>
 <div class="nd e"><b>llama-server --embedding</b><small>:8003 · repo and docs retrieval</small></div>
 </div>
@@ -159,9 +175,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <thead><tr><th>Layer</th><th>Choice</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>OS and drivers</td><td>Linux, NVIDIA driver 580, CUDA 12.x</td><td>Driver 580 covers Volta and Pascal; CUDA 13 dropped Volta. Build for sm_61 and sm_70</td></tr>
-<tr><td>Main model</td><td>Strata + Qwen3.8-Flash-Next</td><td>Try the Coder build (256 of 512 experts per layer) for a higher GPU hit rate on 16GB cards</td></tr>
+<tr><td>Main model A</td><td>Strata + Qwen3.8-Flash-Next</td><td>Try the Coder build (256 of 512 experts per layer) for a higher GPU hit rate on 16GB cards</td></tr>
 <tr><td>Helper models</td><td>llama.cpp on the P40</td><td>7–14B helper model and an embeddings model</td></tr>
-<tr><td>Dense experiments</td><td>llama.cpp-v100, tensor parallel</td><td>After NVLink; 27–32B dense models</td></tr>
+<tr><td>Main model B</td><td>Dense 27B on llama.cpp-v100 (TP2) or 1Cat-vLLM (TP4)</td><td>Qwen3.8-27B now; Qwen4-27B (dense, announced) when its weights are public. Runs without NVLink, faster with it</td></tr>
 <tr><td>Router</td><td>LiteLLM proxy</td><td>Names map to servers; tools never change when models do</td></tr>
 <tr><td>Editor</td><td>VS Code built-in agent and/or Kilo Code</td><td>Built-in agent needs no Copilot plan; Kilo Code adds modes and parallel agents. Autocomplete stays with the IDE's own</td></tr>
 <tr><td>Terminal</td><td>OpenCode or Qwen Code</td><td>Long, hands-off jobs; Strata's docs include an OpenCode config</td></tr>
@@ -171,6 +187,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <pre id="cfg"><code style="overflow-wrap:normal">model_list:
   - model_name: coder
     litellm_params: { model: openai/flash-next, api_base: http://localhost:8001/v1, api_key: none }
+  - model_name: coder-dense
+    litellm_params: { model: openai/dense-27b, api_base: http://localhost:8004/v1, api_key: none }
   - model_name: fast
     litellm_params: { model: openai/helper, api_base: http://localhost:8002/v1, api_key: none }
   - model_name: embed
@@ -315,7 +333,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <tr><td>P40 24GB (owned)</td><td class="n">$0</td><td>Slow: no tensor cores, weak FP16. Short-prompt jobs only, or sell</td></tr>
 <tr><td>GTX 1080 / 1080 Ti</td><td class="n">~$100–180</td><td>Skip: same Pascal family as the P40 (the 1080 Ti is the same chip), with crippled FP16 and no tensor cores</td></tr>
 <tr><td>P100 16GB</td><td class="n">~$50–140</td><td>Native FP16 (18.7 TFLOPS), several times the P40, but no tensor cores</td></tr>
-<tr><td><b>V100 16GB SXM2</b></td><td class="n">~$100–150</td><td><b>Best value.</b> Tensor cores, about 6× the P100 on paper; same adapters, build and drivers as your pair</td></tr>
+<tr><td><b>V100 16GB SXM2</b></td><td class="n">~$195 sold</td><td><b>Best value.</b> Tensor cores, about 6× the P100 on paper; same adapters, build and drivers as your pair</td></tr>
 <tr><td>RTX 2060 12GB</td><td class="n">~$150–200</td><td>Cheapest card with tensor cores (Turing, RTX 20 series); plugs into a normal slot and is on Strata's supported path</td></tr>
 <tr><td>RTX 3060 12GB</td><td class="n">~$280–300</td><td>Easy plug-in alternative with Ampere tensor cores and its own fan</td></tr>
 <tr><td>Tesla T4 16GB</td><td class="n">~$510–580</td><td>Tensor cores at 70 W, low profile; elegant but overpriced here</td></tr>
@@ -330,7 +348,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <tr><td>First index, big branch switch or refactor, model change</td><td>Whole repo or vault</td><td>V100 pair overnight, <b>same model file</b> as the P40</td></tr>
 <tr><td><code>fast</code> summaries, compaction, review monitor</td><td>A fresh prompt of several thousand tokens every time</td><td>P40 for now; a third V100 if these feel slow</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px"><b>Plan:</b> the P40 keeps <code>embed</code> and the curator. Big re-indexes run on the V100 pair overnight with the identical model, or old and new vectors won't match. A third V100 (~$100–150) is an optional upgrade for the long-prompt jobs, not for embeddings. Basic Memory keeps its CPU model for the vault.</p>
+<p style="margin-top:12px"><b>Plan:</b> the P40 keeps <code>embed</code> and the curator. Big re-indexes run on the V100 pair overnight with the identical model, or old and new vectors won't match. A third V100 (~$244 with heatsink) is an optional upgrade for the long-prompt jobs, not for embeddings. Basic Memory keeps its CPU model for the vault.</p>
 </div></section>
 
 <style>
@@ -466,11 +484,14 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><label><input type="checkbox" data-k="vault"><span>Start a small memory vault; turn repeated how-tos into skills</span></label></li>
 <li><label><input type="checkbox" data-k="index1"><span>Index one web-app repo with Qwen3-Embedding (Kilo Code + LanceDB)</span></label></li>
 <li><label><input type="checkbox" data-k="review1"><span>Try a manual cross-model review on one finished task</span></label></li>
-<li><label><input type="checkbox" data-k="nvlink"><span>Decide on NVLink (water kit or bare board) when dense models matter</span></label></li>
+<li><label><input type="checkbox" data-k="dense"><span>Run dense 27B (Qwen3.8-27B Q4) on llama.cpp-v100 and compare it with Flash-Next on real tasks</span></label></li>
+<li><label><input type="checkbox" data-k="nvlink"><span>Buy the NVLink carrier: non-PLX x16-mode kit (2 host cards, 4 SFF-8654 cables) for PCIE_1 + PCIE_2</span></label></li>
+<li><label><input type="checkbox" data-k="quad"><span>Before cards 3 and 4, choose quad board or a second dual board</span></label></li>
+<li><label><input type="checkbox" data-k="qwen4"><span>Switch to Qwen4-27B when its weights are public</span></label></li>
 </ul>
 </div></section>
 
-<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published Strata, Strata-V100 and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Compiled December 5, 2026.</div></footer>
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published Strata, Strata-V100 and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 6, 2026.</div></footer>
 
 <script>
 {
