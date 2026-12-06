@@ -73,15 +73,15 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Dual V100 on the Dell Precision 3630, tuned and benchmarked</h1>
-<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s in the Mac Pro 3,1. Strata's layer split already runs Flash-Next on both cards here, so this machine is the test bed for every tuning step and the baseline against the HP before any money goes into the UD4.</p>
+<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s in the Mac Pro 3,1. Strata's layer split already runs Flash-Next on both cards here, so this machine is the test bed for every tuning step and the benchmark that decides whether any money goes into the UD4. A dense 27B on mainline llama.cpp is the floor the build must work on.</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>64 GB</b><span>DDR4 ECC, dual-channel</span></div>
 <div><b>x16 + x4</b><span>V100 #1 and #2 links</span></div>
-<div><b>41.8 · 2,316</b><span>HP target: gen · prompt tok/s</span></div>
+<div><b>25–32</b><span>Dense 27B floor, gen tok/s, est.</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">HP benchmark</a><a href="#limits">Bottlenecks</a><a href="#verify">Verify</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#verify">Verify</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
 
 <style>
 .figs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -178,9 +178,10 @@ sudo nvidia-smi -i 1 -pl 220
 <div class="scroll"><table class="stack">
 <thead><tr><th>Workload</th><th>Engine</th><th>Notes on the 3630</th></tr></thead>
 <tbody>
-<tr><td>Flash-Next, closest to the HP</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>UD-IQ4_XS (~4-bit), if it fits in 64 GB + 32 GB.</td></tr>
+<tr><td>Dense 27B, floor</td><td><b>Mainline llama.cpp</b>, layer split</td><td>Q4 fits entirely in the 32 GB of VRAM, so the 3630's CPU, RAM and x4 link should matter little. The one engine here that isn't a community fork, and the one the build must work on. Est. 25–32 tok/s.</td></tr>
+<tr><td>Flash-Next, best quality</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>UD-IQ4_XS (~4-bit), if it fits in 64 GB + 32 GB.</td></tr>
 <tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Q2_0 to IQ3_S; fits comfortably. Lower answer quality than Q4.</td></tr>
-<tr><td>Dense 27B</td><td>llama.cpp-v100, tensor parallel</td><td>Works, but V100 #2's x4 link through the chipset makes card-to-card traffic slow; expect well below the NVLink figures. Better on the UD4.</td></tr>
+<tr><td>Dense 27B, fast</td><td>llama.cpp-v100, tensor parallel</td><td>Works, but V100 #2's x4 link through the chipset makes card-to-card traffic slow; expect well below the NVLink figures. Better on the UD4.</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -190,25 +191,24 @@ sudo nvidia-smi -i 1 -pl 220
 .tr{height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
 .tr i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
 .tr i.lo{background:color-mix(in srgb,var(--acc) 35%,transparent)}
-.tr i.hp{background:var(--ink)}
 .br .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
 @media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="band" id="perf"><div class="wrap">
-<h2>Expect close to the HP on generation at low bit-rates, well behind on long prompts</h2>
+<h2>Expect 45–60 tok/s on Flash-Next at low bit-rates; long prompts are the weak spot</h2>
 <div class="duo">
 <div><h3>Generation, tok/s</h3><div class="bars" id="gen"></div></div>
 <div><h3>Prompt processing, long context, tok/s</h3><div class="bars" id="pp"></div></div>
 </div>
-<p style="font-size:14px;color:var(--mute)">Black: HP, measured (UD-Q4_K_XL, 131K). Blue: 3630 estimates, the pale part showing the range. The reference two-V100 rig (Ryzen 5 3600, DDR4-3200) measured 64–68 tok/s at Q2_0; the 3630 has less memory bandwidth, four cores and an x4 second link, so its estimates sit lower.</p>
+<p style="font-size:14px;color:var(--mute)">Blue: 3630 estimates, the pale part showing the range. The reference two-V100 rig (Ryzen 5 3600, DDR4-3200) measured 64–68 tok/s at Q2_0; the 3630 has less memory bandwidth, four cores and an x4 second link, so its estimates sit lower.</p>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality vs HP</th></tr></thead>
+<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality</th></tr></thead>
 <tbody>
-<tr><td>HP: RTX 4500 Ada (measured)</td><td class="n">41.8</td><td class="n">2,316</td><td>Q4</td></tr>
-<tr><td><b>3630, fork Q2/IQ3, 2 cards (est.)</b></td><td class="n">45–60</td><td class="n">500–850</td><td>Lower</td></tr>
-<tr><td><b>3630, upstream UD-IQ4_XS, 2 cards (est., if it fits)</b></td><td class="n">28–40</td><td class="n">700–1,000</td><td>About equal</td></tr>
-<tr><td>Reference rig, fork Q2_0, 2 cards (measured)</td><td class="n">64–68</td><td class="n">~977 at 32K</td><td>Lower</td></tr>
+<tr><td><b>3630, dense 27B Q4, mainline llama.cpp (est.)</b></td><td class="n">25–32</td><td class="n">800–1,200</td><td>4-bit, dense</td></tr>
+<tr><td><b>3630, fork Q2/IQ3, 2 cards (est.)</b></td><td class="n">45–60</td><td class="n">500–850</td><td>Lower (2–3-bit)</td></tr>
+<tr><td><b>3630, upstream UD-IQ4_XS, 2 cards (est., if it fits)</b></td><td class="n">28–40</td><td class="n">700–1,000</td><td>~4-bit</td></tr>
+<tr><td>Reference rig, fork Q2_0, 2 cards (measured)</td><td class="n">64–68</td><td class="n">~977 at 32K</td><td>Lower (2-bit)</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -220,20 +220,23 @@ sudo nvidia-smi -i 1 -pl 220
 .btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
 </style>
 <section class="band zone" id="bench"><div class="wrap">
-<h2>Benchmark the 3630 and the HP the same way</h2>
+<h2>Benchmark the 3630: the floor first, then Strata</h2>
 <ol>
-<li><b>Same model file on both machines.</b> Use Unsloth UD-IQ4_XS as the shared test; the HP's 41.8 / 2,316 was at UD-Q4_K_XL, so rerun the HP at UD-IQ4_XS too. Add a fork Q2/IQ3 run on the 3630 for the speed ceiling.</li>
-<li><b>Same Strata version and flags,</b> int8 KV and <code>--spec 2</code>, and record any flag that differs.</li>
-<li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens, no prefix cache. 128K matches the HP screenshot.</li>
+<li><b>Set the go / no-go numbers before running.</b> A starting point: the floor run is good enough to code with at about 20 tok/s generation and a first token within about 30 s on a warm agent turn.</li>
+<li><b>Floor run:</b> dense 27B at Q4 on mainline llama.cpp, layer split across both cards. The UD4 decision rests on this number more than on Flash-Next.</li>
+<li><b>Strata runs:</b> upstream Strata at Unsloth UD-IQ4_XS for quality, then the fork at IQ3 and Q2_0 for the speed ceiling. If UD-IQ4_XS doesn't fit in 64 GB, note it and use IQ3.</li>
+<li><b>Same version and flags within each engine,</b> int8 KV and <code>--spec 2</code> on Strata, and record any flag that differs.</li>
+<li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens (or the largest the dense backend holds), no prefix cache.</li>
 <li><b>Record per run:</b> generation tok/s, prompt tok/s, time to first token, each GPU's power, core and memory temperature, CPU use and RAM use.</li>
 <li><b>Control heat:</b> one warm-up run, then start each measured run from a cool idle; take the median of three.</li>
 </ol>
+<p>If the floor meets the target here, the UD4 is bought for the helper-card slot, RAM and expansion, not for speed. If prompt reading is the complaint, a new board won't fix it: that limit is the V100 itself.</p>
 <h3>Results sheet</h3>
 <div class="scroll"><table class="sheet stack" id="rs">
 <thead><tr><th>Run</th><th class="n">4K gen</th><th class="n">4K prompt</th><th class="n">32K gen</th><th class="n">32K prompt</th><th class="n">128K gen</th><th class="n">128K prompt</th></tr></thead>
 <tbody></tbody></table></div>
 <button type="button" class="btn" id="clr">Clear sheet</button>
-<p style="font-size:14px;color:var(--mute);margin-top:10px">Numbers you type stay in this browser only. The HP's 128K row is pre-filled from the screenshot.</p>
+<p style="font-size:14px;color:var(--mute);margin-top:10px">Numbers you type stay in this browser only.</p>
 </div></section>
 
 <section class="band" id="limits"><div class="wrap">
@@ -245,7 +248,7 @@ sudo nvidia-smi -i 1 -pl 220
 <tr><td>CPU (4 cores, no HT)</td><td>Moderate</td><td>Strata's CPU pool computes experts the GPUs miss while feeding two cards; four threads leave little headroom.</td></tr>
 <tr><td>V100 #2 on x4</td><td>Moderate</td><td>Slower model loading and weight streaming during prompts; likely shares the chipset link with NVMe and SATA.</td></tr>
 <tr><td>RAM capacity (64 GB)</td><td>Moderate</td><td>Fine for Q2–IQ3; tight for UD-IQ4_XS.</td></tr>
-<tr><td>Long prompts on Volta</td><td>Yes vs Ada</td><td>Ada's prompt speed is about double a V100's.</td></tr>
+<tr><td>Long prompts on Volta</td><td>Yes</td><td>Published V100 runs top out near 1,000–1,250 tok/s, and a second card doesn't help.</td></tr>
 <tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>Breathes #1's exhaust; throttles first.</td></tr>
 </tbody></table></div>
 </div></section>
@@ -266,7 +269,7 @@ sudo nvidia-smi -i 1 -pl 220
 <ol>
 <li><b>A 6- or 8-core Xeon for the same socket</b> (E-2176G/E-2186G, or E-2278G/E-2288G if Dell's BIOS supports the E-2200 series): more threads for Strata's CPU pool. Check Dell's CPU list.</li>
 <li><b>128 GB with 4× 32GB DDR4 UDIMMs,</b> if the 3630 supports 32GB modules: room for UD-IQ4_XS and longer context. Check Dell's memory spec.</li>
-<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a>:</b> both cards at x16, quad-channel memory, all 8 sticks for 128 GB, and room for four GPUs. The upper bay, heatsinks and power carry over unchanged.</li>
+<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a>:</b> both cards at x16, quad-channel memory, all 8 sticks for 128 GB, and room for four GPUs. The upper bay, heatsinks and power carry over unchanged. A dense 27B already runs fully on the two cards here, so decide from the benchmark whether the UD4 is worth it for the helper-card slot, RAM and expansion.</li>
 </ol>
 </div></section>
 
@@ -286,12 +289,12 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="k2"><span>Confirm both V100s are detected and their link widths (x16 and x4).</span></label></li>
 <li><label><input type="checkbox" id="k3"><span>Persistence mode on; power caps set, V100 #2 lower.</span></label></li>
 <li><label><input type="checkbox" id="k4"><span>Model files on NVMe.</span></label></li>
-<li><label><input type="checkbox" id="k5"><span>Build upstream Strata for sm_70 and the Strata-V100 fork.</span></label></li>
+<li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp, upstream Strata and the Strata-V100 fork for sm_70.</span></label></li>
 <li><label><input type="checkbox" id="k6"><span>Run Flash-Next with <code>--gpus 0,1 --layer-split auto</code>, int8 KV, <code>--spec 2</code>.</span></label></li>
 <li><label><input type="checkbox" id="k7"><span>Compare auto against explicit layer splits.</span></label></li>
 <li><label><input type="checkbox" id="k8"><span>Try UD-IQ4_XS in 64 GB; fall back to IQ3 if it doesn't fit.</span></label></li>
 <li><label><input type="checkbox" id="k9"><span>Run the benchmark at 4K, 32K and 128K; fill in the results sheet.</span></label></li>
-<li><label><input type="checkbox" id="k10"><span>Rerun the HP at UD-IQ4_XS with the same prompts.</span></label></li>
+<li><label><input type="checkbox" id="k13"><span>Set go / no-go numbers; run the floor benchmark (dense 27B Q4, mainline llama.cpp).</span></label></li>
 <li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load.</span></label></li>
 <li><label><input type="checkbox" id="k12"><span>Share two-V100 split results upstream.</span></label></li>
 </ul>
@@ -305,23 +308,23 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><a href="https://github.com/1115714829/llama.cpp-v100">llama.cpp-v100</a></li>
 <li><a href="https://raw.githubusercontent.com/Niko1221/Strata/master/docs/MULTI_GPU.md">Upstream Strata multi-GPU docs</a></li>
 <li><a href="https://docs.nvidia.com/cuda/archive/13.3.1/cuda-features-archive/index.html">CUDA 13 dropping Volta</a></li>
-<li>HP benchmark: user's Strata monitor screenshot, Dec 4 2026</li>
+<li><a href="https://github.com/ggml-org/llama.cpp">Mainline llama.cpp</a></li>
 </ul>
 <p style="margin-top:14px">Figures marked est. are estimates; others are published or measured. Layout images are concept drawings. December 2026.</p>
 </div></footer>
 
 <script>
 {
-const gen=[{l:'HP RTX 4500 Ada',a:41.8,b:41.8,c:'hp',v:'41.8'},{l:'3630, fork Q2/IQ3 (est.)',a:45,b:60,c:'',v:'45–60'},{l:'3630, upstream IQ4_XS (est.)',a:28,b:40,c:'',v:'28–40'}];
-const pp=[{l:'HP RTX 4500 Ada',a:2316,b:2316,c:'hp',v:'2,316'},{l:'3630, fork Q2/IQ3 (est.)',a:500,b:850,c:'',v:'500–850'},{l:'3630, upstream IQ4_XS (est.)',a:700,b:1000,c:'',v:'700–1,000'}];
+const gen=[{l:'Dense 27B, llama.cpp (est.)',a:25,b:32,c:'',v:'25–32'},{l:'3630, fork Q2/IQ3 (est.)',a:45,b:60,c:'',v:'45–60'},{l:'3630, upstream IQ4_XS (est.)',a:28,b:40,c:'',v:'28–40'}];
+const pp=[{l:'Dense 27B, llama.cpp (est.)',a:800,b:1200,c:'',v:'800–1,200'},{l:'3630, fork Q2/IQ3 (est.)',a:500,b:850,c:'',v:'500–850'},{l:'3630, upstream IQ4_XS (est.)',a:700,b:1000,c:'',v:'700–1,000'}];
 const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
 draw('gen',gen);draw('pp',pp);
 for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}
 const ck='d3630-checks';let saved={};try{saved=JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){}
 for(const c of document.querySelectorAll('#cl input')){c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(ck,JSON.stringify(saved))}catch(e){}})}
-const runs=['HP, UD-Q4_K_XL','HP, UD-IQ4_XS','3630, UD-IQ4_XS','3630, fork IQ3','3630, fork Q2_0'];
+const runs=['3630, dense 27B Q4 (llama.cpp)','3630, UD-IQ4_XS','3630, fork IQ3','3630, fork Q2_0'];
 const cols=['g4','p4','g32','p32','g128','p128'];
-const sk='d3630-results';const pre={'0-g128':'41.8','0-p128':'2316'};
+const sk='d3630-results-v2';const pre={};
 let res={};try{res=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const body=document.querySelector('#rs tbody');

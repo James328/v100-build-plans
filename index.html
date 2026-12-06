@@ -68,9 +68,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <p class="lede">This is the plan for my latest local AI server. I’ve always wanted to get my hands on SXM2 GPUs, and this build finally gives me the excuse, along with a proper home for my self-hosted LLM workflows and agent tools. The goal is simple: have fun and learn as much as I can along the way.</p>
 <div class="kf">
 <div><b>2× V100</b><span>16GB SXM2, both builds</span></div>
-<div><b>41.8 · 2,316</b><span>HP target: gen · prompt tok/s</span></div>
-<div><b>45–60</b><span>3630 gen tok/s, fork Q2/IQ3, est.</span></div>
-<div><b>35–48</b><span>UD4 gen tok/s, UD-IQ4_XS, est.</span></div>
+<div><b>25–32</b><span>Dense 27B floor, gen tok/s, est.</span></div>
+<div><b>45–60</b><span>3630 Flash-Next tok/s, Q2/IQ3, est.</span></div>
+<div><b>35–48</b><span>UD4 Flash-Next tok/s, IQ4_XS, est.</span></div>
 </div>
 </div></header>
 
@@ -93,7 +93,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <img src="d3630/img/render-3630.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two copper-cooled V100s above the Dell 3630 board">
 <div class="b"><span class="tag">Step 1 · current machine, test bed</span>
 <h3>Dell Precision 3630</h3>
-<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16 and #2 on x4. V100 tuning, launch commands, and the HP benchmark protocol with a fill-in results sheet.</p>
+<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16 and #2 on x4. V100 tuning, launch commands, and the benchmark protocol with a fill-in results sheet.</p>
 <span class="go">Open the 3630 plan →</span></div></a>
 <a class="plan" href="ud4/index.html">
 <img src="ud4/img/render-ud4.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two V100s above the X99-UD4 board and tower cooler">
@@ -106,21 +106,22 @@ code{font-size:.92em;overflow-wrap:anywhere}
 
 <section class="band"><div class="wrap">
 <h2>Side by side</h2>
+<p>The plan is built to outlast any one engine: a dense 27B on mainline llama.cpp is the floor both builds must run well, and Flash-Next on Strata is the daily driver while it lasts. Details on the <a href="roadmap/index.html#longevity">Roadmap</a>.</p>
 <div class="scroll"><table class="stack">
-<thead><tr><th></th><th>Dell Precision 3630</th><th>GA-X99-UD4</th><th>HP workstation (target)</th></tr></thead>
+<thead><tr><th></th><th>Dell Precision 3630</th><th>GA-X99-UD4</th></tr></thead>
 <tbody>
-<tr><td>CPU</td><td>Xeon E-2124, 4 cores, 16 lanes</td><td>Xeon E5-2690 v4, 14 cores, 40 lanes</td><td>Core i9-14900K, 24 cores (8P + 16E)</td></tr>
-<tr><td>RAM</td><td>64 GB ECC, dual-channel, ~43 GB/s</td><td>128 GB mixed (ECC off), quad-channel, ~50–60 GB/s real</td><td>128 GB DDR5, dual-channel</td></tr>
-<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4</td><td>2× V100 16GB, x16 + x16 (x16/x8/x8/x8 with four)</td><td>1× RTX 4500 Ada 24GB, Gen4 x16</td></tr>
-<tr><td>Best model fit</td><td>Fork Q2–IQ3; UD-IQ4_XS tight</td><td>UD-IQ4_XS with room</td><td>UD-Q4_K_XL, 256K context</td></tr>
-<tr><td>Flash-Next gen, tok/s</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est. · 64–68 measured elsewhere at Q2</td><td><b>41.8</b> measured (UD-Q4_K_XL)</td></tr>
-<tr><td>Dense 27B (Q4)</td><td>Fits; TP2 slowed by the x4 slot</td><td>63–72 tok/s est. · 78.6 measured with NVLink</td><td>Fits on one 24 GB card</td></tr>
-<tr><td>Long-prompt speed</td><td>500–1,000 tok/s, est.</td><td>1,000–1,200 tok/s, est.</td><td><b>2,316 tok/s</b> measured at 131K</td></tr>
-<tr><td>NVLink and growth</td><td>Test bed only</td><td>Cabled NVLink carrier at x16 per GPU (~$410–480); four cards for ~$1,670 more</td><td>—</td></tr>
-<tr><td>Case work</td><td>Grommet and riser cut-outs</td><td>Plus a ~10 mm shelf relief slot</td><td>None</td></tr>
-<tr><td>Extra cost</td><td>None (owned)</td><td>~$145 board + CPU and cooler</td><td>None (company machine)</td></tr>
+<tr><td>CPU</td><td>Xeon E-2124, 4 cores, 16 lanes</td><td>Xeon E5-2690 v4, 14 cores, 40 lanes</td></tr>
+<tr><td>RAM</td><td>64 GB ECC, dual-channel, ~43 GB/s</td><td>128 GB mixed (ECC off), quad-channel, ~50–60 GB/s real</td></tr>
+<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4</td><td>2× V100 16GB, x16 + x16 (x16/x8/x8/x8 with four)</td></tr>
+<tr><td>Best model fit</td><td>Fork Q2–IQ3; UD-IQ4_XS tight</td><td>UD-IQ4_XS with room</td></tr>
+<tr><td>Flash-Next gen, tok/s</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est. · 64–68 measured elsewhere at Q2</td></tr>
+<tr><td>Dense 27B (Q4)</td><td>Floor on mainline llama.cpp: 25–32 tok/s, est. TP2 slowed by the x4 slot</td><td>Floor 25–32 tok/s, est. · 63–72 with llama.cpp-v100, est. · 78.6 measured with NVLink</td></tr>
+<tr><td>Long-prompt speed</td><td>500–1,000 tok/s, est.</td><td>1,000–1,200 tok/s, est.</td></tr>
+<tr><td>NVLink and growth</td><td>Test bed only</td><td>Optional dual NVLink carrier at x16 per GPU (~$410–480); four-card quad path documented, not planned</td></tr>
+<tr><td>Case work</td><td>Grommet and riser cut-outs</td><td>Plus a ~10 mm shelf relief slot</td></tr>
+<tr><td>Extra cost</td><td>None (owned)</td><td>~$145 board + CPU and cooler</td></tr>
 </tbody></table></div>
-<p style="margin-top:16px;color:var(--mute)">HP figures are measured on Strata. V100 estimates come from published Strata and Strata-V100 measurements on other machines; the 3630 benchmark will replace them with real numbers.</p>
+<p style="margin-top:16px;color:var(--mute)">V100 estimates come from published Strata, Strata-V100 and llama.cpp-v100 measurements on other machines; the 3630 benchmark will replace them with real numbers.</p>
 </div></section>
 <script src="site.js"></script>
 <button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

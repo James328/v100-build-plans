@@ -72,12 +72,12 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Dual V100 build on a Gigabyte GA-X99-UD4</h1>
-<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. On Strata with both cards, Flash-Next should roughly match the HP workstation on generation at similar quality, at about half its long-prompt speed. A dense 27B runs side by side on llama.cpp-v100: ~63–72 tok/s at Q4 (est.), 78.6 measured with NVLink.</p>
+<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. A dense 27B on mainline llama.cpp is the floor: ~25–32 tok/s at Q4 (est.), or ~63–72 on llama.cpp-v100 (est.) and 78.6 measured with NVLink. Flash-Next on Strata with both cards is the daily driver while it lasts: ~35–48 tok/s at 4-bit (est.).</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>128 GB</b><span>DDR4, quad-channel</span></div>
 <div><b>~35–48 tok/s</b><span>Flash-Next generation, est.</span></div>
-<div><b>41.8 · 2,316</b><span>HP target: gen · prompt tok/s</span></div>
+<div><b>25–32 tok/s</b><span>Dense 27B floor, est.</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#limits">Bottlenecks</a><a href="#links">GPU links</a><a href="#verify">Before cutting</a><a href="#cooling">Cooling</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
@@ -130,9 +130,10 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <tr><td>RAM (owned)</td><td><b>128 GB</b>: 4× Transcend 16GB ECC UDIMM + 4× SK hynix 16GB non-ECC UDIMM, DDR4-2666, 2Rx8</td><td>ECC off because the sticks are mixed. Expect DDR4-2133–2400 with two dual-rank sticks per channel: ~68–77 GB/s in theory, ~50–60 GB/s in practice.</td></tr>
 <tr><td>GPUs (owned)</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe x16 adapters</td><td>32 GB VRAM. Both cards run Flash-Next with Strata's layer split.</td></tr>
 <tr><td>GPU slots</td><td>PCIE_1 → V100 #1, PCIE_2 → V100 #2, <b>PCIE_4 empty</b></td><td>PCIE_4 shares lanes with PCIE_1; using it drops PCIE_1 to x8.</td></tr>
-<tr><td>Display GPU</td><td>Low-profile card in PCIE_3 (x8)</td><td>The Xeon has no integrated graphics. Optional if headless.</td></tr>
+<tr><td>Display GPU</td><td>Low-profile card in PCIE_3 (x8)</td><td>The Xeon has no integrated graphics. Optional if headless, which frees the slot for the P40.</td></tr>
+<tr><td>Helper GPU (owned)</td><td>P40 24GB in PCIE_3 on a headless machine</td><td>Runs the helper and embeddings models. With a display card in PCIE_3 it moves to PCIE_4 and V100 #1 drops to x8. Full-length, dual-slot and passive: its fit with a blower is unverified. Needs its own EPS 8-pin lead; EPS and PCIe 8-pin plugs are pinned oppositely, so label the leads.</td></tr>
 <tr><td>Risers</td><td>90° shielded PCIe 3.0 x16, ≤30 cm</td><td>Never x1 mining risers.</td></tr>
-<tr><td>Power</td><td><b>Dell R720 1100 W</b> + 12-port breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's EPS; the PicoPSU makes the board's other rails and SATA power. Room for two more cards at a 150–200 W cap.</td></tr>
+<tr><td>Power</td><td><b>Dell R720 1100 W</b> + 12-port breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's EPS; the PicoPSU makes the board's other rails and SATA power. Room for two more cards at a 150–200 W cap. Check the PicoPSU's 12 V pass-through covers slot-powered cards.</td></tr>
 <tr><td>GPU cooling</td><td>2× 9 cm server heatsinks (0P306771) + 80 × 15 mm PWM fans</td><td>Cap GPUs at 200–250 W; V100 memory throttles at 85 °C. Water is the alternative.</td></tr>
 <tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Strata reads Flash-Next's ~29 GB n-gram table from disk. The UD4's M.2 is chipset PCIe 2.0; a PCIe-slot NVMe adapter is faster.</td></tr>
 <tr><td>OS / drivers</td><td><b>Linux</b>, NVIDIA driver 580, CUDA 12.x</td><td>Linux pins all expert memory (Windows caps it at 8 GiB). CUDA 13 dropped Volta; build with <code>-DCMAKE_CUDA_ARCHITECTURES=70</code>.</td></tr>
@@ -141,14 +142,15 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 </div></section>
 
 <section class="band" id="engines"><div class="wrap">
-<h2>Strata runs Flash-Next on both cards; llama.cpp-v100 runs dense models</h2>
+<h2>Mainline llama.cpp is the floor; Strata and the forks are the bonus</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Workload</th><th>Engine</th><th>GPUs</th><th>Notes</th></tr></thead>
 <tbody>
+<tr><td>Dense 27B, floor</td><td><b>Mainline llama.cpp</b></td><td>Both, layer split</td><td>Q4 runs fully on the GPUs with no NVLink. Est. 25–32 tok/s. The one engine here that isn't a community fork: keep it built and tested.</td></tr>
 <tr><td>Flash-Next, best quality</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>Both, layer split</td><td>Tested with UD-IQ4_XS (~4-bit). Volta prompt-attention kernel. Two-V100 split not yet measured upstream.</td></tr>
 <tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Both, layer split</td><td>64–68 tok/s measured on 2× V100 16GB at Q2_0. Q2_0 to IQ3_S only, so lower answer quality.</td></tr>
-<tr><td>Dense 27B</td><td><b>llama.cpp-v100</b></td><td>Both, tensor parallel</td><td>NVLink-aware, DFlash2 speculative decoding. No CPU offload, so no Flash-Next on 32 GB. Qwen3.8-27B now; Qwen4-27B (dense, announced) once its weights are public.</td></tr>
-<tr><td>Dense 27B, four cards</td><td>1Cat-vLLM</td><td>4× V100 16GB, TP4 on a quad NVLink board</td><td>61.8 tok/s at 128K, 50.4 at 256K measured (NVFP4). See <a href="#upgrades">Upgrades</a>.</td></tr>
+<tr><td>Dense 27B, fast</td><td><b>llama.cpp-v100</b></td><td>Both, tensor parallel</td><td>NVLink-aware, DFlash2 speculative decoding. No CPU offload, so no Flash-Next on 32 GB. Qwen3.8-27B now; Qwen4-27B (dense, announced) once its weights are public.</td></tr>
+<tr><td>Dense 27B, four cards</td><td>1Cat-vLLM</td><td>4× V100 16GB, TP4 on a quad NVLink board</td><td>61.8 tok/s at 128K, 50.4 at 256K measured (NVFP4). Documented option, not the plan; see <a href="#upgrades">Upgrades</a>.</td></tr>
 <tr><td>Flash-Next at full speed</td><td>1Cat-vLLM / ReVolta</td><td>4× V100 32GB</td><td>Future option; no CPU expert offload.</td></tr>
 </tbody></table></div>
 <h3>How Strata's two-card mode works</h3>
@@ -184,36 +186,34 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 .tr{height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
 .tr i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
 .tr i.lo{background:color-mix(in srgb,var(--acc) 35%,transparent)}
-.tr i.hp{background:var(--ink)}
 .br .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
 @media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="band zone" id="perf"><div class="wrap">
-<h2>Generation should land near the HP; long prompts run at about half its speed</h2>
-<p>Benchmark target: the HP workstation (RTX 4500 Ada 24GB, Core i9-14900K, DDR5) on Strata with Flash-Next UD-Q4_K_XL measured <b>41.8 tok/s</b> generation and <b>2,316 tok/s</b> prompt processing at 131K of a 155K-token prompt.</p>
+<h2>Flash-Next should generate at 35–48 tok/s at 4-bit; long prompts read at about 1,000–1,200 tok/s</h2>
 <div class="duo">
 <div><h3>Generation, tok/s</h3><div class="bars" id="gen"></div></div>
 <div><h3>Prompt processing at ~114–131K, tok/s</h3><div class="bars" id="pp"></div></div>
 </div>
-<p style="font-size:14px;color:var(--mute)">Black: HP, measured. Solid blue: UD4 build with upstream Strata at UD-IQ4_XS, estimated range shown by its pale extension. The fork figure was measured on another two-V100 rig at Q2_0 (lower quality); its long-prompt figure is the single-card 128K result.</p>
+<p style="font-size:14px;color:var(--mute)">Solid blue: UD4 build with upstream Strata at UD-IQ4_XS, estimated range shown by its pale extension. The fork figure was measured on another two-V100 rig at Q2_0 (lower quality); its long-prompt figure is the single-card 128K result.</p>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality vs HP</th></tr></thead>
+<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality</th></tr></thead>
 <tbody>
-<tr><td>HP: RTX 4500 Ada (measured)</td><td class="n">41.8</td><td class="n">2,316</td><td>Q4 (UD-Q4_K_XL)</td></tr>
-<tr><td><b>UD4, upstream Strata, UD-IQ4_XS, 2 cards (est.)</b></td><td class="n">35–48</td><td class="n">1,000–1,200</td><td>About equal</td></tr>
-<tr><td>Strata-V100 fork, Q2/IQ3, 2 cards (measured elsewhere)</td><td class="n">64–68</td><td class="n">660–975</td><td>Lower</td></tr>
+<tr><td><b>UD4, upstream Strata, UD-IQ4_XS, 2 cards (est.)</b></td><td class="n">35–48</td><td class="n">1,000–1,200</td><td>~4-bit</td></tr>
+<tr><td>Strata-V100 fork, Q2/IQ3, 2 cards (measured elsewhere)</td><td class="n">64–68</td><td class="n">660–975</td><td>Lower (2–3-bit)</td></tr>
 </tbody></table></div>
 <h3>Supporting measurements</h3>
 <p><b>Upstream Strata, 1× V100 32GB, UD-IQ4_XS:</b> prompt 1,164 / 1,251 / 1,123 tok/s at 7K / 29K / 114K tokens with the new Volta kernel (old path 1,010 / 1,063 / 973); generation 38–51 tok/s. Two 16GB cards in a split should hold about as many experts as one 32GB card, the basis for the estimate.</p>
 <p><b>Strata-V100 fork, 2× V100 16GB:</b> Q2_0 generation 64.4 / 68.0 / 66.4 / 66.8 tok/s at 4K / 8K / 16K / 32K; prompt ~977 tok/s at 32K.</p>
-<h3>Dense Qwen3.8-27B (Q4), llama.cpp-v100 across both cards</h3>
+<h3>Dense Qwen3.8-27B (Q4) across both cards</h3>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Link between cards</th><th class="n">Generation</th><th class="n">Prompt (16K)</th></tr></thead>
+<thead><tr><th>Engine and link</th><th class="n">Generation</th><th class="n">Prompt (16K)</th></tr></thead>
 <tbody>
-<tr><td>NVLink (published)</td><td class="n">78.6</td><td class="n">1,841</td></tr>
-<tr><td>UD4 + PCIe switch card (est.)</td><td class="n">68–75</td><td class="n">1,300–1,700</td></tr>
-<tr><td>UD4, through the CPU (est.)</td><td class="n">63–72</td><td class="n">1,100–1,500</td></tr>
+<tr><td><b>Mainline llama.cpp, layer split (est.): the floor</b></td><td class="n">25–32</td><td class="n">800–1,200</td></tr>
+<tr><td>llama.cpp-v100, NVLink (published)</td><td class="n">78.6</td><td class="n">1,841</td></tr>
+<tr><td>llama.cpp-v100, UD4 + PCIe switch card (est.)</td><td class="n">68–75</td><td class="n">1,300–1,700</td></tr>
+<tr><td>llama.cpp-v100, UD4 through the CPU (est.)</td><td class="n">63–72</td><td class="n">1,100–1,500</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -226,14 +226,14 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <tr><td>PCIe 3.0, 40 lanes</td><td>No</td><td>The V100 is PCIe 3.0 anyway; x16/x16 plus the x8 display slot.</td></tr>
 <tr><td>CPU (Broadwell, AVX2)</td><td>Minor</td><td>Generation is limited by memory, not compute.</td></tr>
 <tr><td>GPU-to-GPU link</td><td>Tensor-parallel only</td><td>Strata doesn't need it. Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a> for the NVLink plan.</td></tr>
-<tr><td>Long prompts on Volta</td><td>Yes vs Ada</td><td>About half the HP's speed at 114–131K.</td></tr>
+<tr><td>Long prompts on Volta</td><td>Yes</td><td>About 1,000–1,200 tok/s at 114–131K; a second card doesn't help.</td></tr>
 <tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>It breathes #1's exhaust and will run hotter and throttle first.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band zone" id="links"><div class="wrap">
 <h2>NVLink: keep the UD4 and use a cabled carrier with two host cards</h2>
-<p>NVLink speeds up dense tensor-parallel models, not Strata's Flash-Next layer split. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so a carrier's PLX switch loses its usual advantage. What's left to choose is host bandwidth and compatibility. Without NVLink, dense 27B runs ~10–20% slower on generation and ~25–40% slower on prompts (est.).</p>
+<p><b>Optional.</b> NVLink only pays off with the forked tensor-parallel engines, and a carrier is V100-only hardware, so buy it once dense speed is the limit. NVLink speeds up dense tensor-parallel models, not Strata's Flash-Next layer split or mainline llama.cpp's. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so a carrier's PLX switch loses its usual advantage. What's left to choose is host bandwidth and compatibility. Without NVLink, dense 27B runs ~10–20% slower on generation and ~25–40% slower on prompts (est.).</p>
 <h3>Three ways to host a 2-way SXM2 NVLink carrier on X99</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Option</th><th>Slots</th><th>Host bandwidth</th><th class="n">Total</th><th>Verdict</th></tr></thead>
@@ -272,14 +272,15 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Option</th><th>Approx. cost</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><a href="https://www.ebay.com/itm/298274912464">Dual V100 SXM2 NVLink water kit</a> (eBay)</td><td class="n">~$464 or offer</td><td>NVLink dual adapter board, 2 aluminium blocks, 2× 240 mm radiators. Adds NVLink too. Don't mix copper parts into its loop; two 240 mm radiators are a lot for this case.</td></tr>
+<tr><td><a href="https://www.ebay.com/itm/298274912464">Dual V100 SXM2 NVLink water kit</a> (eBay)</td><td class="n">~$464–490</td><td>NVLink dual adapter board, 2 aluminium blocks, 2× 240 mm radiators. Adds NVLink too. Don't mix copper parts into its loop; two 240 mm radiators are a lot for this case.</td></tr>
 <tr><td>DIY: 2× <a href="https://www.aliexpress.us/item/3256810257025917.html">copper SXM2 blocks</a> + pump, reservoir, radiator</td><td class="n">~$190–300</td><td>Keeps the current adapters; copper allows a CPU block later.</td></tr>
 </tbody></table></div>
 <p style="margin-top:12px">The CPU stays on an air tower cooler either way. Full analysis, parts list and decision guide: <a href="../cooling/index.html">Water cooling</a>.</p>
 </div></section>
 
 <section class="band" id="upgrades"><div class="wrap">
-<h2>Upgrades: four 16GB cards on a quad NVLink board</h2>
+<h2>Upgrades: the dual carrier first; the quad path is a documented option</h2>
+<p><b>Spending rule:</b> money that carries over to newer cards (board, RAM, PSU, case, storage) is spent freely; V100-only parts stay small. The dual NVLink carrier in <a href="#links">GPU links</a> (~$410–480) is the acceptable bet. The four-card quad path below is $1,670 of V100-only hardware that pays off only on forked engines and doesn't fit the two-card upper bay. It stays here as an option for when dense tensor-parallel speed or multi-user throughput becomes a daily need.</p>
 <p>eBay sold medians, item plus shipping, Nov–Dec 2026: V100 16GB <b>$195</b>, SXM2 heatsink <b>$49</b>, V100 32GB <b>$900</b>. The two 16GB cards, adapters and heatsinks are already owned.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Stage</th><th>Buy</th><th class="n">Cost</th><th class="n">Running</th><th>What it runs</th></tr></thead>
@@ -312,6 +313,7 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <li>Keep one adapter as a test bench for each new module.</li>
 <li>Don't mix 16GB and 32GB cards in one tensor-parallel group; the smallest card sets the limit.</li>
 <li>Volta support ends with driver 580; plan on about 2–3 years of use.</li>
+<li><b>Exit:</b> retire the V100s when mainline llama.cpp drops CUDA 12 or sm_70, driver 580 stops installing on a kernel you need, or a dense model you need no longer runs acceptably. The next purchase is then newer cards on the same board, PSU and router.</li>
 </ul>
 </div></section>
 
@@ -334,9 +336,10 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="c5"><span>Install all 8 DIMMs and note the speed that runs (2133 vs 2400).</span></label></li>
 <li><label><input type="checkbox" id="c6"><span>Leave PCIE_4 empty so PCIE_1 stays x16.</span></label></li>
 <li><label><input type="checkbox" id="c7"><span>Linux, driver 580, CUDA 12.x (12.8 used upstream) with a compatible GCC.</span></label></li>
-<li><label><input type="checkbox" id="c8"><span>Build upstream Strata for sm_70; optionally the fork and llama.cpp-v100.</span></label></li>
+<li><label><input type="checkbox" id="c8"><span>Build mainline llama.cpp and upstream Strata for sm_70; optionally the fork and llama.cpp-v100.</span></label></li>
 <li><label><input type="checkbox" id="c9"><span>Run Flash-Next with <code>--gpus 0,1 --layer-split auto</code>, int8 KV, <code>--spec 2</code>.</span></label></li>
-<li><label><input type="checkbox" id="c10"><span>Benchmark at UD-IQ4_XS and the HP's context length; run the HP at UD-IQ4_XS too.</span></label></li>
+<li><label><input type="checkbox" id="c13"><span>Benchmark the floor (dense 27B Q4, mainline llama.cpp) and Flash-Next at UD-IQ4_XS, at 4K / 32K / 128K.</span></label></li>
+<li><label><input type="checkbox" id="c14"><span>Measure the P40's fit with its blower; label the EPS and PCIe 8-pin leads.</span></label></li>
 <li><label><input type="checkbox" id="c11"><span>Share two-V100 split results upstream.</span></label></li>
 <li><label><input type="checkbox" id="c12"><span>Cap GPUs at 200–250 W; watch both memory temperatures, especially V100 #2.</span></label></li>
 </ul>
@@ -347,6 +350,7 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <ul>
 <li><a href="https://github.com/Niko1221/Strata/blob/main/docs/NVIDIA_V100.md">Upstream Strata V100 guide</a></li>
 <li><a href="https://github.com/jmnargi/Strata-V100">Strata-V100 fork</a> and <a href="https://github.com/jmnargi/Strata-V100/blob/main/docs/MULTI_GPU.md">its multi-GPU guide</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">Mainline llama.cpp</a></li>
 <li><a href="https://github.com/1115714829/llama.cpp-v100">llama.cpp-v100</a></li>
 <li><a href="https://github.com/1CatAI/1Cat-vLLM">1Cat-vLLM</a></li>
 <li><a href="https://www.gigabyte.com/Motherboard/GA-X99-UD4-rev-10/sp">GA-X99-UD4 specifications</a></li>
@@ -359,8 +363,8 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 
 <script>
 {
-const gen=[{l:'HP RTX 4500 Ada',a:41.8,b:41.8,c:'hp',v:'41.8'},{l:'UD4, upstream IQ4_XS (est.)',a:35,b:48,c:'',v:'35–48'},{l:'Fork Q2, 2 cards',a:64,b:68,c:'',v:'64–68'}];
-const pp=[{l:'HP RTX 4500 Ada',a:2316,b:2316,c:'hp',v:'2,316'},{l:'UD4, upstream IQ4_XS (est.)',a:1000,b:1200,c:'',v:'1,000–1,200'},{l:'Fork, 1 card at 128K',a:659,b:659,c:'',v:'659'}];
+const gen=[{l:'Dense 27B, llama.cpp (est.)',a:25,b:32,c:'',v:'25–32'},{l:'UD4, upstream IQ4_XS (est.)',a:35,b:48,c:'',v:'35–48'},{l:'Fork Q2, 2 cards',a:64,b:68,c:'',v:'64–68'}];
+const pp=[{l:'UD4, upstream IQ4_XS (est.)',a:1000,b:1200,c:'',v:'1,000–1,200'},{l:'Fork, 1 card at 128K',a:659,b:659,c:'',v:'659'}];
 const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
 draw('gen',gen);draw('pp',pp);
 for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}
