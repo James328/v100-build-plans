@@ -72,12 +72,12 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Dual V100 build on a Gigabyte GA-X99-UD4</h1>
-<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. A dense 27B on mainline llama.cpp is the floor: ~25–32 tok/s at Q4 (est.), or ~63–72 on llama.cpp-v100 (est.) and 78.6 measured with NVLink. Flash-Next on Strata with both cards is the daily driver while it lasts: ~35–48 tok/s at 4-bit (est.).</p>
+<p class="lede">Two V100 16GB cards, a Xeon E5-2690 v4 and the 128 GB of RAM already owned, in a converted Mac Pro 3,1. The main model is now <b>Qwen4-35B-A3B</b> on mainline llama.cpp, split across both cards: ~90–100 tok/s with MTP (est.). Dense 27B is the fallback at ~31–34 tok/s, ~55–60 with MTP. What the UD4 adds is the P40 slot alongside both V100s (x16 + x8, since the P40 has to use PCIE_4) and room to grow; it and the NVLink carrier are one decision, made after the 3630 benchmark.</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>128 GB</b><span>DDR4, quad-channel</span></div>
-<div><b>~35–48 tok/s</b><span>Flash-Next generation, est.</span></div>
-<div><b>25–32 tok/s</b><span>Dense 27B floor, est.</span></div>
+<div><b>~90–100 tok/s</b><span>Qwen4-35B-A3B + MTP, mainline, est.</span></div>
+<div><b>~55–60 tok/s</b><span>Dense 27B + MTP fallback, est.</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#limits">Bottlenecks</a><a href="#links">GPU links</a><a href="#verify">Before cutting</a><a href="#cooling">Cooling</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
@@ -93,31 +93,39 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 @media(max-width:760px){.figs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="layout"><div class="wrap">
-<h2>Same case and GPU bay as the 3630 plan, with the X99 UD4 below</h2>
+<h2>Same case and GPU bay as the 3630 Rev B, with the UD4 and the P40 below</h2>
 <div class="figs">
-<figure><a href="img/cutaway-ud4.jpg"><img src="img/cutaway-ud4.jpg" alt="Side cutaway of the Mac Pro 3,1 with two V100 SXM2 modules on server heatsinks in the upper bay, risers down through the mid-shelf to the GA-X99-UD4, a Xeon tower cooler, drive cage and Dell R720 power supply on the floor" width="2560" height="1920"></a>
-<figcaption>Rev A cutaway, GA-X99-UD4 variant. Front intake on the left, rear exhaust on the right; drawn to approximate scale. Select to open full size.</figcaption></figure>
+<figure><a href="img/ud4-revb-side-profile.png"><img src="img/ud4-revb-side-profile.png" alt="Rev B side-profile cutaway with the GA-X99-UD4: V100s in channels A and B above the shelf, the board's top edge in a shelf relief slot, the P40 with its blower in PCIE_4, a dashed outline showing a P40 in PCIE_3 would rise through the shelf, riser ribbons R1 and R2, CPU tower cooler, drive cage and PSU on edge" width="2580" height="1800"></a>
+<figcaption>Rev B side-profile cutaway, UD4 variant (Dec 7). UD4 slot and socket positions are estimates from the ATX standard. Select to open full size.</figcaption></figure>
 <div class="side">
 <figure><a href="img/render-ud4.jpg"><img src="img/render-ud4.jpg" alt="Concept render of the open Mac Pro case with two copper-heatsinked V100s above the shelf and the X99 board below" width="1448" height="1086" loading="lazy"></a>
-<figcaption>Concept render of the same layout.</figcaption></figure>
+<figcaption>Rev A concept render (cards in line, no P40); a Rev B render is to come.</figcaption></figure>
 <dl class="facts">
 <dt>Case</dt><dd>Mac Pro 3,1 (A1186), 511 H × 475 D × 206 W mm</dd>
-<dt>Upper bay, ~125 mm</dt><dd>V100 #1 in front, #2 behind it, each on a 9 cm dual-tower heatsink with an 80 mm fan</dd>
-<dt>Lower bay, ~301 mm</dt><dd>UD4 rotated: I/O at the rear, slots up by the shelf</dd>
-<dt>Floor</dt><dd>Dell R720 1100 W PSU with a PCIe breakout board</dd>
+<dt>Upper bay, ~130 mm</dt><dd>Rev B lanes: V100 #2 at the front in channel A, V100 #1 at the rear fed by duct B</dd>
+<dt>Lower bay, ~303 mm</dt><dd>UD4 rotated, I/O at the rear, slots up; its 305 mm edge sits 8 mm into a shelf relief slot</dd>
+<dt>P40</dt><dd>PCIE_4, not PCIE_3: a dual-slot card in PCIE_3 would rise ~22 mm through the shelf</dd>
+<dt>Floor</dt><dd>Dell R720 1100 W PSU on its edge with a PCIe breakout board</dd>
 </dl>
 </div>
 </div>
 <div class="scroll"><table class="stack" style="margin-top:22px">
 <thead><tr><th>Area</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td>Upper bay</td><td>Both V100 SXM2 modules lie flat on SXM2-to-PCIe x16 adapters (~171 × 110 mm), one behind the other. Each has a 9 cm split-fin dual-tower server heatsink (P/N 0P306771, 10 copper heatpipes) and an 80 × 15 mm PWM fan with shroud pushing air front to back. The bay works as a tunnel to the rear grille.</td></tr>
-<tr><td>Mid-shelf</td><td>Factory aluminium shelf kept, with a grommet, riser cut-outs and a ~10 mm relief slot so the board's top edge can sit ~8 mm into it.</td></tr>
-<tr><td>Risers</td><td>90° shielded PCIe 3.0 x16 risers from under the adapters, down through the shelf, to PCIE_1 and PCIE_2.</td></tr>
-<tr><td>Board</td><td>On the far side wall. Slots from the top: PCIE_3 (x8) low-profile display GPU, PCIE_2 (x16) to V100 #2, PCIE_4 empty, PCIE_1 (x16, nearest the CPU) to V100 #1. Xeon and tower cooler in the lower middle; 8 DIMMs in two banks of four.</td></tr>
-<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) on the 24-pin header.</td></tr>
-<tr><td>Floor</td><td>Dell R720 1100 W server PSU (~230 × 81 × 40 mm), fan end to the rear, 12-port 6-pin PCIe breakout board on its front end. Short C14-to-C13 lead from the rear inlet.</td></tr>
+<tr><td>Upper bay (Rev B)</td><td>Same as the 3630 Rev B: a 2 mm joggled divider splits the bay into channel A (101 mm, board side) and channel B (95 mm, open side). V100 #2 at the front of channel A behind plenum A; V100 #1 at the rear, fed by fresh-air duct B. Each on its SXM2-to-PCIe adapter with a 0P306771 heatsink and an 80 × 15 mm PWM fan.</td></tr>
+<tr><td>Mid-shelf</td><td>Factory shelf kept: ribbon slots CO-1/CO-2, grommet GR-1, and a relief slot along the far wall so the board's top edge can sit 8 mm into it (≈5 mm under V100 #2's adapter).</td></tr>
+<tr><td>Risers</td><td>Shielded x16 ribbons. <b>R2</b> from PCIE_2 turns straight up above the P40 to V100 #2 (≈25 cm). <b>R1</b> from PCIE_1 runs out past the P40's 114 mm, then up to V100 #1 (≈35–40 cm, est.; over the 30 cm rule of thumb).</td></tr>
+<tr><td>Board</td><td>On the far side wall, rotated: I/O at the rear, slots up. From the top: <b>PCIE_3 empty</b>, x1, PCIE_2 (x16) → V100 #2, x1, <b>PCIE_4 → P40</b>, x1, PCIE_1 → V100 #1 (x8 with PCIE_4 in use). Xeon and tower cooler in the lower middle; 8 DIMMs in two banks of four.</td></tr>
+<tr><td>P40</td><td>Straight in PCIE_4, ~59 mm of air below the shelf, ~92 mm blower and shroud on its front end, 2-slot vented bracket through the rear panel. PCIE_3 is ruled out: there the card would rise ~22 mm through the shelf, and the UD4 can't be lowered like the 3630.</td></tr>
+<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) on the 24-pin header at the board's front edge.</td></tr>
+<tr><td>Floor</td><td>Dell R720 1100 W server PSU stood on its 81 mm edge against the open side, 12-port breakout on its front end, C14-to-C13 lead from the rear inlet. <b>Check:</b> the tower cooler may overhang the PSU's top by ≈9 mm; if so use a cooler ≤140 mm or lay the PSU flat.</td></tr>
 </tbody></table></div>
+<h3 style="margin-top:28px">Rev B drawing set, UD4</h3>
+<style>.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:8px}.sheets figure{margin:0}.sheets img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}.sheets figcaption{font-size:14px;color:var(--mute);margin-top:8px}</style>
+<div class="sheets">
+<figure><a href="img/ud4-revb-sections.png"><img src="img/ud4-revb-sections.png" alt="UD4 Rev B top-down sections: A–A through the two air channels, B–B through the P40 in PCIE_4 with riser R1 routed past it and the cooler-versus-PSU check zone" width="2280" height="1830" loading="lazy"></a><figcaption>Sections A–A (upper bay, as the 3630) and B–B through the P40, with the verify list.</figcaption></figure>
+<figure><a href="img/ud4-revb-rear.png"><img src="img/ud4-revb-rear.png" alt="UD4 Rev B rear section C–C: board in the shelf relief slot, slot positions, the P40 in PCIE_4 with 59 mm of air below the shelf, a dashed P40 in PCIE_3 hitting the shelf, ribbons R1 and R2, cooler envelope and PSU" width="1920" height="1800" loading="lazy"></a><figcaption>Rear section C–C: slot map, P40 height, ribbon routes, board in the shelf relief.</figcaption></figure>
+</div>
 </div></section>
 
 <section class="band zone" id="parts"><div class="wrap">
@@ -125,52 +133,53 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Part</th><th>Choice</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Motherboard</td><td><b>Gigabyte GA-X99-UD4</b></td><td>ATX, 305 × 244 mm, 8 DIMM slots, four x16 slots: x16/x16 with two GPUs, x16/x8/x8/x8 with four (40-lane CPU). About $145 used. No PCIe switch chip.</td></tr>
+<tr><td>Motherboard</td><td><b>Gigabyte GA-X99-UD4</b></td><td>ATX, 305 × 244 mm, 8 DIMM slots, four x16 slots: x16/x16 with two GPUs, x16/x8/x8/x8 with four (40-lane CPU); x16 + x8 for the V100s once the P40 is in PCIE_4. About $145 used. No PCIe switch chip.</td></tr>
 <tr><td>CPU</td><td><b>Xeon E5-2690 v4</b> + tower cooler</td><td>14 cores, 2.6/3.5 GHz, 40 lanes, DDR4-2400, 135 W. E5-2697 v4 if cheap. Check Gigabyte's CPU list for the minimum BIOS. Cooler must fit the square LGA2011-3 mount.</td></tr>
 <tr><td>RAM (owned)</td><td><b>128 GB</b>: 4× Transcend 16GB ECC UDIMM + 4× SK hynix 16GB non-ECC UDIMM, DDR4-2666, 2Rx8</td><td>ECC off because the sticks are mixed. Expect DDR4-2133–2400 with two dual-rank sticks per channel: ~68–77 GB/s in theory, ~50–60 GB/s in practice.</td></tr>
-<tr><td>GPUs (owned)</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe x16 adapters</td><td>32 GB VRAM. Both cards run Flash-Next with Strata's layer split.</td></tr>
-<tr><td>GPU slots</td><td>PCIE_1 → V100 #1, PCIE_2 → V100 #2, <b>PCIE_4 empty</b></td><td>PCIE_4 shares lanes with PCIE_1; using it drops PCIE_1 to x8.</td></tr>
-<tr><td>Display GPU</td><td>Low-profile card in PCIE_3 (x8)</td><td>The Xeon has no integrated graphics. Optional if headless, which frees the slot for the P40.</td></tr>
-<tr><td>Helper GPU (owned)</td><td>P40 24GB in PCIE_3 on a headless machine</td><td>Runs the helper and embeddings models. With a display card in PCIE_3 it moves to PCIE_4 and V100 #1 drops to x8. Full-length, dual-slot and passive: its fit with a blower is unverified. Needs its own EPS 8-pin lead; EPS and PCIe 8-pin plugs are pinned oppositely, so label the leads.</td></tr>
+<tr><td>GPUs (owned)</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe x16 adapters</td><td>32 GB VRAM. Qwen4-35B-A3B at ~4-bit (~20.5 GB on the GPUs) and dense 27B Q4 both fit fully on the pair in a layer split.</td></tr>
+<tr><td>GPU slots</td><td>PCIE_2 → V100 #2 (x16), PCIE_1 → V100 #1 (x8), <b>PCIE_4 → P40</b>, PCIE_3 empty</td><td>PCIE_4 shares lanes with PCIE_1, so V100 #1 runs at x8. Costs nothing in layer split; for tensor parallel without NVLink it's one more reason for the carrier.</td></tr>
+<tr><td>Display GPU</td><td>None: headless</td><td>The Xeon has no integrated graphics; a temporary card for setup only.</td></tr>
+<tr><td>Helper GPU (owned)</td><td>P40 24GB in PCIE_4</td><td>Runs the helper and embeddings models. PCIE_3 doesn't fit under the shelf (Rev B drawings). Full-length, dual-slot and passive: blower and shroud on its front end. Its own EPS 8-pin lead; EPS and PCIe 8-pin plugs are pinned oppositely, so label the leads.</td></tr>
 <tr><td>Risers</td><td>90° shielded PCIe 3.0 x16, ≤30 cm</td><td>Never x1 mining risers.</td></tr>
 <tr><td>Power</td><td><b>Dell R720 1100 W</b> + 12-port breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's EPS; the PicoPSU makes the board's other rails and SATA power. Room for two more cards at a 150–200 W cap. Check the PicoPSU's 12 V pass-through covers slot-powered cards.</td></tr>
 <tr><td>GPU cooling</td><td>2× 9 cm server heatsinks (0P306771) + 80 × 15 mm PWM fans</td><td>Cap GPUs at 200–250 W; V100 memory throttles at 85 °C. Water is the alternative.</td></tr>
-<tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Strata reads Flash-Next's ~29 GB n-gram table from disk. The UD4's M.2 is chipset PCIe 2.0; a PCIe-slot NVMe adapter is faster.</td></tr>
-<tr><td>OS / drivers</td><td><b>Linux</b>, NVIDIA driver 580, CUDA 12.x</td><td>Linux pins all expert memory (Windows caps it at 8 GiB). CUDA 13 dropped Volta; build with <code>-DCMAKE_CUDA_ARCHITECTURES=70</code>.</td></tr>
+<tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Qwen4's n-gram embedding table (11.5 GB at IQ4_NL) runs from RAM or straight off the SSD. The UD4's M.2 is chipset PCIe 2.0; a PCIe-slot NVMe adapter is faster.</td></tr>
+<tr><td>OS / drivers</td><td><b>Linux</b>, NVIDIA driver 580, CUDA 12.x</td><td>Linux for Strata's pinned memory and the forks' multi-GPU modes. CUDA 13 dropped Volta; build with <code>-DCMAKE_CUDA_ARCHITECTURES=70</code>.</td></tr>
 </tbody></table></div>
 <p style="margin-top:16px"><b>Why this board:</b> the cheapest found with Xeon v4 support, 8 DIMMs for the RAM already owned, and four GPUs at x8 or better. Rejected: ASUS X99-A II (4th slot PCIe 2.0 x4), X99-WS/IPMI (x8 per card with four GPUs), Huananzhi X99-F8 (not cheaper delivered), Huananzhi X99-T8 (DDR3), EPYC (RDIMM only).</p>
 </div></section>
 
 <section class="band" id="engines"><div class="wrap">
-<h2>Mainline llama.cpp is the floor; Strata and the forks are the bonus</h2>
+<h2>Qwen4 on mainline llama.cpp is the floor; tensor-parallel forks are the fast option</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Workload</th><th>Engine</th><th>GPUs</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Dense 27B, floor</td><td><b>Mainline llama.cpp</b></td><td>Both, layer split</td><td>Q4 runs fully on the GPUs with no NVLink. Est. 25–32 tok/s. The one engine here that isn't a community fork: keep it built and tested.</td></tr>
-<tr><td>Flash-Next, best quality</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>Both, layer split</td><td>Tested with UD-IQ4_XS (~4-bit). Volta prompt-attention kernel. Two-V100 split not yet measured upstream.</td></tr>
-<tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Both, layer split</td><td>64–68 tok/s measured on 2× V100 16GB at Q2_0. Q2_0 to IQ3_S only, so lower answer quality.</td></tr>
-<tr><td>Dense 27B, fast</td><td><b>llama.cpp-v100</b></td><td>Both, tensor parallel</td><td>NVLink-aware, DFlash2 speculative decoding. No CPU offload, so no Flash-Next on 32 GB. Qwen3.8-27B now; Qwen4-27B (dense, announced) once its weights are public.</td></tr>
+<tr><td><b>Qwen4-35B-A3B, floor</b> (main <code>coder</code>)</td><td><b>Mainline llama.cpp</b> (PR #33626 or later)</td><td>Both, layer split</td><td>UD-IQ4_XS: 32.0 GB file, ~20.5 GB on the GPUs, n-gram table on CPU or SSD. MTP depth 2. Est. ~90–100 tok/s. Not a fork: keep it built and tested.</td></tr>
+<tr><td>Dense 27B, fallback floor</td><td><b>Mainline llama.cpp</b></td><td>Both, layer split</td><td>Q4 runs fully on the GPUs. ~31–34 tok/s plain, ~55–60 with MTP (est. from measured single-card runs).</td></tr>
+<tr><td><b>Qwen4, fast</b></td><td><b>1Cat-vLLM</b> + community Qwen4 patches</td><td>Both, tensor parallel (TP2)</td><td>252.5 tok/s at one stream, 710.9 total at four, on structured output (probably one card). Keeps speculative decoding and batching. Needs a good link: x16/x16 or NVLink. Confirm the build runs on 16GB cards.</td></tr>
+<tr><td>Dense 27B, fast</td><td><b>llama.cpp-v100</b> 2.0.2</td><td>Both, tensor parallel</td><td>DFlash2: 147–158 tok/s measured on 4× 16GB with NVLink. Multi-GPU work is optimized and tested on NVLink only.</td></tr>
+<tr><td>Qwen4, alternative fork</td><td>NInfer-3090 fork</td><td>Both, layer split</td><td>DFlash2 and vision refuse a split, so only MTP speeds carry over. The 200–400 tok/s NInfer Volta headlines need one 32GB card.</td></tr>
+<tr><td>Flash-Next or Qwen4, fallback</td><td>Upstream Strata / Strata-V100 fork</td><td>Both, layer split</td><td>Qwen4 on one 16GB card: 103.5 tok/s code, 66 prose at 32K (measured). Flash-Next: est. 35–48 at UD-IQ4_XS; fork 64–68 at Q2_0.</td></tr>
 <tr><td>Dense 27B, four cards</td><td>1Cat-vLLM</td><td>4× V100 16GB, TP4 on a quad NVLink board</td><td>61.8 tok/s at 128K, 50.4 at 256K measured (NVFP4). Documented option, not the plan; see <a href="#upgrades">Upgrades</a>.</td></tr>
-<tr><td>Flash-Next at full speed</td><td>1Cat-vLLM / ReVolta</td><td>4× V100 32GB</td><td>Future option; no CPU expert offload.</td></tr>
 </tbody></table></div>
-<h3>How Strata's two-card mode works</h3>
+<h3>Layer split vs tensor parallel</h3>
 <ul>
-<li>Layers are split into ranges, one per card; cards take turns. Data crosses once per verify window through pinned host RAM, so NVLink and P2P aren't needed.</li>
-<li>Each card caches experts for its own layers, so two 16GB cards hold about twice as many. In the fork's test the GPU hit rate rose from 73% to 93–98% and generation from 19–22 to 55–58 tok/s.</li>
-<li>Prompt processing doesn't speed up with a second card.</li>
-<li>VRAM cost: ~2 GB per extra card, plus ~1.5 GB per card for prompt buffers (half with <code>--prefill 1024</code>).</li>
+<li><b>Layer split</b> (mainline llama.cpp, Strata): each card runs a range of layers and they take turns. One small vector crosses per token, so the link barely matters and NVLink adds nothing. Prompt reading doesn't speed up with a second card.</li>
+<li><b>Tensor parallel</b> (1Cat-vLLM, llama.cpp-v100): both cards work on every layer and exchange small messages twice per layer. At Qwen4's ~4 ms per token, ~80 exchanges through the CPU at an est. 20–50 µs each could cost up to half the speed. NVLink cuts each to a few µs. Measure it on the 3630's x4 link first.</li>
 </ul>
 <h3>Launch</h3>
 <div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
-<pre id="cmd1"># build upstream Strata's CUDA 12 engine for Volta
-cmake -S . -B build -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF \
-  -DCMAKE_CUDA_ARCHITECTURES=70 -DSTRATA_EXPERIMENTAL_SM60=ON
-cmake --build build --target strata -j
+<pre id="cmd1"># mainline llama.cpp for Volta (and the P40)
+cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES="61;70"
+cmake --build build -j
 
-# run Flash-Next across both V100s
---gpus 0,1 --layer-split auto --spec 2   # plus int8 KV cache
-# fork deployment: STRATA_SPLIT_RING=192</pre></div>
-<p>Hide the display GPU from Strata with <code>CUDA_VISIBLE_DEVICES</code> if it's a newer card.</p>
+# Qwen4-35B-A3B across both V100s, n-gram table off the GPUs, MTP depth 2
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;V100 ids&gt; \
+llama-server -m Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
+  -ngl 999 -sm layer -fa on --jinja -c 131072 -ctk q8_0 -ctv q8_0 \
+  -ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode on \
+  --spec-type draft-mtp --spec-draft-n-max 2</pre></div>
+<p>Hide the P40 and any display GPU from the V100 engines with <code>CUDA_VISIBLE_DEVICES</code>. Strata's launch flags stay in the 3630 plan for fallback runs.</p>
 </div></section>
 <style>
 .code{position:relative;margin:10px 0 14px}
@@ -191,17 +200,28 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 @media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="band zone" id="perf"><div class="wrap">
-<h2>Flash-Next should generate at 35–48 tok/s at 4-bit; long prompts read at about 1,000–1,200 tok/s</h2>
+<h2>Qwen4 should run at ~90–100 tok/s on mainline, about twice dense 27B with MTP</h2>
 <div class="duo">
-<div><h3>Generation, tok/s</h3><div class="bars" id="gen"></div></div>
-<div><h3>Prompt processing at ~114–131K, tok/s</h3><div class="bars" id="pp"></div></div>
+<div><h3>Generation on the pair, tok/s</h3><div class="bars" id="gen"></div></div>
+<div><h3>Prompt reading, tok/s</h3><div class="bars" id="pp"></div></div>
 </div>
-<p style="font-size:14px;color:var(--mute)">Solid blue: UD4 build with upstream Strata at UD-IQ4_XS, estimated range shown by its pale extension. The fork figure was measured on another two-V100 rig at Q2_0 (lower quality); its long-prompt figure is the single-card 128K result.</p>
+<p style="font-size:14px;color:var(--mute)">Pale extension: the estimated range. Mainline rows are scaled from single 32GB-card runs, less 5–10% for the split. Fork rows are one-card results from r/v100 posts and don't run as-is on two 16GB cards; the 1Cat figure is on structured output, its best case.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Qwen4-35B-A3B setup</th><th class="n">Generation</th><th class="n">Prompt</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><b>Mainline llama.cpp, layer split, MTP 2 (est.): the floor</b></td><td class="n">90–100</td><td class="n">to measure</td><td>From 103.8 measured on one 32GB card</td></tr>
+<tr><td>Mainline, no speculative decoding (est.)</td><td class="n">60–75</td><td class="n">to measure</td><td>Rough</td></tr>
+<tr><td>1Cat-vLLM TP2, x16/x16 or NVLink</td><td class="n">~180–250</td><td class="n">several thousand</td><td>Less on prose than on structured output</td></tr>
+<tr><td>Strata, one 16GB card (measured)</td><td class="n">66–104</td><td class="n">1,363–1,382</td><td>Prose 66, code 103.5 at 32K</td></tr>
+<tr><td>NInfer Volta, one 32GB card, stock clocks (measured)</td><td class="n">190–375</td><td class="n">3,164–4,100</td><td>32GB-only; DFlash2</td></tr>
+</tbody></table></div>
+<h3>Flash-Next (now a fallback)</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality</th></tr></thead>
 <tbody>
-<tr><td><b>UD4, upstream Strata, UD-IQ4_XS, 2 cards (est.)</b></td><td class="n">35–48</td><td class="n">1,000–1,200</td><td>~4-bit</td></tr>
+<tr><td>UD4, upstream Strata, UD-IQ4_XS, 2 cards (est.)</td><td class="n">35–48</td><td class="n">1,000–1,200</td><td>~4-bit</td></tr>
 <tr><td>Strata-V100 fork, Q2/IQ3, 2 cards (measured elsewhere)</td><td class="n">64–68</td><td class="n">660–975</td><td>Lower (2–3-bit)</td></tr>
+<tr><td>llama.cpp-v100 2.0.2, 2× 16GB, NVLink (measured, IBM AC922)</td><td class="n">36–52</td><td class="n">2,528 at 200K</td><td>UD-Q4_K_XL</td></tr>
 </tbody></table></div>
 <h3>Supporting measurements</h3>
 <p><b>Upstream Strata, 1× V100 32GB, UD-IQ4_XS:</b> prompt 1,164 / 1,251 / 1,123 tok/s at 7K / 29K / 114K tokens with the new Volta kernel (old path 1,010 / 1,063 / 973); generation 38–51 tok/s. Two 16GB cards in a split should hold about as many experts as one 32GB card, the basis for the estimate.</p>
@@ -210,42 +230,48 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Engine and link</th><th class="n">Generation</th><th class="n">Prompt (16K)</th></tr></thead>
 <tbody>
-<tr><td><b>Mainline llama.cpp, layer split (est.): the floor</b></td><td class="n">25–32</td><td class="n">800–1,200</td></tr>
-<tr><td>llama.cpp-v100, NVLink (published)</td><td class="n">78.6</td><td class="n">1,841</td></tr>
+<tr><td><b>Mainline llama.cpp, layer split (est.): the fallback floor</b></td><td class="n">31–34 · 55–60 MTP</td><td class="n">800–1,200</td></tr>
+<tr><td>llama.cpp-v100 2.0.2 + DFlash2, 4× 16GB NVLink (measured, x86)</td><td class="n">147–158</td><td class="n">3,166 at 32K</td></tr>
+<tr><td>llama.cpp-v100, NVLink (older published figure)</td><td class="n">78.6</td><td class="n">1,841</td></tr>
 <tr><td>llama.cpp-v100, UD4 + PCIe switch card (est.)</td><td class="n">68–75</td><td class="n">1,300–1,700</td></tr>
 <tr><td>llama.cpp-v100, UD4 through the CPU (est.)</td><td class="n">63–72</td><td class="n">1,100–1,500</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band" id="limits"><div class="wrap">
-<h2>Memory bandwidth and V100 #2's heat are the limits to watch</h2>
+<h2>The GPU link (for tensor parallel) and V100 #2's heat are the limits to watch</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Area</th><th>Bottleneck?</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>System memory (4× DDR4)</td><td>Moderate</td><td>Limits experts not cached on the GPUs; much smaller with two cards caching 93–98%.</td></tr>
-<tr><td>PCIe 3.0, 40 lanes</td><td>No</td><td>The V100 is PCIe 3.0 anyway; x16/x16 plus the x8 display slot.</td></tr>
+<tr><td>System memory (4× DDR4)</td><td>Minor now</td><td>Mattered for Strata's uncached experts. Qwen4 keeps every expert on the GPUs; its n-gram table reads a small slice per token.</td></tr>
+<tr><td>PCIe 3.0, 40 lanes</td><td>No</td><td>The V100 is PCIe 3.0 anyway; x16/x16 plus the x8 slot for the P40.</td></tr>
 <tr><td>CPU (Broadwell, AVX2)</td><td>Minor</td><td>Generation is limited by memory, not compute.</td></tr>
-<tr><td>GPU-to-GPU link</td><td>Tensor-parallel only</td><td>Strata doesn't need it. Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a> for the NVLink plan.</td></tr>
-<tr><td>Long prompts on Volta</td><td>Yes</td><td>About 1,000–1,200 tok/s at 114–131K; a second card doesn't help.</td></tr>
-<tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>It breathes #1's exhaust and will run hotter and throttle first.</td></tr>
+<tr><td>GPU-to-GPU link</td><td><b>Yes, for tensor parallel</b></td><td>Layer split doesn't need it. TP2 at 200+ tok/s may lose up to half its speed through the CPU (est.). Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a>.</td></tr>
+<tr><td>Long prompts on Volta</td><td>Depends on engine</td><td>Strata Flash-Next: ~1,000–1,200 tok/s at 114–131K. Qwen4 on the forks: 3,000–4,000 tok/s on one card. Mainline Qwen4: to measure.</td></tr>
+<tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>In line, it breathes #1's exhaust. The staggered two-lane layout on the <a href="../heatsinks/index.html">Cooling</a> page fixes that; test it on the 3630 first.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band zone" id="links"><div class="wrap">
-<h2>NVLink: keep the UD4 and use a cabled carrier with two host cards</h2>
-<p><b>Optional.</b> NVLink only pays off with the forked tensor-parallel engines, and a carrier is V100-only hardware, so buy it once dense speed is the limit. NVLink speeds up dense tensor-parallel models, not Strata's Flash-Next layer split or mainline llama.cpp's. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so a carrier's PLX switch loses its usual advantage. What's left to choose is host bandwidth and compatibility. Without NVLink, dense 27B runs ~10–20% slower on generation and ~25–40% slower on prompts (est.).</p>
+<h2>NVLink: one decision with the UD4, settled by a tensor-parallel test on the 3630</h2>
+<p><b>Optional.</b> NVLink only pays off with the forked tensor-parallel engines, and a carrier is V100-only hardware. Since Dec 7 those engines matter more: 1Cat-vLLM TP2 is the fast route for Qwen4, and llama.cpp-v100's multi-GPU work is tested on NVLink only. It still does nothing for mainline llama.cpp's or Strata's layer split. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so what's left to choose is host bandwidth and compatibility.</p>
+<ul>
+<li>TP2 on the 3630 is fast enough → buy neither.</li>
+<li>The link is the limit and the P40 can live elsewhere → <b>PLX carrier (A)</b> in the 3630's x16 slot; it moves to the UD4 later unchanged.</li>
+<li>The link is the limit and the P40 slot is wanted → the UD4 with a PLX carrier (A) in PCIE_2. Without a carrier the UD4 only gives x16 + x8 through the CPU, because the P40 in PCIE_4 halves PCIE_1.</li>
+</ul>
 <h3>Three ways to host a 2-way SXM2 NVLink carrier on X99</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Option</th><th>Slots</th><th>Host bandwidth</th><th class="n">Total</th><th>Verdict</th></tr></thead>
 <tbody>
-<tr><td><b>B. UD4 + non-PLX carrier, two x16 host cards</b></td><td>PCIE_1 + PCIE_2</td><td>x16 per GPU (~13 GB/s each)</td><td class="n">~$556–622</td><td><b>Recommended.</b> Full bandwidth, no bifurcation, no board change</td></tr>
-<tr><td>A. UD4 + PLX carrier (PEX8747/8749)</td><td>PCIE_1</td><td>x16 shared; the active card can take all of it</td><td class="n">~$560</td><td>Fallback. Same speed for Strata's split; keeps PCIE_2 free for a second PLX pair</td></tr>
+<tr><td><b>A. PLX carrier (PEX8747/8749)</b></td><td>PCIE_2 (or the 3630's x16)</td><td>x16 shared; the active card can take all of it</td><td class="n">~$560</td><td><b>First choice.</b> One slot, works on the 3630 too, and on the UD4 the P40's lane sharing no longer touches a V100. TP traffic stays on NVLink. Watch for the PLX link-training issue below</td></tr>
+<tr><td>B. UD4 + non-PLX carrier, two x16 host cards</td><td>PCIE_1 + PCIE_2</td><td>x16 + x8 with the P40 in PCIE_4 (x16 each only without it)</td><td class="n">~$556–622</td><td>Loses its x16-per-GPU advantage while the P40 shares PCIE_1's lanes; only worth it if the P40 leaves this box</td></tr>
 <tr><td>C. Bifurcating X99 + non-PLX carrier, x8/x8</td><td>1 slot</td><td>x8 per GPU, hard cap</td><td class="n">~$552–582</td><td>Skip. Slowest, X99 bifurcation is mostly beta or modded BIOS, and Supermicro C612 boards need RDIMMs</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px;color:var(--mute);font-size:14px">Totals include the UD4 (~$145); with the board already bought, each is ~$410–480 more. PLX carrier $385 is an eBay sold median; the rest are current asking prices, Dec 5, 2026.</p>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Totals include the UD4 (~$145); with the board already bought, each is ~$410–480 more. A PLX carrier on the 3630 alone is ~$385–415. Two modules side by side on one carrier also change the cooling layout: plan the lanes before buying. PLX carrier $385 is an eBay sold median; the rest are current asking prices, Dec 5, 2026.</p>
 <h3>Before buying and after install</h3>
 <ul>
-<li>Confirm the kit ships in <b>x16 mode</b>: two host cards and four SFF-8654 8i cables (e.g. TNS-2SXM2-4P54). One host card with two cables is the x8/x8 version and needs bifurcation.</li>
+<li>Option B: confirm the kit ships in <b>x16 mode</b>: two host cards and four SFF-8654 8i cables (e.g. TNS-2SXM2-4P54). One host card with two cables is the x8/x8 version and needs bifurcation.</li>
 <li>Ask the seller whether NVLink works in x16 mode.</li>
 <li>Cable order matters: one builder's first boot failed until the SFF cables were swapped.</li>
 <li>PLX carriers: link-training problems have been reported with SXM2 adapters on the X99-E WS (cause unconfirmed).</li>
@@ -280,12 +306,13 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 
 <section class="band" id="upgrades"><div class="wrap">
 <h2>Upgrades: the dual carrier first; the quad path is a documented option</h2>
-<p><b>Spending rule:</b> money that carries over to newer cards (board, RAM, PSU, case, storage) is spent freely; V100-only parts stay small. The dual NVLink carrier in <a href="#links">GPU links</a> (~$410–480) is the acceptable bet. The four-card quad path below is $1,670 of V100-only hardware that pays off only on forked engines and doesn't fit the two-card upper bay. It stays here as an option for when dense tensor-parallel speed or multi-user throughput becomes a daily need.</p>
+<p><b>Spending rule:</b> money that carries over to newer cards (board, RAM, PSU, case, storage) is spent freely; V100-only parts stay small. The dual NVLink carrier in <a href="#links">GPU links</a> (~$385–480) is the acceptable bet. <b>One V100 32GB</b> (~$600–900) is an option only if mainline and 1Cat TP2 disappoint: it's the only way to run the NInfer Volta forks' DFlash2 speeds. The four-card quad path below is $1,670 of V100-only hardware that pays off only on forked engines and doesn't fit the two-card upper bay. It stays here as an option for when tensor-parallel speed or multi-user throughput becomes a daily need.</p>
+<p><b>HBM overclock</b> (877 → 1053 MHz, FBR-RAM-Downloader) adds ~6.5–10% real decode, but one user permanently lost memory pages to ECC retirement. If tried: after baseline benchmarks, ECC on, memtest, roll back on any error, and not on a card that runs hot.</p>
 <p>eBay sold medians, item plus shipping, Nov–Dec 2026: V100 16GB <b>$195</b>, SXM2 heatsink <b>$49</b>, V100 32GB <b>$900</b>. The two 16GB cards, adapters and heatsinks are already owned.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Stage</th><th>Buy</th><th class="n">Cost</th><th class="n">Running</th><th>What it runs</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Two 16GB cards on adapters (owned)</td><td class="n">$0</td><td class="n">$0</td><td>32 GB: Strata 2-card split; 27B Q4 TP2 over PCIe</td></tr>
+<tr><td>1</td><td>Two 16GB cards on adapters (owned)</td><td class="n">$0</td><td class="n">$0</td><td>32 GB: Qwen4 and dense 27B in a layer split (mainline); TP2 over PCIe</td></tr>
 <tr><td>2</td><td>Quad board $847 + PEX switch card $235 + 4 SFF-8654 cables $100</td><td class="n">$1,182</td><td class="n">$1,182</td><td>Adds NVLink, no VRAM: +10–20% generation, +25–40% prompt on dense TP2 (est.)</td></tr>
 <tr><td>3</td><td>Third card + heatsink</td><td class="n">$244</td><td class="n">$1,426</td><td>48 GB: Strata 3-card split; dense TP2 plus a spare</td></tr>
 <tr><td>4</td><td>Fourth card + heatsink</td><td class="n">$244</td><td class="n">$1,670</td><td>64 GB: TP4 with 1Cat-vLLM, measured 61.8 tok/s at 128K (Qwen3.8-27B NVFP4); Flash-Next via Strata CPU offload</td></tr>
@@ -296,14 +323,14 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <thead><tr><th></th><th>Quad board (~$1,182)</th><th>Two PLX dual boards (~$770)</th></tr></thead>
 <tbody>
 <tr><td>NVLink</td><td>All four linked, ~50 GB/s each way per pair</td><td>Full links inside each pair; PCIe through the Xeon between pairs</td></tr>
-<tr><td>Flash-Next on Strata</td><td>Baseline</td><td>About the same (layer split doesn't use NVLink)</td></tr>
+<tr><td>Layer split (mainline Qwen4, Strata)</td><td>Baseline</td><td>About the same (layer split doesn't use NVLink)</td></tr>
 <tr><td>Dense 27B, TP4</td><td>61.8 tok/s at 128K, measured</td><td>Generation −15 to −25%, prompt −50 to −60% (est.)</td></tr>
 <tr><td>Dense 27B, TP2 per pair</td><td>—</td><td>~78.6 tok/s Q4 per pair; two users at once, total close to the quad</td></tr>
-<tr><td>UD4 hookup</td><td>Switch card with four SFF-8654 ports in one slot</td><td>One PLX board per x16 slot (PCIE_1 + PCIE_2)</td></tr>
+<tr><td>UD4 hookup</td><td>Switch card with four SFF-8654 ports in one slot</td><td>One PLX board per x16 slot (PCIE_1 + PCIE_2); the P40 would need to leave PCIE_4</td></tr>
 </tbody></table></div>
 <ul style="margin-top:12px">
 <li><b>Quad board</b> if dense 27B single-user speed or a later 4× 32GB matters.</li>
-<li><b>Two dual boards</b> if Flash-Next stays the main job: ~$400 cheaper and the first pair stays as is.</li>
+<li><b>Two dual boards</b> if layer-split models (mainline Qwen4) stay the main job: ~$400 cheaper, and a PLX carrier bought for the first pair carries straight over.</li>
 </ul>
 <h3>Notes for either path</h3>
 <ul>
@@ -334,11 +361,12 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="c3"><span>Confirm the UD4 BIOS supports the Xeon E5 v4; flash first if needed.</span></label></li>
 <li><label><input type="checkbox" id="c4"><span>Enable Above 4G Decoding.</span></label></li>
 <li><label><input type="checkbox" id="c5"><span>Install all 8 DIMMs and note the speed that runs (2133 vs 2400).</span></label></li>
-<li><label><input type="checkbox" id="c6"><span>Leave PCIE_4 empty so PCIE_1 stays x16.</span></label></li>
+<li><label><input type="checkbox" id="c6"><span>Measure the real slot centrelines; confirm PCIE_3 can't take the P40 under the shelf, then fit it in PCIE_4 (PCIE_1 drops to x8).</span></label></li>
 <li><label><input type="checkbox" id="c7"><span>Linux, driver 580, CUDA 12.x (12.8 used upstream) with a compatible GCC.</span></label></li>
-<li><label><input type="checkbox" id="c8"><span>Build mainline llama.cpp and upstream Strata for sm_70; optionally the fork and llama.cpp-v100.</span></label></li>
-<li><label><input type="checkbox" id="c9"><span>Run Flash-Next with <code>--gpus 0,1 --layer-split auto</code>, int8 KV, <code>--spec 2</code>.</span></label></li>
-<li><label><input type="checkbox" id="c13"><span>Benchmark the floor (dense 27B Q4, mainline llama.cpp) and Flash-Next at UD-IQ4_XS, at 4K / 32K / 128K.</span></label></li>
+<li><label><input type="checkbox" id="c8"><span>Build mainline llama.cpp (PR #33626 or later) for sm_61 + sm_70; optionally 1Cat-vLLM, llama.cpp-v100 and Strata.</span></label></li>
+<li><label><input type="checkbox" id="c9"><span>Run Qwen4-35B-A3B UD-IQ4_XS across both V100s, n-gram table on CPU, MTP depth 2.</span></label></li>
+<li><label><input type="checkbox" id="c13"><span>Benchmark Qwen4 and dense 27B at 4K / 32K / 128K, 1 and 2 streams, real chat and code prompts.</span></label></li>
+<li><label><input type="checkbox" id="c15"><span>Run 1Cat-vLLM TP2 on Qwen4; check <code>nvidia-smi topo -m</code> and <code>p2pBandwidthLatencyTest</code>.</span></label></li>
 <li><label><input type="checkbox" id="c14"><span>Measure the P40's fit with its blower; label the EPS and PCIe 8-pin leads.</span></label></li>
 <li><label><input type="checkbox" id="c11"><span>Share two-V100 split results upstream.</span></label></li>
 <li><label><input type="checkbox" id="c12"><span>Cap GPUs at 200–250 W; watch both memory temperatures, especially V100 #2.</span></label></li>
@@ -353,6 +381,9 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><a href="https://github.com/ggml-org/llama.cpp">Mainline llama.cpp</a></li>
 <li><a href="https://github.com/1115714829/llama.cpp-v100">llama.cpp-v100</a></li>
 <li><a href="https://github.com/1CatAI/1Cat-vLLM">1Cat-vLLM</a></li>
+<li><a href="https://unsloth.ai/docs/models/qwen4">Qwen4-35B-A3B GGUFs and benchmark scores (Unsloth)</a></li>
+<li><a href="https://github.com/ashalliants/ninfer-3090/pull/110">NInfer-3090 multi-GPU layer split</a></li>
+<li>r/v100 Qwen4, NInfer Volta, llama.cpp-v100 2.0.2 and HBM overclock threads, Nov–Dec 2026 (page exports)</li>
 <li><a href="https://www.gigabyte.com/Motherboard/GA-X99-UD4-rev-10/sp">GA-X99-UD4 specifications</a></li>
 <li><a href="https://guru3d.com/review/gigabyte-x99-ud4-motherboard-review/page-4">UD4 four-GPU lane configuration</a></li>
 <li><a href="https://www.insanelymac.com/forum/topic/293277-laser-hive-mac-pro-full-atx-conversion/">Mac Pro full ATX conversion</a></li>
@@ -363,8 +394,8 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 
 <script>
 {
-const gen=[{l:'Dense 27B, llama.cpp (est.)',a:25,b:32,c:'',v:'25–32'},{l:'UD4, upstream IQ4_XS (est.)',a:35,b:48,c:'',v:'35–48'},{l:'Fork Q2, 2 cards',a:64,b:68,c:'',v:'64–68'}];
-const pp=[{l:'UD4, upstream IQ4_XS (est.)',a:1000,b:1200,c:'',v:'1,000–1,200'},{l:'Fork, 1 card at 128K',a:659,b:659,c:'',v:'659'}];
+const gen=[{l:'Qwen4 + MTP, mainline (est.)',a:90,b:100,c:'',v:'90–100'},{l:'Dense 27B + MTP, mainline (est.)',a:55,b:60,c:'',v:'55–60'},{l:'Dense 27B plain, mainline (est.)',a:31,b:34,c:'',v:'31–34'},{l:'Flash-Next, Strata IQ4_XS (est.)',a:35,b:48,c:'',v:'35–48'},{l:'Qwen4, 1Cat TP2 (structured, est.)',a:180,b:250,c:'',v:'180–250'}];
+const pp=[{l:'Qwen4, NInfer 1× 32GB at 121K',a:3164,b:3164,c:'',v:'3,164'},{l:'Qwen4, Strata 1× 16GB',a:1363,b:1382,c:'',v:'1,363–1,382'},{l:'Flash-Next, Strata IQ4_XS (est.)',a:1000,b:1200,c:'',v:'1,000–1,200'},{l:'Dense 27B, mainline at 16K (est.)',a:800,b:1200,c:'',v:'800–1,200'}];
 const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
 draw('gen',gen);draw('pp',pp);
 for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}

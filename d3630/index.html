@@ -73,12 +73,12 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Dual V100 on the Dell Precision 3630, tuned and benchmarked</h1>
-<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s in the Mac Pro 3,1. Strata's layer split already runs Flash-Next on both cards here, so this machine is the test bed for every tuning step and the benchmark that decides whether any money goes into the UD4. A dense 27B on mainline llama.cpp is the floor the build must work on.</p>
+<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s and the P40 helper card in the Mac Pro 3,1, running headless. The main model, Qwen4-35B-A3B, fits entirely in the two V100s on mainline llama.cpp, so this weak board should matter little for everyday speed. It's also the test bed for every tuning step and for the one test that decides the next purchase: how much tensor parallel loses over the x4 link.</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>64 GB</b><span>DDR4 ECC, dual-channel</span></div>
 <div><b>x16 + x4</b><span>V100 #1 and #2 links</span></div>
-<div><b>25–32</b><span>Dense 27B floor, gen tok/s, est.</span></div>
+<div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#parts">Build sheet</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#verify">Verify</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
@@ -96,14 +96,14 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <section class="band" id="layout"><div class="wrap">
 <h2>Migrate Dell 3630 to modified Mac Pro case</h2>
 <div class="figs">
-<figure><a href="img/cutaway-3630.jpg"><img src="img/cutaway-3630.jpg" alt="Side cutaway of the Mac Pro 3,1 with two V100 SXM2 modules on server heatsinks in the upper bay, risers down to the Dell Precision 3630 board with a Xeon E-2124 tower cooler, drive cage and Dell R720 power supply on the floor" width="2560" height="1920"></a>
-<figcaption>Rev A cutaway, Dell Precision 3630 variant. Front intake on the left, rear exhaust on the right; drawn to approximate scale. Select to open full size.</figcaption></figure>
+<figure><a href="img/revb-side-profile.png"><img src="img/revb-side-profile.png" alt="Rev B side-profile cutaway of the Mac Pro 3,1: V100 #2 at the front in channel A and V100 #1 at the rear fed by fresh-air duct B, a 2 mm divider, the Dell 3630 board lowered 16 mm with the P40 and its blower in the last x4 slot, ribbon risers folding over the P40 to the shelf, drive cage, and the R720 PSU on edge on the floor" width="4000" height="3040"></a>
+<figcaption>Rev B side-profile cutaway, Dell Precision 3630. Front intake on the left, rear exhaust on the right; approximate scale. Select to open full size.</figcaption></figure>
 <div class="side">
-<figure><a href="img/render-3630.jpg"><img src="img/render-3630.jpg" alt="Concept render of the open Mac Pro case with two copper-heatsinked V100s above the shelf and the board, CPU cooler and drive cage below" width="1448" height="1086" loading="lazy"></a>
-<figcaption>Concept render of the first-version layout.</figcaption></figure>
+<figure><a href="img/render-3630-revb.jpg"><img src="img/render-3630-revb.jpg" alt="Rev B concept render: two copper-heatsinked V100s in two air lanes split by a divider above the shelf; below, the P40 with its blower across the top of the Dell 3630 board, a grey ribbon riser folding up to the shelf, the CPU tower cooler and the server power supply on the floor" width="1200" height="896" loading="lazy"></a>
+<figcaption>Rev B concept render: staggered V100 lanes with a divider, P40 in the last x4 slot with its blower, ribbon risers folding up to the shelf.</figcaption></figure>
 <dl class="facts">
 <dt>Board</dt><dd>Dell Precision 3630, 244 × 244 mm, rotated 180°, I/O at the rear</dd>
-<dt>Shelf</dt><dd>Grommet and riser cut-outs only; the smaller board needs no relief slot</dd>
+<dt>Shelf</dt><dd>Two 8 × 70 mm foam-sealed ribbon slots (CO-1, CO-2) and grommet GR-1; no relief slot needed</dd>
 <dt>Shared with the UD4 plan</dt><dd>Upper bay, heatsinks, R720 PSU, breakout, PicoPSU, drive cage, airflow</dd>
 </dl>
 </div>
@@ -111,12 +111,28 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <div class="scroll"><table class="stack" style="margin-top:22px">
 <thead><tr><th>Area</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td>Upper bay (~125 mm)</td><td>Both V100 SXM2 modules flat on SXM2-to-PCIe x16 adapters (~171 × 110 mm), #1 in front and #2 behind. Each has a 9 cm split-fin dual-tower server heatsink (P/N 0P306771, 10 copper heatpipes) and an 80 × 15 mm PWM fan pushing air front to back.</td></tr>
-<tr><td>Risers</td><td>90° shielded PCIe 3.0 x16 risers down through the shelf: V100 #1 to the black x16 slot nearest the CPU, V100 #2 to the white x16-length slot (wired x4).</td></tr>
-<tr><td>Board</td><td>Low-profile display GPU in the top short slot at the rear bracket. Xeon E-2124 and tower cooler in the middle; 4× 16GB ECC UDIMM; EPS 8-pin at the bottom-rear.</td></tr>
-<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) for the board.</td></tr>
-<tr><td>Floor</td><td>Dell R720 1100 W server PSU, fan end to the rear, 12-port 6-pin PCIe breakout on its front end; short C14-to-C13 lead from the rear inlet.</td></tr>
+<tr><td>Upper bay (~130 mm), Rev B</td><td>A 2 mm divider splits the bay into two lanes, so neither card breathes the other's exhaust (the staggered layout on the <a href="../heatsinks/index.html">Cooling</a> page). V100 #2 sits at the front against the board-side wall; V100 #1 at the rear on the open side, fed by a fresh-air duct. Each is flat on its SXM2-to-PCIe x16 adapter (~171 × 110 mm) with a 0P306771 tower heatsink (10 copper heatpipes) and an 80 × 15 mm PWM fan behind a short plenum. Channel A is 101 mm wide, channel B 95 mm, with a 6 mm joggle in the divider.</td></tr>
+<tr><td>Risers</td><td>Shielded ribbons through two shelf slots: <b>R1</b> (x16, ~30–35 cm) from the x16 slot to V100 #1; <b>R2</b> (x4, ~40 cm) from the first x4 slot to V100 #2. Both fold out past the P40's edge. R2 is longer than the 30 cm rule of thumb: check for link errors at Gen3.</td></tr>
+<tr><td>Board</td><td>Rotated 180°, I/O at the rear, mounted 16 mm lower than Rev A. <b>P40 straight in the last x4 slot</b> (no riser), its blower on the front end and ~18 mm of air under the shelf. No display card. Xeon E-2124 and tower cooler; 4× 16GB ECC UDIMM.</td></tr>
+<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) on the board's main power header.</td></tr>
+<tr><td>Floor</td><td>Dell R720 1100 W server PSU <b>stood on its 81 mm edge</b> against the open side, fan end to the rear, 12-port breakout on its front end; short C14-to-C13 lead from the rear inlet.</td></tr>
 </tbody></table></div>
+<h3 style="margin-top:28px">Rev B drawing set</h3>
+<style>.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:8px}.sheets img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}</style>
+<div class="sheets">
+<figure><a href="img/revb-sheet1-side.png"><img src="img/revb-sheet1-side.png" alt="Sheet 1: side view cutaway from the open side with numbered parts and dimensions" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 1 · side view, numbered parts, 18 mm air gap over the P40, board 16 mm lower.</figcaption></figure>
+<figure><a href="img/revb-sheet2-top.png"><img src="img/revb-sheet2-top.png" alt="Sheet 2: top-down sections A–A through the two air channels and B–B through the P40 and riser ribbons" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 2 · sections A–A (channels 101 + 95 mm, 6 mm joggle) and B–B (ribbons clear the P40 by 14 and 39 mm).</figcaption></figure>
+<figure><a href="img/revb-sheet3-rear.png"><img src="img/revb-sheet3-rear.png" alt="Sheet 3: rear section C–C looking forward, showing the channel split, P40 height and ribbon clearances" width="2360" height="2680" loading="lazy"></a><figcaption>Sheet 3 · rear section C–C: P40 114 mm off the board, cooler ≤155 mm, PSU 40 mm wide on edge.</figcaption></figure>
+</div>
+<h3>Verify before cutting (from the drawings)</h3>
+<ul>
+<li>Heatsink width (drawn 90 mm) fits channel A's 101 mm with the divider; divider notched 14 mm over adapter #1's edge and foam-sealed.</li>
+<li>Where each adapter's x16 edge sits: it fixes the riser connectors and the two 8 × 70 mm shelf slots (CO-1, CO-2).</li>
+<li>Real slot positions: the last x4 centreline is ≈27 mm from the board edge (scaled from a photo); ribbons stack flat in the 12 mm band above the P40.</li>
+<li>≥18 mm between the P40 cooler and the shelf; the P40 overhangs the board edge ≈9 mm. Rear panel needs a 2-slot vented opening for its bracket.</li>
+<li>CPU cooler ≤155 mm keeps ~35 mm to the side panel; the PSU on edge is 40 mm wide against the open side.</li>
+<li>The 8-pin bundle and grommet GR-1 sit in the front corner on the open side, where duct B takes its air in: keep the cables flat and sealed so they don't choke V100 #1's supply.</li>
+</ul>
 </div></section>
 
 <section class="band zone" id="parts"><div class="wrap">
@@ -124,16 +140,17 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Part</th><th>Current</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Motherboard</td><td><b>Dell Precision 3630</b></td><td>244 × 244 mm, Intel C246. One CPU x16 slot, one x16-length slot wired x4, one short slot. Four DIMM slots.</td></tr>
+<tr><td>Motherboard</td><td><b>Dell Precision 3630</b></td><td>244 × 244 mm, Intel C246. One PCIe 3.0 x16 (CPU), two open-ended PCIe 3.0 x4 (chipset, sharing its ~3.9 GB/s DMI link with NVMe and SATA), one legacy PCI. Four DIMM slots.</td></tr>
 <tr><td>CPU</td><td><b>Xeon E-2124</b> + tower cooler</td><td>4 cores / 4 threads, 3.3/4.3 GHz, 71 W, 16 CPU PCIe lanes, no integrated graphics. Supports ECC.</td></tr>
 <tr><td>RAM</td><td><b>64 GB</b>: 4× Transcend 16GB DDR4-2666 ECC UDIMM</td><td>Dual-channel, about 42.7 GB/s in theory. ECC stays on (all sticks are ECC). The four SK hynix non-ECC sticks are spare until the UD4 build.</td></tr>
-<tr><td>GPUs</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe adapters</td><td>32 GB VRAM. Both run Flash-Next with Strata's layer split.</td></tr>
-<tr><td>GPU slots</td><td>Black x16 → V100 #1; white slot (x4) → V100 #2</td><td>Strata's split works over thin links (the fork's test card ran on Gen3 x2), but the x4 card is slower to load and to stream weights during prompts.</td></tr>
-<tr><td>Display GPU</td><td>Low-profile card in the short slot</td><td>Needed: the E-2124 has no graphics. Optional if headless.</td></tr>
-<tr><td>Power</td><td><b>Dell R720 1100 W</b> + breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's EPS. Check the 3630's main power header: Dell uses its own connector, so plan the matching adapter.</td></tr>
+<tr><td>GPUs</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe adapters</td><td>32 GB VRAM. Qwen4-35B-A3B (~20.5 GB on the GPUs) and dense 27B Q4 both fit fully in a layer split.</td></tr>
+<tr><td>GPU slots</td><td>x16 → V100 #1; first x4 → V100 #2; <b>last x4 → P40</b></td><td>Layer split barely uses the link once loaded. Tensor parallel crosses it twice per layer, so the x4 slot is what the TP2 test measures.</td></tr>
+<tr><td>Helper GPU (owned)</td><td><b>P40 24GB</b>, plugged straight into the last x4 slot</td><td>Runs the helper and embedding models. Passive: blower and shroud on its front end. Own EPS 8-pin lead from the breakout (EPS and PCIe 8-pin are pinned oppositely: label them). Cap 150–200 W. Up to 75 W comes through the slot: check the PicoPSU's 12 V pass-through.</td></tr>
+<tr><td>Display GPU</td><td>None: headless Ubuntu Server</td><td>The E-2124 has no graphics and the remaining slot is legacy PCI. Use a temporary card in an x4 slot for BIOS setup and the OS install only.</td></tr>
+<tr><td>Power</td><td><b>Dell R720 1100 W</b> + breakout + <b>300 W PicoPSU</b></td><td>Breakout feeds the V100s' 8-pin and the CPU's and P40's EPS. Budget: 2× V100 at 220–250 W + P40 at 150–200 W + CPU 71 W ≈ 660–770 W. Check the 3630's main power header: Dell uses its own connector, so plan the matching adapter.</td></tr>
 <tr><td>GPU cooling</td><td>2× 0P306771 heatsinks + 80 mm PWM fans</td><td>Cap GPUs at 200–250 W; V100 memory throttles at 85 °C.</td></tr>
-<tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Strata reads Flash-Next's ~29 GB n-gram table from disk; keep it on NVMe.</td></tr>
-<tr><td>OS / drivers</td><td><b>Linux</b>, driver 580, CUDA 12.x</td><td>Linux pins all expert memory (Windows caps it at 8 GiB). CUDA 13 dropped Volta.</td></tr>
+<tr><td>Storage</td><td>NVMe for models; 2× HDD + 2× SSD in the cage</td><td>Qwen4's 11.5 GB n-gram table runs from RAM or straight off NVMe (Strata's Flash-Next table is ~29 GB).</td></tr>
+<tr><td>OS / drivers</td><td><b>Ubuntu Server (headless)</b>, driver 580, CUDA 12.x</td><td>Driver 580 covers the V100s (sm_70) and the P40 (sm_61). CUDA 13 dropped Volta.</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -149,28 +166,34 @@ pre{overflow-x:auto;background:var(--zone);border:1px solid var(--line);padding:
 <section class="band" id="tune"><div class="wrap">
 <h2>V100 tuning that applies on this board</h2>
 <div class="tips">
-<div><b>Run both cards in one Strata instance</b>Each card caches experts for its own layers, so two 16GB cards hold about twice as many as one. In the fork's test the GPU hit rate rose from 73% to 93–98% and generation from 19–22 to 55–58 tok/s.</div>
-<div><b>Mind the x4 slot</b>Try <code>--layer-split auto</code> first; Strata probes each card's link. Then compare explicit splits (the fork used 20/28 and 14/34) and keep whichever gives better prompt speed.</div>
-<div><b>Free VRAM for experts</b>Use int8 KV cache and <code>--prefill 1024</code> (halves the ~1.5 GB prompt buffer per card). Each extra card costs ~2 GB of buffers.</div>
-<div><b>Fit the model to 64 GB</b>The fork's Q2–IQ3 models need 37.6–54.8 GB of RAM plus VRAM, so they fit. UD-IQ4_XS will be tight; try it, since Strata lets the OS file cache hold what the GPUs don't.</div>
-<div><b>Power and heat</b>Cap each card at 200–250 W with <code>nvidia-smi -pl</code>, enable persistence mode, and start each benchmark from a cool idle: one V100 measured 616–967 tok/s on the same prompt depending on heat. Give V100 #2, which breathes #1's exhaust, the lower cap.</div>
-<div><b>Keep the display GPU out</b>Name the V100s with <code>--gpus 0,1</code> (this also enables the CUDA 12 engine) and hide a newer display card with <code>CUDA_VISIBLE_DEVICES</code>.</div>
+<div><b>Keep the P40 out of the V100 engines</b>Pin every server with <code>CUDA_DEVICE_ORDER=PCI_BUS_ID</code> and <code>CUDA_VISIBLE_DEVICES</code>: the main model sees only the two V100s, the helpers only the P40. A slower third card in a split drags the others down.</div>
+<div><b>Qwen4: keep the n-gram table off the GPUs</b>Use <code>-ot per_layer_token_embd=CPU</code> with <code>--load-mode mmap --lazy-mode on</code>; it reads a small slice per token from RAM or NVMe. That leaves ~11 GB of VRAM for KV cache and buffers.</div>
+<div><b>Turn on MTP</b>Every Unsloth Qwen4 GGUF carries the MTP head: <code>--spec-type draft-mtp --spec-draft-n-max 2</code>. For dense 27B, MTP needs UD-Q4_K_M or higher. Log the draft acceptance rate; it moves speed more than anything else.</div>
+<div><b>Cap the max tokens per request</b>Parallel agents share one KV pool, and engines reserve prompt + max_tokens up front. Set 8–16K per request so a fourth agent doesn't fail.</div>
+<div><b>Power and heat</b>Cap each V100 at 200–250 W with <code>nvidia-smi -pl</code>, enable persistence mode, and start each benchmark from a cool idle: one V100 measured 616–967 tok/s on the same prompt depending on heat. Watch both memory temperatures; in the Rev B lanes neither card should breathe the other's exhaust.</div>
+<div><b>Strata, if used as a fallback</b>Name the V100s with <code>--gpus 0,1</code>, try <code>--layer-split auto</code> against explicit splits, int8 KV and <code>--prefill 1024</code>. Two cards cache about twice as many experts as one.</div>
 </div>
 <h3>Build and launch</h3>
 <div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
-<pre id="cmd1"># upstream Strata, CUDA 12 engine for Volta (Linux, CUDA 12.8)
-cmake -S . -B build -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF \
-  -DCMAKE_CUDA_ARCHITECTURES=70 -DSTRATA_EXPERIMENTAL_SM60=ON
-cmake --build build --target strata -j
+<pre id="cmd1"># mainline llama.cpp (PR #33626 or later) for both GPU generations
+cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES="61;70"
+cmake --build build -j
 
-# power and persistence, per card
+# power and persistence (check the index order with nvidia-smi)
 sudo nvidia-smi -pm 1
 sudo nvidia-smi -i 0 -pl 250
-sudo nvidia-smi -i 1 -pl 220
+sudo nvidia-smi -i 1 -pl 230
+sudo nvidia-smi -i 2 -pl 180   # P40
 
-# Flash-Next across both V100s
---gpus 0,1 --layer-split auto --spec 2 --prefill 1024   # plus int8 KV cache
-# Strata-V100 fork deployment: STRATA_SPLIT_RING=192</pre></div>
+# main model on the V100s: Qwen4-35B-A3B, n-gram table off the GPUs, MTP 2
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;V100 ids&gt; \
+llama-server -m Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
+  -ngl 999 -sm layer -fa on --jinja -c 131072 -ctk q8_0 -ctv q8_0 \
+  -ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode on \
+  --spec-type draft-mtp --spec-draft-n-max 2 --port 8001
+
+# helper on the P40, separate instance
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --port 8002 ...</pre></div>
 </div></section>
 
 <section class="band zone" id="engines"><div class="wrap">
@@ -178,10 +201,12 @@ sudo nvidia-smi -i 1 -pl 220
 <div class="scroll"><table class="stack">
 <thead><tr><th>Workload</th><th>Engine</th><th>Notes on the 3630</th></tr></thead>
 <tbody>
-<tr><td>Dense 27B, floor</td><td><b>Mainline llama.cpp</b>, layer split</td><td>Q4 fits entirely in the 32 GB of VRAM, so the 3630's CPU, RAM and x4 link should matter little. The one engine here that isn't a community fork, and the one the build must work on. Est. 25–32 tok/s.</td></tr>
-<tr><td>Flash-Next, best quality</td><td><b>Upstream Strata</b>, experimental CUDA 12 engine</td><td>UD-IQ4_XS (~4-bit), if it fits in 64 GB + 32 GB.</td></tr>
-<tr><td>Flash-Next, fastest</td><td><b>Strata-V100 fork</b></td><td>Q2_0 to IQ3_S; fits comfortably. Lower answer quality than Q4.</td></tr>
-<tr><td>Dense 27B, fast</td><td>llama.cpp-v100, tensor parallel</td><td>Works, but V100 #2's x4 link through the chipset makes card-to-card traffic slow; expect well below the NVLink figures. Better on the UD4.</td></tr>
+<tr><td><b>Qwen4-35B-A3B, floor</b> (main model)</td><td><b>Mainline llama.cpp</b>, layer split</td><td>Fits entirely in the 32 GB of VRAM; the n-gram table sits in the 64 GB of RAM. The x4 link costs little. Est. ~90–100 tok/s with MTP.</td></tr>
+<tr><td>Dense 27B, fallback floor</td><td><b>Mainline llama.cpp</b>, layer split</td><td>~31–34 tok/s plain, ~55–60 with MTP (est.). Monthly fallback drill.</td></tr>
+<tr><td>Helper and embeddings</td><td>Mainline llama.cpp on the P40</td><td>Separate instances and ports.</td></tr>
+<tr><td><b>Link test</b></td><td>1Cat-vLLM + Qwen4 patches, TP2</td><td>Crosses V100 #2's x4 chipset link on every layer. Run it to measure that cost: the answer decides NVLink vs UD4 vs neither.</td></tr>
+<tr><td>Dense 27B, fast</td><td>llama.cpp-v100 2.0.2</td><td>Multi-GPU work is NVLink-only so far; expect well below its figures here without a carrier.</td></tr>
+<tr><td>Fallback</td><td>Upstream Strata / Strata-V100 fork</td><td>Qwen4 or Flash-Next (UD-IQ4_XS if it fits in 64 GB + 32 GB; fork Q2–IQ3 fits easily).</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -196,19 +221,20 @@ sudo nvidia-smi -i 1 -pl 220
 @media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="band" id="perf"><div class="wrap">
-<h2>Expect 45–60 tok/s on Flash-Next at low bit-rates; long prompts are the weak spot</h2>
+<h2>Expect ~90–100 tok/s from Qwen4 with MTP; prompt reading is the number to measure</h2>
 <div class="duo">
 <div><h3>Generation, tok/s</h3><div class="bars" id="gen"></div></div>
-<div><h3>Prompt processing, long context, tok/s</h3><div class="bars" id="pp"></div></div>
+<div><h3>Prompt processing, tok/s</h3><div class="bars" id="pp"></div></div>
 </div>
-<p style="font-size:14px;color:var(--mute)">Blue: 3630 estimates, the pale part showing the range. The reference two-V100 rig (Ryzen 5 3600, DDR4-3200) measured 64–68 tok/s at Q2_0; the 3630 has less memory bandwidth, four cores and an x4 second link, so its estimates sit lower.</p>
+<p style="font-size:14px;color:var(--mute)">Blue: estimates for the 3630, the pale part showing the range. Mainline estimates scale measured single 32GB-card runs down 5–10% for the split; the x4 link doesn't change them. Flash-Next rows assume Strata with experts streamed from this board's dual-channel RAM, so they sit lower than on the UD4.</p>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality</th></tr></thead>
+<thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt</th><th>Quality</th></tr></thead>
 <tbody>
-<tr><td><b>3630, dense 27B Q4, mainline llama.cpp (est.)</b></td><td class="n">25–32</td><td class="n">800–1,200</td><td>4-bit, dense</td></tr>
-<tr><td><b>3630, fork Q2/IQ3, 2 cards (est.)</b></td><td class="n">45–60</td><td class="n">500–850</td><td>Lower (2–3-bit)</td></tr>
-<tr><td><b>3630, upstream UD-IQ4_XS, 2 cards (est., if it fits)</b></td><td class="n">28–40</td><td class="n">700–1,000</td><td>~4-bit</td></tr>
-<tr><td>Reference rig, fork Q2_0, 2 cards (measured)</td><td class="n">64–68</td><td class="n">~977 at 32K</td><td>Lower (2-bit)</td></tr>
+<tr><td><b>Qwen4-35B-A3B, mainline llama.cpp, MTP 2 (est.)</b></td><td class="n">90–100</td><td class="n">to measure</td><td>~4-bit MoE</td></tr>
+<tr><td>Dense 27B Q4, mainline llama.cpp (est.)</td><td class="n">31–34 · 55–60 MTP</td><td class="n">800–1,200</td><td>4-bit, dense</td></tr>
+<tr><td>Flash-Next, fork Q2/IQ3, 2 cards (est.)</td><td class="n">45–60</td><td class="n">500–850</td><td>Lower (2–3-bit)</td></tr>
+<tr><td>Flash-Next, upstream UD-IQ4_XS, 2 cards (est., if it fits)</td><td class="n">28–40</td><td class="n">700–1,000</td><td>~4-bit</td></tr>
+<tr><td>HP workstation, Flash-Next UD-Q4_K_XL (measured)</td><td class="n">41.8</td><td class="n">2,316 at 131K</td><td>The target</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -220,17 +246,18 @@ sudo nvidia-smi -i 1 -pl 220
 .btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
 </style>
 <section class="band zone" id="bench"><div class="wrap">
-<h2>Benchmark the 3630: the floor first, then Strata</h2>
+<h2>Benchmark the 3630: Qwen4 first, then the link test</h2>
 <ol>
-<li><b>Set the go / no-go numbers before running.</b> A starting point: the floor run is good enough to code with at about 20 tok/s generation and a first token within about 30 s on a warm agent turn.</li>
-<li><b>Floor run:</b> dense 27B at Q4 on mainline llama.cpp, layer split across both cards. The UD4 decision rests on this number more than on Flash-Next.</li>
-<li><b>Strata runs:</b> upstream Strata at Unsloth UD-IQ4_XS for quality, then the fork at IQ3 and Q2_0 for the speed ceiling. If UD-IQ4_XS doesn't fit in 64 GB, note it and use IQ3.</li>
-<li><b>Same version and flags within each engine,</b> int8 KV and <code>--spec 2</code> on Strata, and record any flag that differs.</li>
-<li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens (or the largest the dense backend holds), no prefix cache.</li>
-<li><b>Record per run:</b> generation tok/s, prompt tok/s, time to first token, each GPU's power, core and memory temperature, CPU use and RAM use.</li>
+<li><b>Set the go / no-go numbers before running.</b> A starting point: good enough to code with at about 20 tok/s generation and a first token within about 30 s on a warm agent turn. Qwen4 should clear it easily.</li>
+<li><b>Floor run:</b> Qwen4-35B-A3B UD-IQ4_XS on mainline llama.cpp, layer split, MTP depth 2. Then dense 27B with and without MTP.</li>
+<li><b>Link test:</b> 1Cat-vLLM TP2 on Qwen4 over the x16 + x4 slots. Far below ~250 tok/s at one stream means the link is the limit: see the NVLink / UD4 decision on the <a href="../ud4/index.html#links">Upgrade</a> page.</li>
+<li><b>Reference:</b> Strata with Qwen4 (and Flash-Next if time), and the same files on the HP.</li>
+<li><b>Real prompts:</b> chat and code, not only structured output, which flatters speculative decoding. Run 1 and 2 streams.</li>
+<li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens, no prefix cache.</li>
+<li><b>Record per run:</b> generation and prompt tok/s, time to first token, draft acceptance, each GPU's power, core and memory temperature, CPU and RAM use.</li>
 <li><b>Control heat:</b> one warm-up run, then start each measured run from a cool idle; take the median of three.</li>
 </ol>
-<p>If the floor meets the target here, the UD4 is bought for the helper-card slot, RAM and expansion, not for speed. If prompt reading is the complaint, a new board won't fix it: that limit is the V100 itself.</p>
+<p>If prompt reading on mainline is the complaint, try the forks before buying hardware; a new board won't change it.</p>
 <h3>Results sheet</h3>
 <div class="scroll"><table class="sheet stack" id="rs">
 <thead><tr><th>Run</th><th class="n">4K gen</th><th class="n">4K prompt</th><th class="n">32K gen</th><th class="n">32K prompt</th><th class="n">128K gen</th><th class="n">128K prompt</th></tr></thead>
@@ -240,16 +267,16 @@ sudo nvidia-smi -i 1 -pl 220
 </div></section>
 
 <section class="band" id="limits"><div class="wrap">
-<h2>Memory bandwidth, cores and the x4 link limit this board</h2>
+<h2>The x4 link matters only for tensor parallel; heat is the thing to watch</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Area</th><th>Bottleneck?</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>System memory (2× DDR4-2666)</td><td><b style="color:var(--warn)">Yes</b></td><td>~42.7 GB/s in theory, the main limit on experts not cached on the GPUs.</td></tr>
-<tr><td>CPU (4 cores, no HT)</td><td>Moderate</td><td>Strata's CPU pool computes experts the GPUs miss while feeding two cards; four threads leave little headroom.</td></tr>
-<tr><td>V100 #2 on x4</td><td>Moderate</td><td>Slower model loading and weight streaming during prompts; likely shares the chipset link with NVMe and SATA.</td></tr>
-<tr><td>RAM capacity (64 GB)</td><td>Moderate</td><td>Fine for Q2–IQ3; tight for UD-IQ4_XS.</td></tr>
-<tr><td>Long prompts on Volta</td><td>Yes</td><td>Published V100 runs top out near 1,000–1,250 tok/s, and a second card doesn't help.</td></tr>
-<tr><td><b>V100 #2 cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>Breathes #1's exhaust; throttles first.</td></tr>
+<tr><td>V100 #2 on x4 (shared chipset link)</td><td><b style="color:var(--warn)">For TP only</b></td><td>Layer split: slower loading only. Tensor parallel: every layer crosses it, est. up to half the speed lost. NVMe and SATA share the same DMI link.</td></tr>
+<tr><td>System memory (2× DDR4-2666)</td><td>Minor now</td><td>~42.7 GB/s; mattered for Strata's uncached experts. Qwen4 keeps every expert on the GPUs.</td></tr>
+<tr><td>CPU (4 cores, no HT)</td><td>Minor</td><td>Feeds two engines and a router; mattered more for Strata's CPU expert pool.</td></tr>
+<tr><td>RAM capacity (64 GB)</td><td>Fine</td><td>Qwen4's n-gram table is ~12 GB. Tight only for Flash-Next at UD-IQ4_XS.</td></tr>
+<tr><td>Long prompts on Volta</td><td>To measure</td><td>Strata Flash-Next tops out near 1,000–1,250 tok/s. Qwen4 reads 3,000–4,000 tok/s on the forks thanks to its sparse attention; mainline is untested.</td></tr>
+<tr><td><b>Cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>Rev B lanes should keep V100 #2 on fresh air; the P40 is passive and depends on its blower.</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -258,18 +285,21 @@ sudo nvidia-smi -i 1 -pl 220
 <ul>
 <li><b>Main power:</b> Dell boards use their own main power connector rather than a standard 24-pin. Confirm what the PicoPSU plugs into and get the matching adapter.</li>
 <li><b>Dell front panel and fans:</b> Dell BIOSes can halt at boot without their front-panel, thermal sensor or system fan connected. Keep or adapt them in the Mac Pro case.</li>
-<li><b>Large BAR:</b> if the V100s aren't already detected, look for an above-4G option in the BIOS and update to the latest Dell BIOS.</li>
+<li><b>Large BAR for three Tesla cards:</b> two V100s and a P40 need a lot of 64-bit address space. Update to the latest Dell BIOS, look for an above-4G option, and test with all three cards in.</li>
+<li><b>Booting headless:</b> confirm the BIOS boots to the OS with no video card after setup; keep the temporary card handy until it does.</li>
 <li><b>Heatsink fit:</b> confirm the 0P306771 heatsinks press evenly on the SXM2 modules; generic heatsinks without springs have cracked dies.</li>
-<li><b>Which link the x4 slot uses:</b> <code>nvidia-smi -q | grep -A3 "Link Width"</code> shows each card's width and generation.</li>
+<li><b>Link widths:</b> <code>nvidia-smi -q | grep -A3 "Link Width"</code> should show x16, x4, x4. Watch for link errors on the 40 cm R2 ribbon.</li>
+<li><b>P40 clearance:</b> ~18 mm of air under the shelf with the blower on its front end; check before cutting the shelf slots.</li>
 </ul>
 </div></section>
 
 <section class="band" id="upgrades"><div class="wrap">
 <h2>Upgrades, cheapest first</h2>
 <ol>
-<li><b>A 6- or 8-core Xeon for the same socket</b> (E-2176G/E-2186G, or E-2278G/E-2288G if Dell's BIOS supports the E-2200 series): more threads for Strata's CPU pool. Check Dell's CPU list.</li>
-<li><b>128 GB with 4× 32GB DDR4 UDIMMs,</b> if the 3630 supports 32GB modules: room for UD-IQ4_XS and longer context. Check Dell's memory spec.</li>
-<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a>:</b> both cards at x16, quad-channel memory, all 8 sticks for 128 GB, and room for four GPUs. The upper bay, heatsinks and power carry over unchanged. A dense 27B already runs fully on the two cards here, so decide from the benchmark whether the UD4 is worth it for the helper-card slot, RAM and expansion.</li>
+<li><b>Nothing, if the benchmark passes.</b> Qwen4 and dense 27B run fully on the two cards here.</li>
+<li><b>PLX NVLink carrier in the x16 slot</b> (~$385 sold median), if the TP2 link test shows the x4 link is the limit. Both V100s go on the carrier and keep NVLink between them; it moves to the UD4 unchanged. Two modules side by side on one carrier need a new lane plan for cooling.</li>
+<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a></b> if the link is the limit and you also want the P40 in the same box with room to grow: x16 + x8 with the P40 in PCIE_4 (so pair it with the PLX carrier for tensor parallel), 128 GB, four GPU slots. The upper bay, heatsinks and power carry over unchanged.</li>
+<li><b>A 6- or 8-core Xeon</b> (E-2176G/E-2186G, or E-2278G/E-2288G if Dell's BIOS supports them) or <b>128 GB of RAM</b> only matter for Strata now; skip unless Strata becomes the daily driver again.</li>
 </ol>
 </div></section>
 
@@ -285,18 +315,18 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <section class="band zone" id="check"><div class="wrap">
 <h2>Checklist</h2>
 <ul class="checks" id="cl">
-<li><label><input type="checkbox" id="k1"><span>Linux, driver 580, CUDA 12.8 with a compatible GCC.</span></label></li>
-<li><label><input type="checkbox" id="k2"><span>Confirm both V100s are detected and their link widths (x16 and x4).</span></label></li>
-<li><label><input type="checkbox" id="k3"><span>Persistence mode on; power caps set, V100 #2 lower.</span></label></li>
+<li><label><input type="checkbox" id="k1"><span>Temporary display card: BIOS update, above-4G, then Ubuntu Server with SSH; remove the card and confirm headless boot.</span></label></li>
+<li><label><input type="checkbox" id="k2"><span>Driver 580, CUDA 12.8 with a compatible GCC. All three GPUs detected at x16, x4, x4.</span></label></li>
+<li><label><input type="checkbox" id="k3"><span>Persistence mode on; power caps set (V100s 220–250 W, P40 150–200 W).</span></label></li>
 <li><label><input type="checkbox" id="k4"><span>Model files on NVMe.</span></label></li>
-<li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp, upstream Strata and the Strata-V100 fork for sm_70.</span></label></li>
-<li><label><input type="checkbox" id="k6"><span>Run Flash-Next with <code>--gpus 0,1 --layer-split auto</code>, int8 KV, <code>--spec 2</code>.</span></label></li>
-<li><label><input type="checkbox" id="k7"><span>Compare auto against explicit layer splits.</span></label></li>
-<li><label><input type="checkbox" id="k8"><span>Try UD-IQ4_XS in 64 GB; fall back to IQ3 if it doesn't fit.</span></label></li>
-<li><label><input type="checkbox" id="k9"><span>Run the benchmark at 4K, 32K and 128K; fill in the results sheet.</span></label></li>
-<li><label><input type="checkbox" id="k13"><span>Set go / no-go numbers; run the floor benchmark (dense 27B Q4, mainline llama.cpp).</span></label></li>
-<li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load.</span></label></li>
-<li><label><input type="checkbox" id="k12"><span>Share two-V100 split results upstream.</span></label></li>
+<li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp (PR #33626+) for sm_61 + sm_70.</span></label></li>
+<li><label><input type="checkbox" id="k6"><span>Run Qwen4-35B-A3B across the V100s (n-gram table on CPU, MTP 2) and a helper on the P40.</span></label></li>
+<li><label><input type="checkbox" id="k13"><span>Set go / no-go numbers; benchmark Qwen4 and dense 27B at 4K / 32K / 128K, 1 and 2 streams.</span></label></li>
+<li><label><input type="checkbox" id="k7"><span>Build 1Cat-vLLM with the Qwen4 patches; run the TP2 link test.</span></label></li>
+<li><label><input type="checkbox" id="k8"><span>Optional: Strata with Qwen4 and Flash-Next as a reference; rerun the HP with the same files.</span></label></li>
+<li><label><input type="checkbox" id="k9"><span>Fill in the results sheet.</span></label></li>
+<li><label><input type="checkbox" id="k11"><span>Log all three GPUs' memory temperatures under load.</span></label></li>
+<li><label><input type="checkbox" id="k12"><span>Share two-V100 16GB results upstream (not yet published for Qwen4).</span></label></li>
 </ul>
 </div></section>
 
@@ -309,22 +339,26 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><a href="https://raw.githubusercontent.com/Niko1221/Strata/master/docs/MULTI_GPU.md">Upstream Strata multi-GPU docs</a></li>
 <li><a href="https://docs.nvidia.com/cuda/archive/13.3.1/cuda-features-archive/index.html">CUDA 13 dropping Volta</a></li>
 <li><a href="https://github.com/ggml-org/llama.cpp">Mainline llama.cpp</a></li>
+<li><a href="https://unsloth.ai/docs/models/qwen4">Qwen4-35B-A3B GGUFs and flags (Unsloth)</a></li>
+<li><a href="https://github.com/1CatAI/1Cat-vLLM">1Cat-vLLM</a></li>
+<li><a href="https://dl.dell.com/topicspdf/precision-3630-workstation_owners-manual_en-us.pdf">Dell Precision 3630 owner's manual (slots)</a></li>
+<li>Rev B layout: owner's drawings and image brief, Dec 7 2026</li>
 </ul>
 <p style="margin-top:14px">Figures marked est. are estimates; others are published or measured. Layout images are concept drawings. December 2026.</p>
 </div></footer>
 
 <script>
 {
-const gen=[{l:'Dense 27B, llama.cpp (est.)',a:25,b:32,c:'',v:'25–32'},{l:'3630, fork Q2/IQ3 (est.)',a:45,b:60,c:'',v:'45–60'},{l:'3630, upstream IQ4_XS (est.)',a:28,b:40,c:'',v:'28–40'}];
-const pp=[{l:'Dense 27B, llama.cpp (est.)',a:800,b:1200,c:'',v:'800–1,200'},{l:'3630, fork Q2/IQ3 (est.)',a:500,b:850,c:'',v:'500–850'},{l:'3630, upstream IQ4_XS (est.)',a:700,b:1000,c:'',v:'700–1,000'}];
+const gen=[{l:'Qwen4 + MTP, mainline (est.)',a:90,b:100,c:'',v:'90–100'},{l:'Dense 27B + MTP, mainline (est.)',a:55,b:60,c:'',v:'55–60'},{l:'Flash-Next, fork Q2/IQ3 (est.)',a:45,b:60,c:'',v:'45–60'},{l:'HP, Flash-Next (measured)',a:41.8,b:41.8,c:'',v:'41.8'}];
+const pp=[{l:'HP, Flash-Next at 131K (measured)',a:2316,b:2316,c:'',v:'2,316'},{l:'Dense 27B, mainline at 16K (est.)',a:800,b:1200,c:'',v:'800–1,200'},{l:'Flash-Next, upstream IQ4_XS (est.)',a:700,b:1000,c:'',v:'700–1,000'},{l:'Flash-Next, fork Q2/IQ3 (est.)',a:500,b:850,c:'',v:'500–850'}];
 const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
 draw('gen',gen);draw('pp',pp);
 for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}
 const ck='d3630-checks';let saved={};try{saved=JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){}
 for(const c of document.querySelectorAll('#cl input')){c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(ck,JSON.stringify(saved))}catch(e){}})}
-const runs=['3630, dense 27B Q4 (llama.cpp)','3630, UD-IQ4_XS','3630, fork IQ3','3630, fork Q2_0'];
+const runs=['3630, Qwen4 IQ4_XS + MTP (llama.cpp)','3630, Qwen4 no spec (llama.cpp)','3630, dense 27B Q4 + MTP (llama.cpp)','3630, Qwen4 1Cat TP2','3630, Qwen4 Strata','HP, Qwen4 IQ4_XS','HP, Flash-Next UD-Q4_K_XL'];
 const cols=['g4','p4','g32','p32','g128','p128'];
-const sk='d3630-results-v2';const pre={};
+const sk='d3630-results-v3';const pre={'6-g128':'41.8','6-p128':'2,316'};
 let res={};try{res=JSON.parse(localStorage.getItem(sk)||'{}')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const body=document.querySelector('#rs tbody');

@@ -68,9 +68,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <p class="lede">This is the plan for my latest local AI server. I’ve always wanted to get my hands on SXM2 GPUs, and this build finally gives me the excuse, along with a proper home for my self-hosted LLM workflows and agent tools. The goal is simple: have fun and learn as much as I can along the way.</p>
 <div class="kf">
 <div><b>2× V100</b><span>16GB SXM2, both builds</span></div>
-<div><b>25–32</b><span>Dense 27B floor, gen tok/s, est.</span></div>
-<div><b>45–60</b><span>3630 Flash-Next tok/s, Q2/IQ3, est.</span></div>
-<div><b>35–48</b><span>UD4 Flash-Next tok/s, IQ4_XS, est.</span></div>
+<div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
+<div><b>~55–60</b><span>Dense 27B + MTP fallback, est.</span></div>
+<div><b>1 test</b><span>TP2 over the x4 link decides NVLink vs UD4</span></div>
 </div>
 </div></header>
 
@@ -90,38 +90,66 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h2>Pick a plan</h2>
 <div class="plans">
 <a class="plan" href="d3630/index.html">
-<img src="d3630/img/render-3630.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two copper-cooled V100s above the Dell 3630 board">
+<img src="d3630/img/render-3630-revb.jpg" width="1200" height="896" alt="Rev B render of the Mac Pro case: two copper-cooled V100s in separate air lanes above the shelf, the P40 with its blower across the top of the Dell 3630 board, ribbon riser, CPU cooler and server power supply below">
 <div class="b"><span class="tag">Step 1 · current machine, test bed</span>
 <h3>Dell Precision 3630</h3>
-<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16 and #2 on x4. V100 tuning, launch commands, and the benchmark protocol with a fill-in results sheet.</p>
+<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16, #2 on x4 and the P40 in the last x4, headless. Rev B layout, launch commands, and the benchmark protocol with a fill-in results sheet.</p>
 <span class="go">Open the 3630 plan →</span></div></a>
 <a class="plan" href="ud4/index.html">
 <img src="ud4/img/render-ud4.jpg" width="1448" height="1086" alt="Render of the Mac Pro case with two V100s above the X99-UD4 board and tower cooler">
 <div class="b"><span class="tag">Step 2 · target build</span>
 <h3>Gigabyte GA-X99-UD4</h3>
-<p>Xeon E5-2690 v4, 128 GB mixed ECC/non-ECC, both V100s at x16 and room for four. Engines, performance, GPU links, cooling and the case cut list.</p>
+<p>Xeon E5-2690 v4, 128 GB mixed ECC/non-ECC, both V100s at x16 and room for four. Bought only if the link test says so; engines, performance, GPU links, cooling and the case cut list.</p>
 <span class="go">Open the UD4 plan →</span></div></a>
 </div>
 </div></section>
 
+<style>
+.dwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:8px}
+.dwg figure{margin:0}
+.dwg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border:1px solid var(--line);background:#fff}
+.dwg figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.dwg .wide{grid-column:1/-1}
+.dwg .wide img{aspect-ratio:auto}
+</style>
+<section class="band" id="drawings"><div class="wrap">
+<h2>Rev B cutaways</h2>
+<p>Dell 3630 build: two V100s in separate air lanes, the P40 in the last x4 slot, the board lowered 16 mm and the PSU on its edge. Select any drawing to open it full size.</p>
+<div class="dwg">
+<figure class="wide"><a href="d3630/img/revb-side-profile.png"><img src="d3630/img/revb-side-profile.png" alt="Rev B side-profile cutaway of the Mac Pro 3,1 with labelled parts: channels A and B, divider, plenums, V100s, P40 with blower, ribbons, board lowered 16 mm, drive cage and PSU on edge" width="4000" height="3040" loading="lazy"></a><figcaption>Side-profile cutaway, labelled: front intake left, rear exhaust right.</figcaption></figure>
+<figure><a href="d3630/img/revb-sheet1-side.png"><img src="d3630/img/revb-sheet1-side.png" alt="Sheet 1: side view cutaway from the open side with numbered parts and dimensions" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 1 · side view with numbered parts and dimensions.</figcaption></figure>
+<figure><a href="d3630/img/revb-sheet2-top.png"><img src="d3630/img/revb-sheet2-top.png" alt="Sheet 2: top-down sections A–A through the air channels and B–B through the P40 and riser ribbons" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 2 · top-down sections A–A (air channels) and B–B (P40 and ribbons).</figcaption></figure>
+<figure><a href="d3630/img/revb-sheet3-rear.png"><img src="d3630/img/revb-sheet3-rear.png" alt="Sheet 3: rear section C–C looking forward, showing channel split, P40 height and ribbon clearances" width="2360" height="2680" loading="lazy"></a><figcaption>Sheet 3 · rear section C–C: channel split, P40 height, ribbon clearances.</figcaption></figure>
+</div>
+<p style="margin-top:14px"><a href="d3630/index.html#layout">Layout details and the verify-before-cutting list →</a></p>
+<h3 style="margin-top:28px">GA-X99-UD4 variant</h3>
+<p>Same upper bay; the UD4 sits on the far wall with its top edge in a shelf relief slot, and the P40 moves to PCIE_4. Board positions are estimates.</p>
+<div class="dwg">
+<figure class="wide"><a href="ud4/img/ud4-revb-side-profile.png"><img src="ud4/img/ud4-revb-side-profile.png" alt="UD4 Rev B side-profile cutaway with labelled parts, the P40 in PCIE_4 and a dashed outline where a P40 in PCIE_3 would hit the shelf" width="2580" height="1800" loading="lazy"></a><figcaption>UD4 side-profile cutaway, labelled.</figcaption></figure>
+<figure><a href="ud4/img/ud4-revb-sections.png"><img src="ud4/img/ud4-revb-sections.png" alt="UD4 Rev B top-down sections A–A and B–B" width="2280" height="1830" loading="lazy"></a><figcaption>Sections A–A and B–B.</figcaption></figure>
+<figure><a href="ud4/img/ud4-revb-rear.png"><img src="ud4/img/ud4-revb-rear.png" alt="UD4 Rev B rear section C–C" width="1920" height="1800" loading="lazy"></a><figcaption>Rear section C–C.</figcaption></figure>
+</div>
+<p style="margin-top:14px"><a href="ud4/index.html#layout">UD4 layout details →</a></p>
+</div></section>
+
 <section class="band"><div class="wrap">
 <h2>Side by side</h2>
-<p>The plan is built to outlast any one engine: a dense 27B on mainline llama.cpp is the floor both builds must run well, and Flash-Next on Strata is the daily driver while it lasts. Details on the <a href="roadmap/index.html#longevity">Roadmap</a>.</p>
+<p>The plan is built to outlast any one engine. Since Qwen4-35B-A3B came out on Dec 4, it is the main model: it fits fully in the two V100s on mainline llama.cpp, the one engine here that isn't a fork. Dense 27B is the fallback; Strata and Flash-Next are now fallbacks too. Details on the <a href="roadmap/index.html#longevity">Roadmap</a>.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th></th><th>Dell Precision 3630</th><th>GA-X99-UD4</th></tr></thead>
 <tbody>
 <tr><td>CPU</td><td>Xeon E-2124, 4 cores, 16 lanes</td><td>Xeon E5-2690 v4, 14 cores, 40 lanes</td></tr>
 <tr><td>RAM</td><td>64 GB ECC, dual-channel, ~43 GB/s</td><td>128 GB mixed (ECC off), quad-channel, ~50–60 GB/s real</td></tr>
-<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4</td><td>2× V100 16GB, x16 + x16 (x16/x8/x8/x8 with four)</td></tr>
-<tr><td>Best model fit</td><td>Fork Q2–IQ3; UD-IQ4_XS tight</td><td>UD-IQ4_XS with room</td></tr>
-<tr><td>Flash-Next gen, tok/s</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est. · 64–68 measured elsewhere at Q2</td></tr>
-<tr><td>Dense 27B (Q4)</td><td>Floor on mainline llama.cpp: 25–32 tok/s, est. TP2 slowed by the x4 slot</td><td>Floor 25–32 tok/s, est. · 63–72 with llama.cpp-v100, est. · 78.6 measured with NVLink</td></tr>
-<tr><td>Long-prompt speed</td><td>500–1,000 tok/s, est.</td><td>1,000–1,200 tok/s, est.</td></tr>
-<tr><td>NVLink and growth</td><td>Test bed only</td><td>Optional dual NVLink carrier at x16 per GPU (~$410–480); four-card quad path documented, not planned</td></tr>
+<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4; P40 on the last x4</td><td>2× V100 16GB, x16 + x8 with the P40 in PCIE_4 (PCIE_3 doesn't fit under the shelf)</td></tr>
+<tr><td>Qwen4-35B-A3B + MTP</td><td>~90–100 tok/s, est. (layer split; the x4 link costs little)</td><td>Same, est. · 1Cat-vLLM TP2 at full speed (~180–250 at one stream, structured output)</td></tr>
+<tr><td>Dense 27B (Q4)</td><td>31–34 tok/s · 55–60 with MTP, est.</td><td>Same · 147–158 measured with llama.cpp-v100 + DFlash2 on 4× 16GB NVLink</td></tr>
+<tr><td>Tensor parallel</td><td>Slowed by the x4 link; the test that decides the next purchase</td><td>x16 + x8 through the CPU with the P40 in, or NVLink (PLX carrier)</td></tr>
+<tr><td>Flash-Next (fallback)</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est.</td></tr>
+<tr><td>NVLink and growth</td><td>A PLX carrier (~$385) fits the x16 slot and moves to the UD4 later</td><td>PLX carrier (~$385) in PCIE_2; the two-host-card kit drops to x8 with the P40 in. Four-card quad path documented, not planned</td></tr>
 <tr><td>Case work</td><td>Grommet and riser cut-outs</td><td>Plus a ~10 mm shelf relief slot</td></tr>
 <tr><td>Extra cost</td><td>None (owned)</td><td>~$145 board + CPU and cooler</td></tr>
 </tbody></table></div>
-<p style="margin-top:16px;color:var(--mute)">V100 estimates come from published Strata, Strata-V100 and llama.cpp-v100 measurements on other machines; the 3630 benchmark will replace them with real numbers.</p>
+<p style="margin-top:16px;color:var(--mute)">V100 estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 measurements on other machines; the 3630 benchmark will replace them with real numbers. Updated December 7, 2026.</p>
 </div></section>
 <script src="site.js"></script>
 <button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

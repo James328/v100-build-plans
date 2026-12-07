@@ -71,12 +71,12 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>From the Strata app to a local, multi-model coding setup</h1>
-<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model: a dense 27B on mainline llama.cpp is the floor (Qwen3.8-27B now, Qwen4-27B when its weights are out), and Flash-Next on Strata is the daily driver while it lasts. A P40 runs the small helper models. One router gives every tool the same address.</p>
+<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model. Since Dec 4 the main model is <b>Qwen4-35B-A3B</b> on mainline llama.cpp: about as good as Flash-Next, fully on the two V100s, est. ~90–100 tok/s with MTP. Dense 27B is the fallback; Strata and Flash-Next are fallbacks too. A P40 runs the small helper models. One router gives every tool the same address.</p>
 <div class="kf">
-<div><b>Today</b><span>VS Code agent → Strata</span></div>
-<div><b>Phase 1</b><span>Dell 3630 test bed and floor benchmark</span></div>
-<div><b>Phase 2</b><span>GA-X99-UD4 + P40 helper card</span></div>
-<div><b>Phase 3</b><span>Optional: dual NVLink carrier</span></div>
+<div><b>Today</b><span>VS Code agent → Strata; try Qwen4</span></div>
+<div><b>Phase 1</b><span>Dell 3630 + P40: Qwen4 floor and link test</span></div>
+<div><b>Phase 2</b><span>Only if the link test says so: NVLink carrier or UD4</span></div>
+<div><b>Phase 3</b><span>Options: 32GB card, quad path, newer cards</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#phases">Phases</a><a href="#longevity">Longevity</a><a href="#models">Two models</a><a href="#map">Routing map</a><a href="#stack">Software stack</a><a href="#p40">P40 notes</a><a href="#workflow">Workflow</a><a href="#context">Context</a><a href="#tuning">Context tuning</a><a href="#embeddings">Embeddings</a><a href="#memory">Memory layer</a><a href="#secure">Secure access</a><a href="#review">Cross-model review</a><a href="#next">Next actions</a></nav>
@@ -95,58 +95,58 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="ph"><span class="t">Today · Windows PC</span><h3>Agent in VS Code</h3><ul>
 <li>Keep Strata running; stop coding in its chat.</li>
 <li>VS Code built-in agent with a Custom Endpoint, or Kilo Code: <code>http://127.0.0.1:8080/v1</code>, any key.</li>
-<li>Try the Flash-Next Coder build and a lower thinking effort for quick edits.</li></ul></div>
-<div class="ph"><span class="t">Phase 1 · owned</span><h3>Dell 3630 test bed</h3><ul>
-<li>2× V100 16GB: mainline llama.cpp for dense 27B (the floor), Strata's layer split for Flash-Next. Linux, driver 580, CUDA 12.</li>
-<li>Set go / no-go numbers, then run the floor and Strata benchmarks at 4K / 32K / 128K.</li>
-<li>Log V100 #2 temperatures; check the Dell power connector.</li></ul>
+<li>Try Qwen4-35B-A3B against Flash-Next on real coding tasks, tool calls included.</li></ul></div>
+<div class="ph"><span class="t">Phase 1 · owned</span><h3>Dell 3630 + P40, headless</h3><ul>
+<li>Rev B layout: staggered V100 lanes, P40 in the last x4 slot. Ubuntu Server, driver 580, CUDA 12.</li>
+<li>Floor: Qwen4-35B-A3B on mainline llama.cpp with MTP; dense 27B as fallback. LiteLLM router with <code>coder</code>, <code>fast</code>, <code>embed</code>.</li>
+<li>Link test: 1Cat-vLLM TP2 over the x4 slot. Set go / no-go numbers first.</li></ul>
 <a class="go" href="../d3630/index.html">3630 plan →</a></div>
-<div class="ph"><span class="t">Phase 2 · ~$145 board + CPU</span><h3>GA-X99-UD4 + P40</h3><ul>
-<li>Xeon E5-2690 v4, 128 GB RAM, both V100s at x16, NVMe.</li>
-<li>P40 24GB runs the helper models (PCIE_3, headless).</li>
-<li>LiteLLM router: <code>coder</code>, <code>fast</code>, <code>embed</code>.</li></ul>
-<a class="go" href="../ud4/index.html">UD4 plan →</a></div>
-<div class="ph"><span class="t">Phase 3 · optional</span><h3>NVLink, only if dense speed is the limit</h3><ul>
-<li>Dual NVLink carrier on the UD4: non-PLX kit, two x16 host cards in PCIE_1 + PCIE_2 (~$410–480). An acceptable bet.</li>
-<li>Quad path (quad board $1,182 plus cards 3 and 4 at ~$244 each, $1,670 in all): a documented option, not the plan. It is V100-only money.</li>
+<div class="ph"><span class="t">Phase 2 · only if the link test says so</span><h3>NVLink carrier or UD4</h3><ul>
+<li>Fast enough on the 3630 → buy neither.</li>
+<li>Link is the limit → PLX NVLink carrier (~$385) in the 3630's x16 slot; it moves to the UD4 later.</li>
+<li>Link is the limit and room to grow is wanted → GA-X99-UD4 (~$145 + CPU) with the PLX carrier. With the P40 in PCIE_4 the UD4 alone gives x16 + x8, not x16/x16.</li></ul>
+<a class="go" href="../ud4/index.html#links">GPU link options →</a></div>
+<div class="ph"><span class="t">Phase 3 · options</span><h3>Bigger steps, not the plan</h3><ul>
+<li>One V100 32GB (~$600–900): the only way to the NInfer Volta forks' 200–400 tok/s on Qwen4.</li>
+<li>Quad path (quad board $1,182 plus cards 3 and 4 at ~$244 each, $1,670 in all). V100-only money.</li>
 <li>Past that, the next purchase is newer cards on the same board, PSU and router.</li></ul>
 <a class="go" href="../ud4/index.html#upgrades">Upgrade options →</a></div>
 </div>
 <h2 id="longevity" style="margin-top:40px">Built to outlast any one engine</h2>
-<p>The V100 is old, Strata's V100 path is experimental, and the fast dense engines on these cards are community forks too. So the build is sized to be useful on the one engine that isn't a fork, and everything else is a bonus.</p>
+<p>The V100 is old and every fast engine on it is a community fork: they run about twice mainline's speed, but they're fragmented (the NInfer Volta ports need 32GB cards, llama.cpp-v100's multi-GPU work is NVLink-only, 1Cat needs patches for Qwen4). So the build is sized to be useful on the one engine that isn't a fork, and everything else is a bonus.</p>
 <div class="scroll"><table class="stack" style="background:var(--bg)">
 <thead><tr><th>Tier</th><th>What</th><th>Rule</th></tr></thead>
 <tbody>
-<tr><td><b>Floor</b></td><td>Mainline llama.cpp, dense 27B at Q4, plain layer split across the V100 pair, driver 580 + CUDA 12</td><td>The build must be usable on this alone. Est. 25–32 tok/s; no NVLink needed</td></tr>
-<tr><td><b>Bonus</b></td><td>Strata's V100 path (Flash-Next), llama.cpp-v100 (tensor-parallel dense), 1Cat-vLLM, ReVolta</td><td>Use while they work. Nothing else in the stack depends on them</td></tr>
+<tr><td><b>Floor</b></td><td>Mainline llama.cpp, Qwen4-35B-A3B with MTP (dense 27B as fallback), plain layer split across the V100 pair, driver 580 + CUDA 12</td><td>The build must be usable on this alone. Est. ~90–100 tok/s on Qwen4; no NVLink needed</td></tr>
+<tr><td><b>Bonus</b></td><td>1Cat-vLLM TP2 (Qwen4), llama.cpp-v100 2.0.2 (dense 27B + DFlash2), Strata, NInfer-3090</td><td>Use while they work. Nothing else in the stack depends on them</td></tr>
 <tr><td><b>Agnostic layer</b></td><td>Router names, OpenAI-compatible endpoints, <code>AGENTS.md</code>, the vault, skills</td><td>Tools only see names. Swapping engine, model or GPUs is a router change</td></tr>
 </tbody></table></div>
 <div class="two2" style="margin-top:16px">
 <div><h3>Spending rule</h3><ul>
 <li>Parts that carry over to newer cards (board, RAM, PSU, case, storage, the software stack): spend freely.</li>
-<li>V100-only parts (NVLink carriers, SXM2 heatsinks and blocks): keep small. The dual carrier is an acceptable bet; the quad stage is not, unless dense tensor-parallel speed becomes a daily need.</li>
+<li>V100-only parts (NVLink carriers, SXM2 heatsinks and blocks, 32GB cards): keep small. The dual carrier is an acceptable bet, and more useful now that the fast Qwen4 engine is tensor parallel; the quad stage is not.</li>
 </ul></div>
 <div><h3>Exit triggers</h3><ul>
 <li>Mainline llama.cpp stops shipping or building CUDA 12 / sm_70.</li>
 <li>Driver 580 no longer installs on a kernel you need.</li>
-<li>A dense model you need no longer fits or runs acceptably at the floor tier.</li>
+<li>A model you need (Qwen4-35B-A3B class or dense 27B class) no longer fits or runs acceptably at the floor tier.</li>
 </ul></div>
 </div>
-<h2 id="models" style="margin-top:40px">Two main models, side by side</h2>
-<p>Both run on the same V100s, one at a time. Flash-Next is the stronger model today; the dense 27B line comes back every Qwen generation and runs on mainline llama.cpp, so it is the planning target.</p>
+<h2 id="models" style="margin-top:40px">The models, side by side</h2>
+<p>All three run on the same V100s, one at a time. Qwen4-35B-A3B (released Dec 4) is the main model: in Qwen's own scores it beats Qwen3.8-27B on most benchmarks and trades wins with Flash-Next (ahead on DeepSWE 61.8 vs 58.7 and NL2Repo, behind on Terminal Bench, FrontierCode and APEX), and it fits in VRAM.</p>
 <div class="scroll"><table class="stack" style="background:var(--bg)">
-<thead><tr><th></th><th>Flash-Next (Qwen3.8)</th><th>Dense 27B (Qwen3.8-27B → Qwen4-27B)</th></tr></thead>
+<thead><tr><th></th><th>Qwen4-35B-A3B (main)</th><th>Dense 27B (fallback)</th><th>Flash-Next (fallback)</th></tr></thead>
 <tbody>
-<tr><td>Type</td><td>125B MoE, 6B active, plus a 51B n-gram table</td><td>Dense 27B; ~16 GB at 4-bit, ~27 GB FP8</td></tr>
-<tr><td>Engine</td><td>Strata (upstream or V100 fork), CPU expert offload</td><td>Mainline llama.cpp (floor); llama.cpp-v100 (TP2) or 1Cat-vLLM (TP4) for speed</td></tr>
-<tr><td>Fits in</td><td>Doesn't fit 64 GB VRAM; experts stream from 128 GB system RAM</td><td>Fully on GPU; lots of KV room on 32–64 GB</td></tr>
-<tr><td>2 cards, no NVLink</td><td>35–48 tok/s at UD-IQ4_XS (est.); 64–68 at Q2 (fork, measured)</td><td>25–32 tok/s Q4 on mainline llama.cpp (est.); 63–72 on llama.cpp-v100 (est.)</td></tr>
-<tr><td>2 cards, NVLink</td><td>No change (layer split doesn't use it)</td><td>78.6 tok/s Q4, 1,841 tok/s prompt at 16K (measured)</td></tr>
-<tr><td>4 cards</td><td>3–4 card split, not yet measured</td><td>TP4: 61.8 tok/s at 128K, 50.4 at 256K (NVFP4, measured)</td></tr>
-<tr><td>Gains most from</td><td>More RAM bandwidth and more cards caching experts</td><td>NVLink, on the forked tensor-parallel engines</td></tr>
-<tr><td>Risk</td><td>Strata and Flash-Next are both previews</td><td>Qwen4-27B weights not out yet; re-check if the architecture changes. The fast engines are community forks</td></tr>
+<tr><td>Type</td><td>35B MoE, 3B active, plus a 20B n-gram table and MTP head</td><td>Dense 27B; ~16 GB at 4-bit</td><td>125B MoE, 6B active, plus a 51B n-gram table</td></tr>
+<tr><td>Fits in</td><td>~20.5 GB on the GPUs at UD-IQ4_XS; n-gram table (11.5 GB) in RAM or on SSD</td><td>Fully on GPU</td><td>Doesn't fit 32 GB; experts stream from system RAM</td></tr>
+<tr><td>Floor engine</td><td>Mainline llama.cpp, MTP depth 2</td><td>Mainline llama.cpp, MTP needs UD-Q4_K_M+</td><td>Strata (upstream or V100 fork)</td></tr>
+<tr><td>2 cards, no NVLink</td><td>~90–100 tok/s (est.)</td><td>31–34 · 55–60 with MTP (est.)</td><td>35–48 at UD-IQ4_XS (est.); 64–68 at Q2 (fork)</td></tr>
+<tr><td>Fast fork</td><td>1Cat-vLLM TP2: ~250 tok/s at one stream on structured output (probably one card)</td><td>llama.cpp-v100 + DFlash2: 147–158 on 4× 16GB NVLink</td><td>llama.cpp-v100: 36–52 on 2× 16GB NVLink</td></tr>
+<tr><td>Prompt reading</td><td>3,000–4,000 tok/s on the forks (one 32GB card); mainline to measure</td><td>800–1,200 at 16K (est.)</td><td>~1,000–1,200 at 114–131K (est.)</td></tr>
+<tr><td>Gains from NVLink</td><td>Yes, on 1Cat TP2</td><td>Yes, on llama.cpp-v100</td><td>No (layer split)</td></tr>
+<tr><td>Risk</td><td>Days old; fast engines need patches</td><td>Qwen4-27B not out yet</td><td>Strata and Flash-Next are previews</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px;color:var(--mute);font-size:14px">Volta support ends with driver 580, so either path has about 2–3 years.</p>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Volta support ends with driver 580, so any of these has about 2–3 years on these cards.</p>
 </div></section>
 
 <style>
@@ -165,7 +165,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <section class="band" id="map"><div class="wrap">
 <h2>Routing map: every tool asks the router for a name</h2>
-<p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer. <code>coder</code> is Flash-Next on Strata today and <code>coder-dense</code> is the floor; if Strata goes away, <code>coder</code> is re-pointed at the dense server and no tool changes.</p>
+<p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer. <code>coder</code> is Qwen4 on mainline llama.cpp; <code>coder-dense</code> is the fallback. If 1Cat TP2 proves itself, <code>coder</code> is re-pointed at it and no tool changes.</p>
 <div class="map" role="group" aria-label="Routing map">
 <div class="col"><h3>Tools</h3>
 <div class="nd"><b>VS Code agent</b><span class="tag c">coder</span><span class="tag c">coder-dense</span></div>
@@ -177,14 +177,14 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="nd router"><b>LiteLLM proxy</b><small>:4000 · one OpenAI-compatible address · fallback fast → coder</small></div>
 </div>
 <div class="col"><h3>Model servers</h3>
-<div class="nd c"><b>Strata · Flash-Next</b><small>:8001 · 128K context, int8 KV</small></div>
-<div class="nd c"><b>llama-server · dense 27B</b><small>:8004 · <code>coder-dense</code> · mainline llama.cpp, the floor · takes turns with Flash-Next on the V100s</small></div>
+<div class="nd c"><b>llama-server · Qwen4-35B-A3B</b><small>:8001 · <code>coder</code> · mainline llama.cpp, MTP, 128K to start</small></div>
+<div class="nd c"><b>llama-server · dense 27B</b><small>:8004 · <code>coder-dense</code> · fallback · takes turns with Qwen4 (or 1Cat, Strata) on the V100s</small></div>
 <div class="nd f"><b>llama-server · 7–14B helper</b><small>:8002 · commit messages, summaries, compaction</small></div>
 <div class="nd e"><b>llama-server --embedding</b><small>:8003 · repo and docs retrieval</small></div>
 </div>
 <div class="col"><h3>GPUs</h3>
 <div class="nd c"><b>V100 16GB × 2</b><small>PCIE_1 + PCIE_2 · layer split</small></div>
-<div class="nd f" style="flex:1"><b>P40 24GB</b><small>PCIE_3 · runs both helper servers · hidden from Strata</small></div>
+<div class="nd f" style="flex:1"><b>P40 24GB</b><small>3630: last x4 · UD4: PCIE_3 · runs both helper servers · hidden from the V100 engines</small></div>
 </div>
 </div>
 </div></section>
@@ -195,18 +195,19 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <thead><tr><th>Layer</th><th>Choice</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>OS and drivers</td><td>Linux, NVIDIA driver 580, CUDA 12.x</td><td>Driver 580 covers Volta and Pascal; CUDA 13 dropped Volta. Build for sm_61 and sm_70</td></tr>
-<tr><td>Daily driver (bonus)</td><td>Strata + Qwen3.8-Flash-Next</td><td>Try the Coder build (256 of 512 experts per layer) for a higher GPU hit rate on 16GB cards</td></tr>
+<tr><td><b>Daily driver (floor)</b></td><td>Qwen4-35B-A3B on mainline llama.cpp, layer split</td><td>UD-IQ4_XS, n-gram table on CPU, MTP depth 2. Always kept built and tested</td></tr>
+<tr><td>Fallback (floor)</td><td>Dense 27B on mainline llama.cpp</td><td>Qwen3.8-27B now; Qwen4-27B when its weights are out. Monthly drill</td></tr>
+<tr><td>Fast (bonus)</td><td>1Cat-vLLM TP2 for Qwen4; llama.cpp-v100 2.0.2 for dense 27B</td><td>Tensor parallel: needs NVLink or x16/x16 to shine. Strata and NInfer-3090 stay as references</td></tr>
 <tr><td>Helper models</td><td>llama.cpp on the P40</td><td>7–14B helper model and an embeddings model</td></tr>
-<tr><td>Floor</td><td>Dense 27B on mainline llama.cpp, layer split</td><td>Qwen3.8-27B now; Qwen4-27B (dense, announced) when its weights are public. Always kept built and tested. llama.cpp-v100 (TP2) is the faster fork, best with NVLink</td></tr>
 <tr><td>Router</td><td>LiteLLM proxy</td><td>Names map to servers; tools never change when models do. Pin the version</td></tr>
 <tr><td>Editor</td><td>VS Code built-in agent and/or Kilo Code</td><td>Built-in agent needs no Copilot plan; Kilo Code adds modes and parallel agents. Autocomplete stays with the IDE's own</td></tr>
-<tr><td>Terminal</td><td>OpenCode or Qwen Code</td><td>Long, hands-off jobs; Strata's docs include an OpenCode config</td></tr>
+<tr><td>Terminal</td><td>OpenCode or Qwen Code</td><td>Long, hands-off jobs; also through the router</td></tr>
 <tr><td>Optional</td><td>bolt.diy or Dyad; Codex or Claude Code via <code>strata connect</code></td><td>Prompt-to-app prototypes; experiments (Claude Code with non-Claude models is unsupported)</td></tr>
 </tbody></table></div>
 <div class="cb"><button class="copy" type="button" data-for="cfg">Copy router config</button></div>
 <pre id="cfg"><code style="overflow-wrap:normal">model_list:
   - model_name: coder
-    litellm_params: { model: openai/flash-next, api_base: http://localhost:8001/v1, api_key: none }
+    litellm_params: { model: openai/qwen4-35b-a3b, api_base: http://localhost:8001/v1, api_key: none }
   - model_name: coder-dense
     litellm_params: { model: openai/dense-27b, api_base: http://localhost:8004/v1, api_key: none }
   - model_name: fast
@@ -221,15 +222,15 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 </style>
 
 <section class="band" id="p40"><div class="wrap">
-<h2>Fitting the P40 into the UD4</h2>
+<h2>Fitting the P40</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Item</th><th>Plan</th></tr></thead>
 <tbody>
-<tr><td>Slot</td><td>PCIE_3 on a headless machine over SSH, keeping both V100s at x16 and PCIE_4 empty. With a display card in PCIE_3, the P40 moves to PCIE_4 and V100 #1 drops to x8</td></tr>
-<tr><td>Cooling</td><td>Passive, full-length, dual-slot: add a blower fan and shroud; it can't sit in the V100 bay. Its fit in the lower compartment is unverified, so measure first</td></tr>
+<tr><td>Slot</td><td><b>3630 (Rev B):</b> straight into the last x4 slot, no riser; headless. <b>UD4 (Rev B):</b> PCIE_4, with PCIE_3 left empty: a dual-slot card in PCIE_3 would rise ~22 mm through the shelf. V100 #1 on PCIE_1 then runs at x8</td></tr>
+<tr><td>Cooling</td><td>Passive, full-length, dual-slot: a blower and shroud on its front end; it can't sit in the V100 bay. On the 3630 it leaves ~18 mm under the shelf; measure before cutting</td></tr>
 <tr><td>Power</td><td>Its own 8-pin EPS (CPU-style) lead from the breakout board, separate from the CPU's. EPS and PCIe 8-pin plugs are pinned oppositely, so label the leads. Cap at 150–200 W. All three cards with caps fit the 1100 W PSU</td></tr>
-<tr><td>Software</td><td>llama.cpp built for sm_61; pin with <code>CUDA_VISIBLE_DEVICES</code> and keep it out of Strata's <code>--gpus</code> list</td></tr>
-<tr><td>Not for</td><td>Strata's Flash-Next split: a slow third card can make a good pair slower</td></tr>
+<tr><td>Software</td><td>llama.cpp built for sm_61; pin with <code>CUDA_VISIBLE_DEVICES</code> and keep it out of the V100 engines</td></tr>
+<tr><td>Not for</td><td>Any split with the V100s: a slow third card makes a good pair slower</td></tr>
 <tr><td>Best at</td><td>Day-to-day <code>embed</code> updates and queries, and the scheduled curator. Long-prompt jobs (<code>fast</code>, review monitor) are where it's weakest; benchmark it on real prompt sizes before replacing it</td></tr>
 </tbody></table></div>
 </div></section>
@@ -252,11 +253,12 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <div class="scroll"><table class="stack">
 <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>Max context</td><td><code>--max-context 131072</code>, int8 KV</td><td>Only 12 of 48 layers keep a growing cache: about 1.55 GiB at 128K</td></tr>
-<tr><td>Agent compaction</td><td>Around 110–120K</td><td>Compact before Strata's hard limit</td></tr>
-<tr><td>Cold fill of 128K</td><td>~2 min (UD4), ~2–4 min (3630)</td><td>Prompt reading is the V100's weak spot; keep the prefix cache warm</td></tr>
-<tr><td>Dense 27B context</td><td>Measure per backend</td><td>A dense model's KV cache grows with every layer, so the usable context in 32 GB of VRAM is smaller than Flash-Next's</td></tr>
-<tr><td>Saved sessions</td><td>~1.5 GB RAM per 57K-token conversation</td><td>Fine on 128 GB; tight on the 3630's 64 GB</td></tr>
+<tr><td>Qwen4 context</td><td>Start at <code>-c 131072</code>, q8_0 KV; measure up to 256K</td><td>1M-token native window and a small KV cache (Gated DeltaNet + sparse attention); ~11 GB of VRAM is left after weights</td></tr>
+<tr><td>Agent compaction</td><td>A bit below the max, e.g. 110–120K at 128K</td><td>Compact before the engine's hard limit</td></tr>
+<tr><td>Per-request max tokens</td><td>8–16K</td><td>Parallel agents share one KV pool and engines reserve prompt + max_tokens up front; a fourth agent can otherwise fail</td></tr>
+<tr><td>Cold prompt reading</td><td>Mainline Qwen4: to measure · forks 3,000–4,000 tok/s · Strata Flash-Next ~2–4 min for 128K</td><td>The number most likely to decide how the agent feels; keep the prefix cache warm</td></tr>
+<tr><td>Dense 27B context</td><td>Measure per backend</td><td>A dense model's KV cache grows with every layer, so the usable context in 32 GB of VRAM is smaller</td></tr>
+<tr><td>Saved sessions</td><td>Measure per engine</td><td>Snapshots live in RAM: fine on 128 GB, watch the 3630's 64 GB</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -267,14 +269,14 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 </style>
 <section class="band zone" id="tuning"><div class="wrap">
 <h2>Context tuning: read each token once</h2>
-<p>Prompt reading is the V100's weak spot, so the biggest gains come from Strata's cache resuming instead of re-reading, and from sending fewer tokens in the first place. In one owner's agent test the Flash-Next Coder reused 69% of prompts and started each turn in about 1.3 s, against 6.7 s on a path without reuse.</p>
+<p>Prompt reading is the V100's weak spot, so the biggest gains come from the engine's cache resuming instead of re-reading, and from sending fewer tokens in the first place. In one owner's agent test on Strata, 69% of each prompt was reused and each turn started in about 1.3 s, against 6.7 s on a path without reuse. The same habits apply to llama-server's prompt cache.</p>
 <div class="tg">
 <div><h3>1 · Keep the cache working</h3><ul class="checks">
-<li><label><input type="checkbox" data-k="t-cachemib"><span>Give the conversation cache real RAM (<code>--conversation-cache-mib</code>, <code>--conversation-cache-slots</code>); a 1 GiB tier caused 45% re-reads on another engine</span></label></li>
+<li><label><input type="checkbox" data-k="t-cachemib"><span>Give the engine's conversation or prompt cache real RAM (Strata: <code>--conversation-cache-mib</code>, <code>--conversation-cache-slots</code>); a 1 GiB tier caused 45% re-reads on another engine</span></label></li>
 <li><label><input type="checkbox" data-k="t-append"><span>Keep history append-only; mid-history edits throw the cache away</span></label></li>
 <li><label><input type="checkbox" data-k="t-docs"><span>Put reference documents at the start (system message), not re-sent inside each user message</span></label></li>
 <li><label><input type="checkbox" data-k="t-reasoning"><span>Use clients that send reasoning back with the history, so the prompt matches</span></label></li>
-<li><label><input type="checkbox" data-k="t-subagents"><span>Let sub-agents share the main system prompt; Strata restores that prefix for them</span></label></li>
+<li><label><input type="checkbox" data-k="t-subagents"><span>Let sub-agents share the main system prompt so the engine can reuse that prefix</span></label></li>
 </ul></div>
 <div><h3>2 · Send fewer tokens</h3><ul class="checks">
 <li><label><input type="checkbox" data-k="t-stable"><span>No timestamps or changing text in system prompts; keep the same tools on for the whole session</span></label></li>
@@ -289,12 +291,12 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><label><input type="checkbox" data-k="t-cloud"><span>Send rare one-off huge reads to Claude; keep only the summary locally</span></label></li>
 </ul></div>
 <div><h3>4 · Session habits</h3><ul class="checks">
-<li><label><input type="checkbox" data-k="t-running"><span>Keep Strata running; restarts empty the RAM cache. Warm it with your usual system prompt after a start</span></label></li>
+<li><label><input type="checkbox" data-k="t-running"><span>Keep the engine running; restarts empty the RAM cache. Warm it with your usual system prompt after a start</span></label></li>
 <li><label><input type="checkbox" data-k="t-handoff"><span>At a natural break, write a short handoff note and start a fresh session from it</span></label></li>
 <li><label><input type="checkbox" data-k="t-slots"><span>Run parallel agents in batch slots; each slot keeps its own conversation warm</span></label></li>
 </ul></div>
 </div>
-<p style="margin-top:14px"><b>How to check:</b> Strata's log shows reused versus freshly read tokens on every turn. Healthy agent sessions reuse most of the prompt and reach the first token in a second or two; a turn that re-reads everything points to one of the cache breakers above.</p>
+<p style="margin-top:14px"><b>How to check:</b> the engine log shows reused versus freshly read tokens on every turn. Healthy agent sessions reuse most of the prompt and reach the first token in a second or two; a turn that re-reads everything points to one of the cache breakers above.</p>
 </div></section>
 
 <style>
@@ -351,7 +353,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <div class="scroll"><table class="stack">
 <thead><tr><th>Card</th><th class="n">Used price</th><th>Fit for embeddings and helper jobs</th></tr></thead>
 <tbody>
-<tr><td>P40 24GB (owned)</td><td class="n">$0</td><td>Slow: no tensor cores, weak FP16. Short-prompt jobs only, or sell</td></tr>
+<tr><td>P40 24GB (owned)</td><td class="n">$0</td><td>No tensor cores, weak FP16, but llama.cpp GGUF runs are widely reported as acceptable. The default; benchmark on real prompt sizes first</td></tr>
 <tr><td>GTX 1080 / 1080 Ti</td><td class="n">~$100–180</td><td>Skip: same Pascal family as the P40 (the 1080 Ti is the same chip), with crippled FP16 and no tensor cores</td></tr>
 <tr><td>P100 16GB</td><td class="n">~$50–140</td><td>Native FP16 (18.7 TFLOPS), several times the P40, but no tensor cores</td></tr>
 <tr><td><b>V100 16GB SXM2</b></td><td class="n">~$195 sold</td><td><b>Best value today.</b> Tensor cores, about 6× the P100 on paper; same adapters, build and drivers as your pair. V100-only money</td></tr>
@@ -403,10 +405,10 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <tr><td>1</td><td><code>AGENTS.md</code> in each web-app repo</td><td>Now. Biggest win, near-zero cost; shorter prompts help the V100s</td></tr>
 <tr><td>2</td><td>Small vault for preferences and decisions; procedures as skills</td><td>Now or Phase 1</td></tr>
 <tr><td>3</td><td>MCP bridge for chat apps; Claude automations write to the vault</td><td>Phase 1–2</td></tr>
-<tr><td>4</td><td>Vault + MCP on the UD4 box, <code>embed</code> retrieval and the P40 curator</td><td>Phase 2</td></tr>
+<tr><td>4</td><td>Vault + MCP on the V100 server, <code>embed</code> retrieval and the P40 curator</td><td>Phase 1–2</td></tr>
 </tbody></table></div>
 <h3 id="secure" style="margin-top:26px">Secure access: private store, one narrow door</h3>
-<p>Never expose the data store itself. The vector index and vault stay private on the UD4 box; one small read-only MCP server answers search requests, and that is all cloud tools ever see.</p>
+<p>Never expose the data store itself. The vector index and vault stay private on the V100 server; one small read-only MCP server answers search requests, and that is all cloud tools ever see.</p>
 <div class="layers">
 <div class="ly"><span class="k">Layer 1 · the data</span><h3>Stays private</h3><p>LanceDB files or Qdrant bound to localhost only. Encrypted disk; vault in git; the index can always be rebuilt.</p><p>Separate collections: <code>code</code>, <code>notes</code>, <code>private</code>. The private one is never offered to cloud tools.</p></div>
 <div class="ly"><span class="k">Layer 2 · the door</span><h3>One narrow MCP server</h3><p>A few tools only, such as <code>search_code</code>, <code>search_notes</code>, <code>get_note</code>, returning short snippets with paths.</p><p>Read-only; any writes go to <code>inbox/</code> for review. Capped results, key and token stripping, every call logged.</p></div>
@@ -452,7 +454,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <h2>Cross-model review: each model checks the other (concept)</h2>
 <p>When a task ends, the P40 condenses what the worker did into a short review packet, and the other model checks it. Different model families tend to miss different things, and a small packet keeps the check cheap.</p>
 <div class="rflow" role="list">
-<div class="st w" role="listitem"><b>Worker</b><span>Claude or Flash-Next does the task: code, files, builds</span></div>
+<div class="st w" role="listitem"><b>Worker</b><span>Claude or the local <code>coder</code> (Qwen4) does the task: code, files, builds</span></div>
 <div class="ar" aria-hidden="true">→</div>
 <div class="st m" role="listitem"><b>Monitor · P40 <code>fast</code></b><span>Reads the router log, diff and test output; runs cheap checks; builds the packet</span></div>
 <div class="ar" aria-hidden="true">→</div>
@@ -468,8 +470,8 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><b>P40 pre-checks:</b> out-of-scope files, leftover TODOs and <code>console.log</code>s, key-shaped strings.</li>
 </ul></div>
 <div><h3>Which direction</h3><ul>
-<li><b>Flash-Next works, Claude reviews:</b> best value. Local does the heavy lifting; Claude reads only the small packet. The diff goes to the cloud.</li>
-<li><b>Claude works, Flash-Next reviews:</b> a free, private second opinion; good at slips, less likely to catch Claude's deeper mistakes.</li>
+<li><b>Qwen4 works, Claude reviews:</b> best value. Local does the heavy lifting; Claude reads only the small packet. The diff goes to the cloud.</li>
+<li><b>Claude works, Qwen4 reviews:</b> a free, private second opinion; good at slips, less likely to catch Claude's deeper mistakes.</li>
 <li><b>Never summary-only:</b> the reviewer always sees the raw diff and test output too.</li>
 </ul></div>
 </div>
@@ -494,26 +496,27 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <h2>Next actions</h2>
 <ul class="checks">
 <li><label><input type="checkbox" data-k="vscode"><span>Point VS Code at the current Strata (built-in Custom Endpoint or Kilo Code)</span></label></li>
-<li><label><input type="checkbox" data-k="coder"><span>Try the Flash-Next Coder build; compare speed and quality</span></label></li>
-<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine</span></label></li>
-<li><label><input type="checkbox" data-k="bench"><span>Set go / no-go numbers, then run the floor (dense 27B Q4, mainline llama.cpp) and Strata benchmarks at 4K / 32K / 128K</span></label></li>
-<li><label><input type="checkbox" data-k="ud4"><span>Decide on the UD4 upgrade from the results</span></label></li>
-<li><label><input type="checkbox" data-k="p40"><span>Measure the P40's fit with its blower; label EPS and PCIe leads; check the PicoPSU's 12 V pass-through</span></label></li>
-<li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code> and <code>coder-dense</code>; pin the version</span></label></li>
-<li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; first index on the V100 pair overnight</span></label></li>
+<li><label><input type="checkbox" data-k="qwen4try"><span>Try Qwen4-35B-A3B against Flash-Next on the Windows PC, on real coding tasks with tool calls</span></label></li>
+<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine in the Rev B layout, P40 included, headless</span></label></li>
+<li><label><input type="checkbox" data-k="bench"><span>Set go / no-go numbers, then benchmark Qwen4 (MTP) and dense 27B on mainline llama.cpp at 4K / 32K / 128K, 1 and 2 streams</span></label></li>
+<li><label><input type="checkbox" data-k="link"><span>Find the 1Cat-vLLM build with Qwen4 patches; confirm 16GB support; run the TP2 link test on the 3630</span></label></li>
+<li><label><input type="checkbox" data-k="ud4"><span>Decide: neither, PLX NVLink carrier, or the UD4, from the link test</span></label></li>
+<li><label><input type="checkbox" data-k="p40"><span>Measure the P40's clearance with its blower; label EPS and PCIe leads; check the PicoPSU's 12 V pass-through</span></label></li>
+<li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code> (Qwen4) and <code>coder-dense</code>; pin the version</span></label></li>
+<li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; benchmark it; first index on the V100 pair overnight</span></label></li>
 <li><label><input type="checkbox" data-k="agentsmd"><span>Add an <code>AGENTS.md</code> to each web-app repo</span></label></li>
 <li><label><input type="checkbox" data-k="vault"><span>Start a small memory vault; turn repeated how-tos into skills</span></label></li>
 <li><label><input type="checkbox" data-k="index1"><span>Index one web-app repo with Qwen3-Embedding (Kilo Code + LanceDB)</span></label></li>
 <li><label><input type="checkbox" data-k="review1"><span>Try a manual cross-model review on one finished task</span></label></li>
-<li><label><input type="checkbox" data-k="dense"><span>Once a month, do a real task on <code>coder-dense</code> so the floor is known to work</span></label></li>
-<li><label><input type="checkbox" data-k="nvlink"><span>If dense speed is the limit, buy the dual NVLink carrier: non-PLX x16-mode kit (2 host cards, 4 SFF-8654 cables) for PCIE_1 + PCIE_2</span></label></li>
-<li><label><input type="checkbox" data-k="quad2"><span>Quad path stays an option; revisit only if dense tensor-parallel speed becomes a daily need</span></label></li>
+<li><label><input type="checkbox" data-k="dense"><span>Once a month, do a real task on <code>coder-dense</code> so the fallback is known to work</span></label></li>
+<li><label><input type="checkbox" data-k="oc"><span>Optional, after baselines: HBM overclock test on one card, ECC on, with rollback</span></label></li>
+<li><label><input type="checkbox" data-k="quad2"><span>32GB card and quad path stay options; revisit only if mainline and 1Cat TP2 disappoint</span></label></li>
 <li><label><input type="checkbox" data-k="exit"><span>Check the exit triggers every few months; research newer-card prices</span></label></li>
-<li><label><input type="checkbox" data-k="qwen4"><span>Switch to Qwen4-27B when its weights are public</span></label></li>
+<li><label><input type="checkbox" data-k="qwen4"><span>Watch for Qwen4-27B (dense) and llama.cpp-v100's next release (TP + EP, PCIe support planned)</span></label></li>
 </ul>
 </div></section>
 
-<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published Strata, Strata-V100 and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 6, 2026.</div></footer>
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 7, 2026.</div></footer>
 
 <script>
 {
