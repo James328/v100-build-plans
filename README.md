@@ -1,6 +1,6 @@
 # Dual V100 on a Dell Precision 3630
 
-<p align="center"><img src="ud4/img/render-ud4.jpg" alt="Concept render of the converted Mac Pro 3,1 with two copper-cooled Tesla V100 SXM2 modules in the upper bay and the Dell Precision 3630 board below" width="720"></p>
+<p align="center"><img src="ud4/img/render-ud4-revb.jpg" alt="Concept render of the converted Mac Pro 3,1 with two copper-cooled Tesla V100 SXM2 modules in the upper bay and the Dell Precision 3630 board below" width="720"></p>
 
 This is the first version of a local AI box: two Tesla V100 16GB SXM2 modules running **Qwen3.8-Flash-Next** with **Strata**, built into a converted Mac Pro 3,1 (A1186) case. The machine is the test bed for V100 tuning and for benchmarking against a company HP workstation, before any money goes into the GA-X99-UD4 upgrade.
 
