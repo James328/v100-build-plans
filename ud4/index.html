@@ -73,12 +73,12 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>Plan 2: two V100s and a P40 on the <span style="white-space:nowrap">GA-X99-UD4</span></h1>
-<p class="lede">The bigger version in the same case: a 14-core Xeon E5-2690 v4, all 128 GB of the owned RAM, and the P40 as a third, helper GPU on the same water loop. Qwen4-35B-A3B runs at about the same speed as on <a href="../d3630/index.html" style="color:#fff">plan 1</a>. What this board adds is the P40, more RAM and more slots.</p>
+<p class="lede">The bigger version in the same case: a 14-core Xeon E5-2690 v4, all 128 GB of the owned RAM, and the P40 as a third, helper GPU on the same water loop. On Strata, Qwen4-35B-A3B runs at about the same speed as on <a href="../d3630/index.html" style="color:#fff">plan 1</a>. What this board adds is the P40, more RAM, and a better link for engines that split every layer across both cards.</p>
 <div class="kf">
 <div><b>32 + 24 GB</b><span>VRAM, 2× V100 and P40</span></div>
 <div><b>128 GB</b><span>DDR4, quad-channel</span></div>
 <div><b>x16 + x8 + x8</b><span>V100 #2, V100 #1, P40</span></div>
-<div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
+<div><b>~110–120</b><span>Qwen4-35B-A3B on Strata, gen tok/s, est.</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#verify">Settle first</a><a href="#parts">Parts</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#limits">Bottlenecks</a><a href="#links">GPU links</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
@@ -153,21 +153,28 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 </div></section>
 
 <section class="band zone" id="engines"><div class="wrap">
-<h2>Qwen4 on mainline llama.cpp is the floor; tensor-parallel forks are the fast option</h2>
+<h2>Qwen4 on mainline llama.cpp is the floor; Strata is the fast option to start with</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Workload</th><th>Engine</th><th>GPUs</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><b>Qwen4-35B-A3B, floor</b> (main <code>coder</code>)</td><td><b>Mainline llama.cpp</b> (PR #33626 or later)</td><td>Both, layer split</td><td>UD-IQ4_XS: 32.0 GB file, ~20.5 GB on the GPUs, n-gram table on CPU or SSD. MTP depth 2. Est. ~90–100 tok/s. Not a fork: keep it built and tested.</td></tr>
-<tr><td>Dense 27B, fallback floor</td><td><b>Mainline llama.cpp</b></td><td>Both, layer split</td><td>Q4 runs fully on the GPUs. ~31–34 tok/s plain, ~55–60 with MTP (est. from measured single-card runs).</td></tr>
-<tr><td><b>Qwen4, fast</b></td><td><b>1Cat-vLLM</b> + community Qwen4 patches</td><td>Both, tensor parallel (TP2)</td><td>252.5 tok/s at one stream, 710.9 total at four, on structured output (probably one card). Keeps speculative decoding and batching. Needs a good link: x16/x16 or NVLink. Confirm the build runs on 16GB cards.</td></tr>
+<tr><td><b>Qwen4-35B-A3B, floor</b> (main <code>coder</code>)</td><td><b>Mainline llama.cpp</b> (PR #33626 or later)</td><td>Both, layer split</td><td>UD-IQ4_XS: 32.0 GB file, ~20.5 GB on the GPUs, n-gram table on CPU or SSD. MTP depth 2. Est. ~80–95 tok/s. Not a fork: keep it built and tested.</td></tr>
+<tr><td><b>Qwen4, fast</b></td><td><b>Strata</b></td><td>Both, layer split</td><td>UD-Q4_K_M with MTP. Est. ~110–120 tok/s: a pair of 16GB cards on this same CPU measured 117–123.</td></tr>
+<tr><td>Dense 27B, fallback floor</td><td><b>Mainline llama.cpp</b></td><td>Both, layer split</td><td>Q4 runs fully on the GPUs. ~45–52 tok/s with MTP (est.; another 16GB pair measured 50–52).</td></tr>
+<tr><td>Qwen4, several users or fast prompts</td><td><b>1Cat-vLLM</b> 1.6 or later</td><td>Both, tensor parallel (TP2)</td><td>Est. ~110–145 tok/s without NVLink. A pair of 16GB cards ran it at 143–158, one request at a time. On 32GB cards it reached 321 total for four users.</td></tr>
 <tr><td>Dense 27B, fast</td><td><b>llama.cpp-v100</b> 2.0.2</td><td>Both, tensor parallel</td><td>DFlash2: 147–158 tok/s measured on 4× 16GB with NVLink. Multi-GPU work is optimized and tested on NVLink only.</td></tr>
 <tr><td>Qwen4, alternative fork</td><td>NInfer-3090 fork</td><td>Both, layer split</td><td>DFlash2 and vision refuse a split, so only MTP speeds carry over. The 200–400 tok/s NInfer Volta headlines need one 32GB card.</td></tr>
-<tr><td>Flash-Next or Qwen4, fallback</td><td>Upstream Strata / Strata-V100 fork</td><td>Both, layer split</td><td>Qwen4 on one 16GB card: 103.5 tok/s code, 66 prose at 32K (measured). Flash-Next: est. 35–48 at UD-IQ4_XS; fork 64–68 at Q2_0.</td></tr>
+<tr><td>Flash-Next, fallback</td><td>Upstream Strata / Strata-V100 fork</td><td>Both, layer split</td><td>Flash-Next: est. ~75–90 tok/s at 2–3 bits on the fork, ~20–45 at ~4 bits.</td></tr>
 </tbody></table></div>
+<h3 id="sfnx">Worth testing: sFNX</h3>
+<p>sFNX splits every layer across both cards over plain PCIe, with no NVLink. On two 32GB V100s its author measured 252 tok/s on new code, 193 on prose and about 5,400 reading a 32K prompt. If it fits, the UD4 estimate is 200–245 on new code and 150–185 on prose. Two things are still open:</p>
+<ul>
+<li><b>Direct card-to-card access.</b> It won't start unless each V100 can write straight into the other's memory. Both of the UD4's V100 slots connect to the CPU, which is more promising than the 3630, but unconfirmed. Test with <code>nvidia-smi topo -p2p r</code>, and boot with <code>iommu=pt</code>.</li>
+<li><b>Fit on 16GB cards.</b> The weights should take about 12 GB per card (est.), which leaves little room for context. No 16GB run has been published.</li>
+</ul>
 <h3>Layer split vs tensor parallel</h3>
 <ul>
-<li><b>Layer split</b> (mainline llama.cpp, Strata): each card runs a range of layers and they take turns. One small vector crosses per token, so the link barely matters and NVLink adds nothing. Prompt reading doesn't speed up with a second card.</li>
-<li><b>Tensor parallel</b> (1Cat-vLLM, llama.cpp-v100): both cards work on every layer and exchange small messages twice per layer. At Qwen4's ~4 ms per token, ~80 exchanges through the CPU at an est. 20–50 µs each could cost up to half the speed. NVLink cuts each to a few µs. Measure it on the 3630's x4 link first.</li>
+<li><b>Layer split</b> (mainline llama.cpp, Strata): each card runs a range of layers and they take turns. One small vector crosses per token, so the link barely matters and NVLink adds nothing.</li>
+<li><b>Tensor parallel</b> (1Cat-vLLM, sFNX, llama.cpp-v100): both cards work on every layer and exchange small messages twice per layer, so the link matters. Without NVLink, 1Cat measured 114 and 137 tok/s on two pairs of 32GB cards.</li>
 </ul>
 <h3>Launch</h3>
 <div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
@@ -202,41 +209,49 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 @media(max-width:560px){.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="band" id="perf"><div class="wrap">
-<h2>Qwen4 should run at ~90–100 tok/s on mainline, about twice dense 27B with MTP</h2>
+<h2>Qwen4 should run at ~110–120 tok/s on Strata, more than twice dense 27B with MTP</h2>
 <div class="duo">
 <div><h3>Generation on the pair, tok/s</h3><div class="bars" id="gen"></div></div>
 <div><h3>Prompt reading, tok/s</h3><div class="bars" id="pp"></div></div>
 </div>
-<p style="font-size:14px;color:var(--mute)">Pale extension: the estimated range. Mainline rows are scaled from single 32GB-card runs, less 5–10% for the split. Fork rows are one-card results from r/v100 posts and don't run as-is on two 16GB cards; the 1Cat figure is on structured output, its best case.</p>
+<p style="font-size:14px;color:var(--mute)">Pale extension: the estimated range, scaled from other people's V100 runs for the 165–175 W caps. Prompt speeds are at about 16K tokens, or 32K for Flash-Next. sFNX is left out of the charts because nobody has published it on 16GB cards.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Qwen4-35B-A3B setup</th><th class="n">Generation</th><th class="n">Prompt</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><b>Mainline llama.cpp, layer split, MTP 2 (est.): the floor</b></td><td class="n">90–100</td><td class="n">to measure</td><td>From 103.8 measured on one 32GB card</td></tr>
-<tr><td>Mainline, no speculative decoding (est.)</td><td class="n">60–75</td><td class="n">to measure</td><td>Rough</td></tr>
-<tr><td>1Cat-vLLM TP2, x16/x16 or NVLink</td><td class="n">~180–250</td><td class="n">several thousand</td><td>Less on prose than on structured output</td></tr>
-<tr><td>Strata, one 16GB card (measured)</td><td class="n">66–104</td><td class="n">1,363–1,382</td><td>Prose 66, code 103.5 at 32K</td></tr>
+<tr><td><b>Strata, layer split, MTP (est.)</b></td><td class="n">110–120</td><td class="n">3,400–3,650</td><td>Best-supported estimate</td></tr>
+<tr><td>Lapilli, split over both cards (est.)</td><td class="n">120–140</td><td class="n">4,800–5,800</td><td>Not published on two 16GB cards</td></tr>
+<tr><td>1Cat-vLLM TP2, MTP, no NVLink (est.)</td><td class="n">110–145</td><td class="n">3,000–4,500</td><td>Has run on two 16GB cards</td></tr>
+<tr><td>basalt-volta, one card (est.)</td><td class="n">115–125</td><td class="n">3,300–3,600</td><td>Measured 124–129 on one 16GB card</td></tr>
+<tr><td>Mainline llama.cpp, layer split, MTP 2 (est.): the floor</td><td class="n">80–95</td><td class="n">2,100–2,450</td><td>Not a fork</td></tr>
+<tr><td>sFNX (est., if it starts and fits)</td><td class="n">150–245</td><td class="n">4,000–5,000</td><td><a href="#sfnx">Unproven on 16GB cards</a></td></tr>
 <tr><td>NInfer Volta, one 32GB card, stock clocks (measured)</td><td class="n">190–375</td><td class="n">3,164–4,100</td><td>32GB-only; DFlash2</td></tr>
 </tbody></table></div>
 <h3>Flash-Next (now a fallback)</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Setup</th><th class="n">Generation</th><th class="n">Prompt (long)</th><th>Quality</th></tr></thead>
 <tbody>
-<tr><td>UD4, upstream Strata, UD-IQ4_XS, 2 cards (est.)</td><td class="n">35–48</td><td class="n">1,000–1,200</td><td>~4-bit</td></tr>
-<tr><td>Strata-V100 fork, Q2/IQ3, 2 cards (measured elsewhere)</td><td class="n">64–68</td><td class="n">660–975</td><td>Lower (2–3-bit)</td></tr>
+<tr><td><b>UD4, Strata-V100 fork, Q2/IQ3, 2 cards (est.)</b></td><td class="n">75–90</td><td class="n">1,900–2,150 at 32K</td><td>Lower (2–3-bit)</td></tr>
+<tr><td>UD4, ~4-bit file, 2 cards (est.)</td><td class="n">20–45</td><td class="n">700–1,200</td><td>~4-bit</td></tr>
+<tr><td>P40 alone, IQ3_S (est.)</td><td class="n">28–35</td><td class="n">300–420 at 7K</td><td>Lower; needs ~47 GB of RAM</td></tr>
 <tr><td>llama.cpp-v100 2.0.2, 2× 16GB, NVLink (measured, IBM AC922)</td><td class="n">36–52</td><td class="n">2,528 at 200K</td><td>UD-Q4_K_XL</td></tr>
 </tbody></table></div>
-<h3>Supporting measurements</h3>
-<p><b>Upstream Strata, 1× V100 32GB, UD-IQ4_XS:</b> prompt 1,164 / 1,251 / 1,123 tok/s at 7K / 29K / 114K tokens with the new Volta kernel (old path 1,010 / 1,063 / 973); generation 38–51 tok/s. Two 16GB cards in a split should hold about as many experts as one 32GB card, the basis for the estimate.</p>
-<p><b>Strata-V100 fork, 2× V100 16GB:</b> Q2_0 generation 64.4 / 68.0 / 66.4 / 66.8 tok/s at 4K / 8K / 16K / 32K; prompt ~977 tok/s at 32K.</p>
+<h3>Closest published matches</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Machine</th><th>Model and engine</th><th class="n">Generation</th><th class="n">Prompt</th></tr></thead>
+<tbody>
+<tr><td>2× V100 16GB PCIe at 200 W, both x16, Xeon E5-2690 v4</td><td>Qwen4 Q4_K_M, Strata, MTP</td><td class="n">117–123</td><td class="n">3,794 at 16K</td></tr>
+<tr><td>2× V100 16GB PCIe, power and links not stated</td><td>Qwen4 NVFP4, 1Cat, MTP, one request at a time</td><td class="n">143–158</td><td class="n">not stated</td></tr>
+<tr><td>2× V100 16GB PCIe at 175 W, x4 + x16, Ryzen 5 3600</td><td>Flash-Next ~3-bit, Strata-V100, in conversation</td><td class="n">79–87</td><td class="n">2,090 at 32K</td></tr>
+<tr><td>2× V100 16GB PCIe</td><td>Qwen3.6-27B Q4, llama.cpp, MTP</td><td class="n">50–52</td><td class="n">not stated</td></tr>
+</tbody></table></div>
 <h3>Dense Qwen3.8-27B (Q4) across both cards</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Engine and link</th><th class="n">Generation</th><th class="n">Prompt (16K)</th></tr></thead>
 <tbody>
-<tr><td><b>Mainline llama.cpp, layer split (est.): the fallback floor</b></td><td class="n">31–34 · 55–60 MTP</td><td class="n">800–1,200</td></tr>
+<tr><td><b>Mainline llama.cpp, layer split (est.): the fallback floor</b></td><td class="n">45–52 with MTP</td><td class="n">650–1,050</td></tr>
 <tr><td>llama.cpp-v100 2.0.2 + DFlash2, 4× 16GB NVLink (measured, x86)</td><td class="n">147–158</td><td class="n">3,166 at 32K</td></tr>
 <tr><td>llama.cpp-v100, NVLink (older published figure)</td><td class="n">78.6</td><td class="n">1,841</td></tr>
-<tr><td>llama.cpp-v100, UD4 + PCIe switch card (est.)</td><td class="n">68–75</td><td class="n">1,300–1,700</td></tr>
-<tr><td>llama.cpp-v100, UD4 through the CPU (est.)</td><td class="n">63–72</td><td class="n">1,100–1,500</td></tr>
+<tr><td>llama.cpp-v100 + DFlash2, UD4 through the CPU (est.)</td><td class="n">55–70</td><td class="n">1,000–1,400</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -245,20 +260,21 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Area</th><th>Bottleneck?</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>System memory (4× DDR4)</td><td>Minor now</td><td>Mattered for Strata's uncached experts. Qwen4 keeps every expert on the GPUs; its n-gram table reads a small slice per token.</td></tr>
+<tr><td>System memory (4× DDR4)</td><td>Minor now</td><td>Matters for Flash-Next, whose experts spill into RAM. Qwen4 keeps every expert on the GPUs; its n-gram table reads a small slice per token.</td></tr>
 <tr><td>PCIe 3.0, 40 lanes</td><td>No</td><td>The V100 is PCIe 3.0 anyway. The three cards run at x16, x8 and x8.</td></tr>
 <tr><td>CPU (Broadwell, AVX2)</td><td>Minor</td><td>Generation is limited by memory, not compute.</td></tr>
-<tr><td>GPU-to-GPU link</td><td><b>Yes, for tensor parallel</b></td><td>Layer split doesn't need it. TP2 at 200+ tok/s may lose up to half its speed through the CPU (est.). Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a>.</td></tr>
-<tr><td>Long prompts on Volta</td><td>Depends on engine</td><td>Strata Flash-Next: ~1,000–1,200 tok/s at 114–131K. Qwen4 on the forks: 3,000–4,000 tok/s on one card. Mainline Qwen4: to measure.</td></tr>
+<tr><td>GPU-to-GPU link</td><td><b>Yes, for tensor parallel</b></td><td>Layer split doesn't need it. sFNX needs direct card-to-card access, unverified on this board. Without a carrier, <code>nvidia-smi topo -m</code> shows PHB; see <a href="#links">GPU links</a>.</td></tr>
+<tr><td>Long prompts on Volta</td><td>Depends on engine</td><td>Qwen4: est. 3,400–3,650 tok/s on Strata, 2,100–2,450 on mainline. Flash-Next: 1,900–2,150 at 32K. Lapilli reads the n-gram table from disk by default on Linux; use <code>--ple-io ram</code>.</td></tr>
 <tr><td><b>Cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>One 360 mm radiator carries about 475–505 W, so the caps have to stay on. If the pump stops, all three cards lose cooling.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band" id="links"><div class="wrap">
-<h2>NVLink: one decision with the UD4, settled by a tensor-parallel test on the 3630</h2>
-<p><b>Optional.</b> NVLink only pays off with the forked tensor-parallel engines, and a carrier is V100-only hardware. Since Dec 7 those engines matter more: 1Cat-vLLM TP2 is the fast route for Qwen4, and llama.cpp-v100's multi-GPU work is tested on NVLink only. It still does nothing for mainline llama.cpp's or Strata's layer split. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so what's left to choose is host bandwidth and compatibility.</p>
+<h2>NVLink can wait: Strata and Lapilli are about as fast without it</h2>
+<p><b>Optional, and deferred.</b> NVLink only pays off with tensor-parallel engines, and a carrier is V100-only hardware. For one user, Strata and Lapilli land in the same range as 1Cat over plain PCIe, and sFNX is built for PCIe. It still does nothing for mainline llama.cpp's or Strata's layer split. With both cards on NVLink, GPU-to-GPU traffic no longer touches PCIe, so what's left to choose is host bandwidth and compatibility.</p>
 <ul>
-<li>TP2 on the 3630 is fast enough → buy neither.</li>
+<li>Strata, Lapilli or TP2 on the 3630 is fast enough → buy neither.</li>
+<li>The 3630 refuses direct card-to-card access and you want to try sFNX → the UD4 is the better bet, but still a gamble on 16 GB being enough.</li>
 <li>The link is the limit and the P40 can live elsewhere → <b>PLX carrier (A)</b> in the 3630's x16 slot; it moves to the UD4 later unchanged.</li>
 <li>The link is the limit and the P40 slot is wanted → the UD4 with a PLX carrier (A) in PCIE_2. Without a carrier the UD4 only gives x16 + x8 through the CPU, because the P40 in PCIE_4 halves PCIE_1.</li>
 </ul>
@@ -314,10 +330,10 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="c6"><span>Measure the real slot positions and one V100 with its block before planning hoses.</span></label></li>
 <li><label><input type="checkbox" id="c16"><span>Leak-test the loop for 24 hours with the board and GPUs unpowered.</span></label></li>
 <li><label><input type="checkbox" id="c7"><span>Linux, driver 580, CUDA 12.x (12.8 used upstream) with a compatible GCC.</span></label></li>
-<li><label><input type="checkbox" id="c8"><span>Build mainline llama.cpp (PR #33626 or later) for sm_61 + sm_70; optionally 1Cat-vLLM, llama.cpp-v100 and Strata.</span></label></li>
+<li><label><input type="checkbox" id="c8"><span>Build mainline llama.cpp (PR #33626 or later) for sm_61 + sm_70, and Strata; optionally 1Cat-vLLM, Lapilli and sFNX.</span></label></li>
 <li><label><input type="checkbox" id="c9"><span>Run Qwen4-35B-A3B UD-IQ4_XS across both V100s, n-gram table on CPU, MTP depth 2.</span></label></li>
 <li><label><input type="checkbox" id="c13"><span>Benchmark Qwen4 and dense 27B at 4K / 32K / 128K, 1 and 2 streams, real chat and code prompts.</span></label></li>
-<li><label><input type="checkbox" id="c15"><span>Run 1Cat-vLLM TP2 on Qwen4; check <code>nvidia-smi topo -m</code> and <code>p2pBandwidthLatencyTest</code>.</span></label></li>
+<li><label><input type="checkbox" id="c15"><span>Check <code>nvidia-smi topo -p2p r</code> and <code>p2pBandwidthLatencyTest</code>; run 1Cat-vLLM TP2, and sFNX if direct access works.</span></label></li>
 <li><label><input type="checkbox" id="c14"><span>Label the EPS and PCIe 8-pin cables at both ends.</span></label></li>
 <li><label><input type="checkbox" id="c11"><span>Share two-V100 split results upstream.</span></label></li>
 <li><label><input type="checkbox" id="c12"><span>Cap the V100s at 165–175 W and the P40 at 145–155 W at every boot; log all three temperatures.</span></label></li>
@@ -333,6 +349,10 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><a href="https://github.com/ggml-org/llama.cpp">Mainline llama.cpp</a></li>
 <li><a href="https://github.com/1115714829/llama.cpp-v100">llama.cpp-v100</a></li>
 <li><a href="https://github.com/1CatAI/1Cat-vLLM">1Cat-vLLM</a></li>
+<li><a href="https://github.com/johnfink8/sfnx">sFNX</a> and <a href="https://github.com/chris83-dev/lapilli-v100">Lapilli</a></li>
+<li><a href="https://github.com/Niko1221/Strata/tree/main/docs/bench-results/2026-12-03-qwen4-35b-a3b-2x-v100-mtp">Strata: Qwen4 on two V100 16GB cards</a></li>
+<li><a href="https://www.roksblog.de/can-two-old-tesla-v100s-beat-an-rtx-4090-for-a-fully-local-hermes-agent/">Dense 27B on two V100 16GB cards (roksblog)</a></li>
+<li>r/v100, "1Cat-vLLM 1.6.0 + Qwen4-35B-A3B NVFP4 on 2× V100 PCIe" and its comments, Dec 2026</li>
 <li><a href="https://unsloth.ai/docs/models/qwen4">Qwen4-35B-A3B GGUFs and benchmark scores (Unsloth)</a></li>
 <li><a href="https://github.com/ashalliants/ninfer-3090/pull/110">NInfer-3090 multi-GPU layer split</a></li>
 <li>r/v100 Qwen4, NInfer Volta, llama.cpp-v100 2.0.2 and HBM overclock threads, Nov–Dec 2026 (page exports)</li>
@@ -346,8 +366,8 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 
 <script>
 {
-const gen=[{l:'Qwen4 + MTP, mainline (est.)',a:90,b:100,c:'',v:'90–100'},{l:'Dense 27B + MTP, mainline (est.)',a:55,b:60,c:'',v:'55–60'},{l:'Dense 27B plain, mainline (est.)',a:31,b:34,c:'',v:'31–34'},{l:'Flash-Next, Strata IQ4_XS (est.)',a:35,b:48,c:'',v:'35–48'},{l:'Qwen4, 1Cat TP2 (structured, est.)',a:180,b:250,c:'',v:'180–250'}];
-const pp=[{l:'Qwen4, NInfer 1× 32GB at 121K',a:3164,b:3164,c:'',v:'3,164'},{l:'Qwen4, Strata 1× 16GB',a:1363,b:1382,c:'',v:'1,363–1,382'},{l:'Flash-Next, Strata IQ4_XS (est.)',a:1000,b:1200,c:'',v:'1,000–1,200'},{l:'Dense 27B, mainline at 16K (est.)',a:800,b:1200,c:'',v:'800–1,200'}];
+const gen=[{l:'Qwen4, Strata (est.)',a:110,b:120,c:'',v:'110–120'},{l:'Qwen4, 1Cat TP2 (est.)',a:110,b:145,c:'',v:'110–145'},{l:'Qwen4, mainline (est.)',a:80,b:95,c:'',v:'80–95'},{l:'Flash-Next, fork Q2/IQ3 (est.)',a:75,b:90,c:'',v:'75–90'},{l:'Dense 27B + MTP, mainline (est.)',a:45,b:52,c:'',v:'45–52'}];
+const pp=[{l:'Qwen4, 1Cat TP2 (est.)',a:3000,b:4500,c:'',v:'3,000–4,500'},{l:'Qwen4, Strata (est.)',a:3400,b:3650,c:'',v:'3,400–3,650'},{l:'Qwen4, mainline (est.)',a:2100,b:2450,c:'',v:'2,100–2,450'},{l:'Flash-Next, fork Q2/IQ3 (est.)',a:1900,b:2150,c:'',v:'1,900–2,150'},{l:'Dense 27B, mainline (est.)',a:650,b:1050,c:'',v:'650–1,050'}];
 const draw=(id,rows)=>{const max=Math.max(...rows.map(r=>r.b));document.getElementById(id).innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i class="lo" style="width:${r.b/max*100}%"></i><i class="${r.c}" style="width:${r.a/max*100}%"></i></div><span class="v">${r.v}</span></div>`).join('')};
 draw('gen',gen);draw('pp',pp);
 for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}

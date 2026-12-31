@@ -72,10 +72,10 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>From the Strata app to a local, multi-model coding setup</h1>
-<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model. Since Dec 4 the main model is <b>Qwen4-35B-A3B</b> on mainline llama.cpp: about as good as Flash-Next, fully on the two V100s, est. ~90–100 tok/s with MTP. Dense 27B is the fallback; Strata and Flash-Next are fallbacks too. The P40 will run the small helper models once it has a home. One router gives every tool the same address.</p>
+<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model. Since Dec 4 the main model is <b>Qwen4-35B-A3B</b>, about as good as Flash-Next and fully on the two V100s. Mainline llama.cpp is the floor at est. ~80–95 tok/s, and Strata is the fast option at ~105–120. Dense 27B and Flash-Next are fallbacks. The P40 will run the small helper models once it has a home. One router gives every tool the same address.</p>
 <div class="kf">
 <div><b>Today</b><span>VS Code agent → Strata; try Qwen4</span></div>
-<div><b>Phase 1</b><span>Plan 1, Dell 3630: Qwen4 floor and link test</span></div>
+<div><b>Phase 1</b><span>Plan 1, Dell 3630: Qwen4 floor, Strata and the card-to-card check</span></div>
 <div><b>Phase 2</b><span>Plan 2, X99-UD4 with the P40, or an NVLink carrier</span></div>
 <div><b>Phase 3</b><span>Options: 32GB card, newer cards</span></div>
 </div>
@@ -100,7 +100,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="ph"><span class="t">Phase 1 · owned</span><h3>Plan 1: Dell 3630, headless</h3><ul>
 <li>Two water-cooled V100s in slots 1 and 4. Ubuntu Server, driver 580, CUDA 12.</li>
 <li>Floor: Qwen4-35B-A3B on mainline llama.cpp with MTP; dense 27B as fallback. LiteLLM router with <code>coder</code>; <code>fast</code> and <code>embed</code> follow with the P40.</li>
-<li>Link test: 1Cat-vLLM TP2 over the x4 slot. Set go / no-go numbers first.</li></ul>
+<li>Fast: Qwen4 on Strata. Set go / no-go numbers first.</li>
+<li>Check <code>nvidia-smi topo -p2p r</code>, then run the 1Cat-vLLM TP2 link test and, if direct access works, sFNX.</li></ul>
 <a class="go" href="../d3630/index.html">3630 plan →</a></div>
 <div class="ph"><span class="t">Phase 2 · if the link test or the P40 calls for it</span><h3>Plan 2: GA-X99-UD4, or an NVLink carrier</h3><ul>
 <li>Fast enough on the 3630 and no need for the P40 → buy neither.</li>
@@ -114,18 +115,18 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <a class="go" href="../ud4/index.html#upgrades">Upgrade options →</a></div>
 </div>
 <h2 id="longevity" style="margin-top:40px">Built to outlast any one engine</h2>
-<p>The V100 is old and every fast engine on it is a community fork: they run about twice mainline's speed, but they're fragmented (the NInfer Volta ports need 32GB cards, llama.cpp-v100's multi-GPU work is NVLink-only, 1Cat needs patches for Qwen4). So the build is sized to be useful on the one engine that isn't a fork, and everything else is a bonus.</p>
+<p>The V100 is old and every fast engine on it is a community project or fork, and they're fragmented: the NInfer Volta ports need 32GB cards, llama.cpp-v100's multi-GPU work is tested on NVLink, and sFNX is unproven on 16GB cards. So the build is sized to be useful on the one engine that isn't a fork, and everything else is a bonus.</p>
 <div class="scroll"><table class="stack" style="background:var(--bg)">
 <thead><tr><th>Tier</th><th>What</th><th>Rule</th></tr></thead>
 <tbody>
-<tr><td><b>Floor</b></td><td>Mainline llama.cpp, Qwen4-35B-A3B with MTP (dense 27B as fallback), plain layer split across the V100 pair, driver 580 + CUDA 12</td><td>The build must be usable on this alone. Est. ~90–100 tok/s on Qwen4; no NVLink needed</td></tr>
-<tr><td><b>Bonus</b></td><td>1Cat-vLLM TP2 (Qwen4), llama.cpp-v100 2.0.2 (dense 27B + DFlash2), Strata, NInfer-3090</td><td>Use while they work. Nothing else in the stack depends on them</td></tr>
+<tr><td><b>Floor</b></td><td>Mainline llama.cpp, Qwen4-35B-A3B with MTP (dense 27B as fallback), plain layer split across the V100 pair, driver 580 + CUDA 12</td><td>The build must be usable on this alone. Est. ~80–95 tok/s on Qwen4; no NVLink needed</td></tr>
+<tr><td><b>Bonus</b></td><td>Strata first (Qwen4, est. ~105–120 tok/s), then 1Cat-vLLM TP2, Lapilli and sFNX; llama.cpp-v100 for dense 27B</td><td>Use while they work. Nothing else in the stack depends on them</td></tr>
 <tr><td><b>Agnostic layer</b></td><td>Router names, OpenAI-compatible endpoints, <code>AGENTS.md</code>, the vault, skills</td><td>Tools only see names. Swapping engine, model or GPUs is a router change</td></tr>
 </tbody></table></div>
 <div class="two2" style="margin-top:16px">
 <div><h3>Spending rule</h3><ul>
 <li>Parts that carry over to newer cards (board, RAM, PSU, case, storage, the software stack): spend freely.</li>
-<li>V100-only parts (NVLink carriers, SXM2 water blocks, 32GB cards): keep small. The dual carrier is an acceptable bet, and more useful now that the fast Qwen4 engine is tensor parallel.</li>
+<li>V100-only parts (NVLink carriers, SXM2 water blocks, 32GB cards): keep small. The dual carrier can wait: Strata and Lapilli are about as fast without it.</li>
 </ul></div>
 <div><h3>Exit triggers</h3><ul>
 <li>Mainline llama.cpp stops shipping or building CUDA 12 / sm_70.</li>
@@ -141,11 +142,11 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <tr><td>Type</td><td>35B MoE, 3B active, plus a 20B n-gram table and MTP head</td><td>Dense 27B; ~16 GB at 4-bit</td><td>125B MoE, 6B active, plus a 51B n-gram table</td></tr>
 <tr><td>Fits in</td><td>~20.5 GB on the GPUs at UD-IQ4_XS; n-gram table (11.5 GB) in RAM or on SSD</td><td>Fully on GPU</td><td>Doesn't fit 32 GB; experts stream from system RAM</td></tr>
 <tr><td>Floor engine</td><td>Mainline llama.cpp, MTP depth 2</td><td>Mainline llama.cpp, MTP needs UD-Q4_K_M+</td><td>Strata (upstream or V100 fork)</td></tr>
-<tr><td>2 cards, no NVLink</td><td>~90–100 tok/s (est.)</td><td>31–34 · 55–60 with MTP (est.)</td><td>35–48 at UD-IQ4_XS (est.); 64–68 at Q2 (fork)</td></tr>
-<tr><td>Fast fork</td><td>1Cat-vLLM TP2: ~250 tok/s at one stream on structured output (probably one card)</td><td>llama.cpp-v100 + DFlash2: 147–158 on 4× 16GB NVLink</td><td>llama.cpp-v100: 36–52 on 2× 16GB NVLink</td></tr>
-<tr><td>Prompt reading</td><td>3,000–4,000 tok/s on the forks (one 32GB card); mainline to measure</td><td>800–1,200 at 16K (est.)</td><td>~1,000–1,200 at 114–131K (est.)</td></tr>
+<tr><td>2 cards, no NVLink</td><td>105–120 tok/s on Strata, 80–95 on mainline (est.)</td><td>45–52 with MTP (est.)</td><td>65–90 at 2–3 bits (est.); 20–45 at ~4 bits on the UD4</td></tr>
+<tr><td>Fast fork</td><td>1Cat-vLLM TP2: 143–158 measured on two 16GB cards. sFNX: 193–252 on two 32GB cards, unproven on 16GB</td><td>llama.cpp-v100 + DFlash2: 147–158 on 4× 16GB NVLink</td><td>llama.cpp-v100: 36–52 on 2× 16GB NVLink</td></tr>
+<tr><td>Prompt reading</td><td>3,300–3,700 tok/s on Strata, 2,100–2,500 on mainline (est.)</td><td>650–1,100 at 16K (est.)</td><td>1,600–2,150 at 32K, 2–3 bits (est.)</td></tr>
 <tr><td>Gains from NVLink</td><td>Yes, on 1Cat TP2</td><td>Yes, on llama.cpp-v100</td><td>No (layer split)</td></tr>
-<tr><td>Risk</td><td>Days old; fast engines need patches</td><td>Qwen4-27B not out yet</td><td>Strata and Flash-Next are previews</td></tr>
+<tr><td>Risk</td><td>Released Dec 4; engines still change weekly</td><td>Qwen4-27B not out yet</td><td>Strata and Flash-Next are previews</td></tr>
 </tbody></table></div>
 <p style="margin-top:12px;color:var(--mute);font-size:14px">Volta support ends with driver 580, so any of these has about 2–3 years on these cards.</p>
 </div></section>
@@ -166,7 +167,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <section class="band" id="map"><div class="wrap">
 <h2>Routing map: every tool asks the router for a name</h2>
-<p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer. <code>coder</code> is Qwen4 on mainline llama.cpp; <code>coder-dense</code> is the fallback. If 1Cat TP2 proves itself, <code>coder</code> is re-pointed at it and no tool changes.</p>
+<p>Routing is decided once, by job. Tools only pick <code>coder</code>, <code>fast</code> or <code>embed</code>; the router knows which server and GPUs answer. <code>coder</code> is Qwen4 on mainline llama.cpp; <code>coder-dense</code> is the fallback. If Strata or another fast engine proves itself, <code>coder</code> is re-pointed at it and no tool changes.</p>
 <div class="map" role="group" aria-label="Routing map">
 <div class="col"><h3>Tools</h3>
 <div class="nd"><b>VS Code agent</b><span class="tag c">coder</span><span class="tag c">coder-dense</span></div>
@@ -198,7 +199,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <tr><td>OS and drivers</td><td>Linux, NVIDIA driver 580, CUDA 12.x</td><td>Driver 580 covers Volta and Pascal; CUDA 13 dropped Volta. Build for sm_61 and sm_70</td></tr>
 <tr><td><b>Daily driver (floor)</b></td><td>Qwen4-35B-A3B on mainline llama.cpp, layer split</td><td>UD-IQ4_XS, n-gram table on CPU, MTP depth 2. Always kept built and tested</td></tr>
 <tr><td>Fallback (floor)</td><td>Dense 27B on mainline llama.cpp</td><td>Qwen3.8-27B now; Qwen4-27B when its weights are out. Monthly drill</td></tr>
-<tr><td>Fast (bonus)</td><td>1Cat-vLLM TP2 for Qwen4; llama.cpp-v100 2.0.2 for dense 27B</td><td>Tensor parallel: needs NVLink or x16/x16 to shine. Strata and NInfer-3090 stay as references</td></tr>
+<tr><td>Fast (bonus)</td><td>Strata for Qwen4; then 1Cat-vLLM TP2, Lapilli and sFNX</td><td>Strata and Lapilli don't need a fast link. 1Cat gains from x16 + x8 or NVLink. sFNX needs direct card-to-card access</td></tr>
 <tr><td>Helper models</td><td>llama.cpp on the P40</td><td>7–14B helper model and an embeddings model</td></tr>
 <tr><td>Router</td><td>LiteLLM proxy</td><td>Names map to servers; tools never change when models do. Pin the version</td></tr>
 <tr><td>Editor</td><td>VS Code built-in agent and/or Kilo Code</td><td>Built-in agent needs no Copilot plan; Kilo Code adds modes and parallel agents. Autocomplete stays with the IDE's own</td></tr>
@@ -258,7 +259,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <tr><td>Qwen4 context</td><td>Start at <code>-c 131072</code>, q8_0 KV; measure up to 256K</td><td>1M-token native window and a small KV cache (Gated DeltaNet + sparse attention); ~11 GB of VRAM is left after weights</td></tr>
 <tr><td>Agent compaction</td><td>A bit below the max, e.g. 110–120K at 128K</td><td>Compact before the engine's hard limit</td></tr>
 <tr><td>Per-request max tokens</td><td>8–16K</td><td>Parallel agents share one KV pool and engines reserve prompt + max_tokens up front; a fourth agent can otherwise fail</td></tr>
-<tr><td>Cold prompt reading</td><td>Mainline Qwen4: to measure · forks 3,000–4,000 tok/s · Strata Flash-Next ~2–4 min for 128K</td><td>The number most likely to decide how the agent feels; keep the prefix cache warm</td></tr>
+<tr><td>Cold prompt reading</td><td>Qwen4: est. 3,300–3,700 tok/s on Strata, 2,100–2,500 on mainline · Flash-Next ~1,600–2,150 at 32K</td><td>The number most likely to decide how the agent feels; keep the prefix cache warm</td></tr>
 <tr><td>Dense 27B context</td><td>Measure per backend</td><td>A dense model's KV cache grows with every layer, so the usable context in 32 GB of VRAM is smaller</td></tr>
 <tr><td>Saved sessions</td><td>Measure per engine</td><td>Snapshots live in RAM: fine on 128 GB, watch the 3630's 64 GB</td></tr>
 </tbody></table></div>
@@ -501,8 +502,8 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><label><input type="checkbox" data-k="qwen4try"><span>Try Qwen4-35B-A3B against Flash-Next on the Windows PC, on real coding tasks with tool calls</span></label></li>
 <li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine from plan 1, headless</span></label></li>
 <li><label><input type="checkbox" data-k="bench"><span>Set go / no-go numbers, then benchmark Qwen4 (MTP) and dense 27B on mainline llama.cpp at 4K / 32K / 128K, 1 and 2 streams</span></label></li>
-<li><label><input type="checkbox" data-k="link"><span>Find the 1Cat-vLLM build with Qwen4 patches; confirm 16GB support; run the TP2 link test on the 3630</span></label></li>
-<li><label><input type="checkbox" data-k="ud4"><span>Decide: neither, PLX NVLink carrier, or the UD4, from the link test</span></label></li>
+<li><label><input type="checkbox" data-k="link"><span>Run Qwen4 on Strata, check <code>nvidia-smi topo -p2p r</code>, then run the 1Cat-vLLM TP2 link test and sFNX if it starts</span></label></li>
+<li><label><input type="checkbox" data-k="ud4"><span>Decide: neither, PLX NVLink carrier, or the UD4, from the card-to-card check and link test</span></label></li>
 <li><label><input type="checkbox" data-k="p40"><span>Decide where the P40 goes in plan 2: riser, thinner water blocks, or another machine</span></label></li>
 <li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code> (Qwen4) and <code>coder-dense</code>; pin the version</span></label></li>
 <li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; benchmark it; first index on the V100 pair overnight</span></label></li>
@@ -512,13 +513,13 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><label><input type="checkbox" data-k="review1"><span>Try a manual cross-model review on one finished task</span></label></li>
 <li><label><input type="checkbox" data-k="dense"><span>Once a month, do a real task on <code>coder-dense</code> so the fallback is known to work</span></label></li>
 <li><label><input type="checkbox" data-k="oc"><span>Optional, after baselines: HBM overclock test on one card, ECC on, with rollback</span></label></li>
-<li><label><input type="checkbox" data-k="quad2"><span>Revisit a 32GB card only if mainline and 1Cat TP2 disappoint</span></label></li>
+<li><label><input type="checkbox" data-k="quad2"><span>Revisit a 32GB card only if Strata, 1Cat and sFNX all disappoint</span></label></li>
 <li><label><input type="checkbox" data-k="exit"><span>Check the exit triggers every few months; research newer-card prices</span></label></li>
 <li><label><input type="checkbox" data-k="qwen4"><span>Watch for Qwen4-27B (dense) and llama.cpp-v100's next release (TP + EP, PCIe support planned)</span></label></li>
 </ul>
 </div></section>
 
-<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 31, 2026.</div></footer>
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published llama.cpp, Strata, Lapilli, sFNX, 1Cat-vLLM and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 31, 2026.</div></footer>
 
 <script>
 {

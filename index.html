@@ -96,8 +96,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </div>
 <div class="kf">
 <div><b>2× V100</b><span>16GB SXM2, both builds</span></div>
-<div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
-<div><b>~55–60</b><span>Dense 27B + MTP fallback, est.</span></div>
+<div><b>~105–120</b><span>Qwen4-35B-A3B on Strata, gen tok/s, est.</span></div>
+<div><b>~45–52</b><span>Dense 27B + MTP fallback, est.</span></div>
 <div><b>1 loop</b><span>One 360 mm radiator, shared by both plans</span></div>
 </div>
 </div></header>
@@ -152,9 +152,10 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <tr><td>RAM</td><td>64 GB ECC, dual-channel, ~43 GB/s</td><td>128 GB mixed (ECC off), quad-channel, ~50–60 GB/s real</td></tr>
 <tr><td>GPUs and links</td><td>2× V100 16GB at x16 + x4</td><td>2× V100 16GB at x16 + x8, P40 24GB at x8</td></tr>
 <tr><td>Power caps</td><td>V100s 185–190 W</td><td>V100s 165–175 W, P40 145–155 W</td></tr>
-<tr><td>Qwen4-35B-A3B + MTP</td><td>~90–100 tok/s, est.</td><td>About the same, est.</td></tr>
-<tr><td>Dense 27B (Q4)</td><td>31–34 tok/s · 55–60 with MTP, est.</td><td>About the same, est.</td></tr>
-<tr><td>Tensor parallel</td><td>Slowed by the x4 link; measuring that is the key test</td><td>x16 + x8 through the CPU, or an NVLink carrier (~$385)</td></tr>
+<tr><td>Qwen4-35B-A3B, Strata</td><td>~105–118 tok/s; reads prompts at ~3,300–3,700, est.</td><td>~110–120 tok/s; reads prompts at ~3,400–3,650, est.</td></tr>
+<tr><td>Qwen4-35B-A3B, 1Cat</td><td>~85–125 tok/s, est.</td><td>~110–145 tok/s, est.</td></tr>
+<tr><td>Dense 27B (Q4)</td><td>45–52 tok/s with MTP, est.</td><td>About the same, est.</td></tr>
+<tr><td>Splitting every layer across both cards (1Cat, sFNX)</td><td>Slowed by the x4 link. sFNX also needs direct card-to-card access, which this board may refuse: <a href="d3630/index.html#sfnx">check that first</a></td><td>Better placed: x16 + x8, both from the CPU. Direct access is still unverified</td></tr>
 <tr><td>Helper models</td><td>Need another machine or a turn on the V100s</td><td>On the P40</td></tr>
 <tr><td>Extra cost</td><td>Loop ~$458, power supply ~$76</td><td>Plus board ~$140–156, CPU ~$18–24, cooler ~$30 and the P40's block (not priced)</td></tr>
 </tbody></table></div>
