@@ -1,6 +1,6 @@
 # Dual V100 build plans
 
-Two plans for one local AI box: a pair of Tesla V100 16GB SXM2 GPUs, water-cooled, in a Mac Pro 3,1 (A1186) case with its shelf removed. The main model is **Qwen4-35B-A3B** on mainline **llama.cpp**.
+Two plans for one local AI box: a pair of Tesla V100 16GB SXM2 GPUs, water-cooled, in a Mac Pro 3,1 (A1186) case with its shelf removed. The main model is **Qwen4-35B-A3B**, with mainline **llama.cpp** as the dependable floor and **Strata** as the fast option.
 
 > [!TIP]
 > **See the full build plans, with diagrams, benchmarks and printable duct files:**
@@ -13,7 +13,7 @@ Two plans for one local AI box: a pair of Tesla V100 16GB SXM2 GPUs, water-coole
 | RAM | 64 GB DDR4 ECC, dual-channel | 128 GB DDR4, quad-channel |
 | GPUs | 2× V100 at x16 + x4 | 2× V100 at x16 + x8, P40 24GB at x8 |
 | Power caps | V100s 185–190 W | V100s 165–175 W, P40 145–155 W |
-| Qwen4 speed (est.) | 90–100 tok/s | About the same |
+| Qwen4 speed on Strata (est.) | 105–118 tok/s | 110–120 tok/s |
 
 Both share the case, the V100s, one Bykski 360 mm water loop, an EVGA 1000 G2 power supply and the drives. Plan 1 comes first, and its benchmark decides whether plan 2 is worth building.
 
