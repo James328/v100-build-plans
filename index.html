@@ -64,9 +64,36 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .kf b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
 .kf span{font-size:14px;color:#dbe3ff}
 </style>
+<style>
+/* owner badge: the photo is the die on a gold-pinned chip package */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center}
+.me{display:grid;justify-items:center;gap:16px;color:#fff;text-decoration:none;text-align:center}
+.pkg{--p:14px;position:relative;width:196px;aspect-ratio:1;padding:calc(var(--p) + 12px);border-radius:16px;transform:rotate(-6deg);transition:transform .25s ease;
+  background:
+    repeating-linear-gradient(90deg,#e2c58c 0 5px,transparent 5px 11px) 50% 0/calc(100% - 44px) var(--p) no-repeat,
+    repeating-linear-gradient(90deg,#e2c58c 0 5px,transparent 5px 11px) 50% 100%/calc(100% - 44px) var(--p) no-repeat,
+    repeating-linear-gradient(#e2c58c 0 5px,transparent 5px 11px) 0 50%/var(--p) calc(100% - 44px) no-repeat,
+    repeating-linear-gradient(#e2c58c 0 5px,transparent 5px 11px) 100% 50%/var(--p) calc(100% - 44px) no-repeat}
+.pkg::before{content:"";position:absolute;inset:calc(var(--p) - 4px);border-radius:12px;background:#0b0d12;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.pkg::after{content:"";position:absolute;left:calc(var(--p) + 1px);top:calc(var(--p) + 1px);width:6px;height:6px;border-radius:50%;background:#e2c58c}
+.die{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#86a2ff,#1240e0);box-shadow:0 0 0 2px #e2c58c;font:600 56px/1 "Space Grotesk",Inter,sans-serif}
+.die img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me b{display:block;font:600 20px/1.2 "Space Grotesk",Inter,sans-serif}
+.me small{font-size:14px;color:#dbe3ff}
+.me:hover .pkg{transform:none}
+.me:hover b{text-decoration:underline;text-underline-offset:3px}
+.me:focus-visible{outline:2px solid #fff;outline-offset:8px;border-radius:8px}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}.me{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:start}
+.pkg{--p:8px;width:100px;padding:calc(var(--p) + 7px);border-radius:10px}.pkg::after{width:4px;height:4px}.die{font-size:30px}}
+</style>
 <header class="band strip"><div class="wrap">
+<div class="intro"><div>
 <h1>Dual Tesla V100 16GB SXM2 local-AI build in a converted Mac Pro 3,1</h1>
 <p class="lede">This is the plan for my latest local AI server. I’ve always wanted to get my hands on SXM2 GPUs, and this build finally gives me the excuse, along with a proper home for my self-hosted LLM workflows and agent tools. The goal is simple: have fun and learn as much as I can along the way.</p>
+</div>
+<a class="me" href="https://github.com/James328"><span class="pkg"><span class="die">J<img src="https://github.com/James328.png?size=460" alt="" onerror="this.remove()"></span></span>
+<span><small>A build by</small><b>James328</b></span></a>
+</div>
 <div class="kf">
 <div><b>2× V100</b><span>16GB SXM2, both builds</span></div>
 <div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
