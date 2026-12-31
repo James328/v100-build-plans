@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dell 3630 V100 Plan</title>
-<meta name="claude:search" content="Build plan for two Tesla V100 SXM2 GPUs on a Dell Precision 3630 board in a Mac Pro 3,1 case, now laid out for water cooling with a 360 mm front radiator. Holds the layout, height budget, parts, launch commands, a fill-in benchmark sheet and a checklist. A blue and white engineering datasheet.">
+<meta name="claude:search" content="Build plan 1: two water-cooled Tesla V100 SXM2 GPUs on a Dell Precision 3630 board in a Mac Pro 3,1 case with the shelf removed. Layout, open fit problems, parts, launch commands, fill-in benchmark sheet and checklist. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -54,7 +54,7 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 .site nav a[aria-current=page]{background:#1240e0;color:#fff}
 .site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
 </style>
-<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html" aria-current="page">Build</a><a href="../ud4/index.html">Upgrade</a><a href="../heatsinks/index.html">Cooling</a><a href="../roadmap/index.html">Roadmap</a></nav></div>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html" aria-current="page">Dell 3630</a><a href="../ud4/index.html">X99-UD4</a><a href="../cooling/index.html">Water loop</a><a href="../heatsinks/index.html">Mounting</a><a href="../roadmap/index.html">Roadmap</a></nav></div>
 
 <style>
 .strip{background:var(--cob);color:#fff}
@@ -73,8 +73,8 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 .nav{position:sticky;top:0;z-index:15}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>Dual V100 on the Dell Precision 3630, tuned and benchmarked</h1>
-<p class="lede">The first version of the build: the 3630 board, a Xeon E-2124 and 64 GB of ECC RAM, with both V100s water-cooled in the Mac Pro 3,1, running headless. The main model, Qwen4-35B-A3B, fits entirely in the two V100s on mainline llama.cpp, so this weak board should matter little for everyday speed. It's also the test bed for every tuning step and for the one test that decides the next purchase: how much tensor parallel loses over the x4 link.</p>
+<h1>Plan 1: two V100s on the Dell Precision 3630</h1>
+<p class="lede">The first version, on the board already owned: a Xeon E-2124, 64 GB of ECC RAM and two water-cooled V100s in a Mac Pro 3,1 with its shelf removed. The main model, Qwen4-35B-A3B, fits entirely in the two V100s, so this modest board should cost little everyday speed. Its benchmark decides whether <a href="../ud4/index.html" style="color:#fff">plan 2</a> is worth building.</p>
 <div class="kf">
 <div><b>32 GB</b><span>VRAM, 2× V100 SXM2</span></div>
 <div><b>64 GB</b><span>DDR4 ECC, dual-channel</span></div>
@@ -82,7 +82,7 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#revb">Air layout</a><a href="#parts">Build sheet</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#verify">Verify</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#verify">Settle first</a><a href="#parts">Parts</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
 
 <style>
 .figs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -95,119 +95,53 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 @media(max-width:760px){.figs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="layout"><div class="wrap">
-<h2>Rev C: both V100s in the board's slots, cooled by one 360 mm radiator</h2>
-<p>The cards leave the upper bay and plug straight into the 3630, so the ribbon risers, the air ducts and the shelf cut-outs all go. The radiator takes the front of the case and the power supply takes the upper rear bay. This is a concept: nothing is cut, and the cooling parts aren't bought.</p>
-<figure><a href="img/render-3630-revc-water.jpg"><img src="img/render-3630-revc-water.jpg" alt="Concept render of the opened Mac Pro case: a 360 mm radiator with three fans standing behind the front grille, a pump and clear reservoir beside it on the floor, two water-cooled V100s one above the other in the upper slots of the inverted Dell 3630 board, black hoses looping between them, and an ATX power supply in the upper rear bay" width="1344" height="756"></a>
-<figcaption>Rev C concept render, December 31, 2026. Front of the case on the left. It isn't to scale: the CPU cooler is missing, and one hose is drawn on the underside of the lower card, where the real block has no port. Select to open full size.</figcaption></figure>
+<h2>One open chamber: radiator in front, cards on the board, power supply on top</h2>
+<p>The full-width shelf and the optical cage come out, which gives the power supply and the upper V100 more room. Both V100s plug straight into the board, with no risers. This is a concept: nothing is cut yet.</p>
+<figure><a href="img/render-3630-water.jpg"><img src="img/render-3630-water.jpg" alt="Concept render of the open Mac Pro 3,1 with the shelf removed: a 360 mm radiator with three lit fans at the front, a cylindrical pump and reservoir beside it, two water-cooled V100s in the upper slots of the inverted Dell 3630 board, a black air cooler on the CPU, and the power supply on a bracket at the upper rear" width="1344" height="756"></a>
+<figcaption>Concept render, December 31, 2026. Front of the case on the left; not to scale. The drive cage isn't drawn, and the cooler hides two of the four memory slots. Select to open full size.</figcaption></figure>
 <div class="scroll"><table class="stack" style="margin-top:22px">
 <thead><tr><th>Area</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td>Front, full height</td><td>360 mm radiator, ~396 × 122 mm and 30–40 mm thick, standing upright behind the grille with three 120 mm fans: 55–65 mm deep in total. The optical cage, the front half of the shelf and the lower drive rails come out to clear it.</td></tr>
-<tr><td>Front floor</td><td>Pump and reservoir, standing between the radiator and the board. About 120–130 mm of depth is left there (est.), so the drive cage has to go or move.</td></tr>
-<tr><td>Board</td><td>Dell 3630, 244 × 244 mm, turned 180° with its I/O at the rear. Slots sit at the top, the CPU and its air cooler below them.</td></tr>
-<tr><td>V100 #1</td><td>Slot 1, PCIe 3.0 x16: the lower of the two cards.</td></tr>
-<tr><td>V100 #2</td><td>Slot 4, open-ended PCIe 3.0 x4: the upper card, nearest the shelf.</td></tr>
-<tr><td>Upper rear bay (~105 mm)</td><td>Standard ATX power supply, 86 mm tall, on the kept rear half of the shelf. Needs an exhaust and power inlet opening cut in the rear panel.</td></tr>
-<tr><td>P40</td><td><b style="color:var(--warn)">No room as drawn.</b> The upper V100 takes its slot. It could return only if the water blocks turn out thin enough for slots 1 and 3.</td></tr>
+<tr><td>Front, full height</td><td>360 mm radiator, 395.5 × 122 × 40 mm, standing behind the grille with three 120 mm fans: 65 mm deep in all.</td></tr>
+<tr><td>Front floor</td><td>Pump and reservoir, about 75 mm deep, then the drive cage with two 3.5" hard drives and two 2.5" SSDs.</td></tr>
+<tr><td>Board</td><td>Dell 3630, 244 × 244 mm, turned 180° on 15 mm standoffs. Slots at the top, CPU at the bottom, I/O at the rear.</td></tr>
+<tr><td>V100 #1</td><td>Slot 1, PCIe 3.0 x16: the lower card.</td></tr>
+<tr><td>V100 #2</td><td>Slot 4, open-ended PCIe 3.0 x4: the upper card.</td></tr>
+<tr><td>Upper rear</td><td>EVGA 1000 G2 power supply, 200 × 150 × 85 mm, held from below by a bent 2 mm aluminium L-bracket bolted to the motherboard tray wall. With the shelf gone, brace the tray at the rear and the floor so the side door still latches.</td></tr>
 </tbody></table></div>
-
-<style>
-.ht{display:grid;gap:12px;margin:10px 0 14px}
-.ht .r{display:grid;grid-template-columns:minmax(9em,17em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:15px}
-.ht .t{height:24px;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
-.ht .t i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
-.ht .t i.bad{background:var(--warn)}
-.ht .t u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
-.ht b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:560px){.ht .r{grid-template-columns:minmax(0,1fr) 6.5em}.ht .t{grid-column:1/-1;grid-row:2}}
-</style>
-<h3 style="margin-top:32px" id="height">The open problem is height: about 55 mm per card</h3>
-<p>Slots 1 and 4 are 60.96 mm apart. Allowing for the back of the next card leaves about 55 mm for the adapter, GPU, water block and hose fitting. The black line marks that limit.</p>
-<div class="ht">
-<div class="r"><span>Bykski block, 90° fittings</span><div class="t"><i class="bad" style="width:88.6%"></i><u style="left:78.6%"></u></div><b>58–62 mm</b></div>
-<div class="r"><span>Sealed 360 mm kit, side hoses</span><div class="t"><i style="width:57.1%"></i><u style="left:78.6%"></u></div><b>35–40 mm</b></div>
-</div>
-<p style="font-size:14px;color:var(--mute)">Both are estimates. The kit's figure is read from seller photos, so get the height in writing. The upper card has about 53 mm below the shelf with the board in its Rev B position, so tall fittings would also need the board 10–15 mm lower.</p>
-
-<h3>Measure before cutting or ordering blocks</h3>
-<ul>
-<li><b>One adapter with its V100 fitted:</b> from the underside of the board to the top of the GPU. This settles which cooling parts fit.</li>
-<li><b>Front of the case:</b> about 400 mm of clear height for the radiator, plus room for its hose fittings. Both ports are at the same end, 61 mm apart.</li>
-<li><b>Upper card to shelf,</b> with the board at its final height.</li>
-<li><b>Upper rear bay:</b> 105 mm is a photo measurement, ±5 mm. An 86 mm power supply leaves little air for its fan, so choose which way the fan faces first.</li>
-<li><b>Side panel:</b> the adapters are about 110 mm tall, which leaves roughly 65 mm for power plugs and hoses (est.).</li>
-</ul>
-<p><a href="../cooling/index.html">Cooling parts, prices and which to buy →</a></p>
 </div></section>
 
-<style>
-.arch summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center}
-.arch summary::before{content:"+";display:inline-block;width:1.2em}
-.arch[open] summary::before{content:"−"}
-.arch summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.arch[open] summary{margin-bottom:14px}
-</style>
-<section class="band zone" id="revb"><div class="wrap">
-<h2>Rev B: the earlier air-cooled layout</h2>
-<p>Superseded by Rev C, kept as the fallback if water doesn't work out. It keeps the P40. Its drawings show the upper bay at ~130 mm, but a later photo measurement puts it at ~105 mm, so the V100 heatsinks as drawn are about 16–23 mm too tall. They also show the Dell server power supply.</p>
-<details class="arch"><summary>Show the Rev B drawings and notes</summary>
-<div class="figs">
-<figure><a href="img/revb-side-profile.png"><img src="img/revb-side-profile.png" alt="Rev B side-profile cutaway of the Mac Pro 3,1: V100 #2 at the front in channel A and V100 #1 at the rear fed by fresh-air duct B, a 2 mm divider, the Dell 3630 board lowered 16 mm with the P40 and its blower in the last x4 slot, ribbon risers folding over the P40 to the shelf, drive cage, and the R720 PSU on edge on the floor" width="4000" height="3040"></a>
-<figcaption>Rev B side-profile cutaway, Dell Precision 3630. Front intake on the left, rear exhaust on the right; approximate scale. Select to open full size.</figcaption></figure>
-<div class="side">
-<figure><a href="img/render-3630-revb.jpg"><img src="img/render-3630-revb.jpg" alt="Rev B concept render: two copper-heatsinked V100s in two air lanes split by a divider above the shelf; below, the P40 with its blower across the top of the Dell 3630 board, a grey ribbon riser folding up to the shelf, the CPU tower cooler and the server power supply on the floor" width="1200" height="896" loading="lazy"></a>
-<figcaption>Rev B concept render: staggered V100 lanes with a divider, P40 in the last x4 slot with its blower, ribbon risers folding up to the shelf.</figcaption></figure>
-<dl class="facts">
-<dt>Board</dt><dd>Dell Precision 3630, 244 × 244 mm, rotated 180°, I/O at the rear</dd>
-<dt>Shelf</dt><dd>Two 8 × 70 mm foam-sealed ribbon slots (CO-1, CO-2) and grommet GR-1; no relief slot needed</dd>
-<dt>Shared with the UD4 plan</dt><dd>Upper bay, heatsinks, R720 PSU, breakout, PicoPSU, drive cage, airflow</dd>
-</dl>
-</div>
-</div>
-<div class="scroll"><table class="stack" style="margin-top:22px">
-<thead><tr><th>Area</th><th>Contents</th></tr></thead>
+<section class="band zone" id="verify"><div class="wrap">
+<h2>Settle these before cutting or ordering</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Check</th><th>Why</th><th>Do this</th></tr></thead>
 <tbody>
-<tr><td>Upper bay (drawn ~130 mm, measured ~105 mm)</td><td>A 2 mm divider splits the bay into two lanes, so neither card breathes the other's exhaust (the staggered layout on the <a href="../heatsinks/index.html">Cooling</a> page). V100 #2 sits at the front against the board-side wall; V100 #1 at the rear on the open side, fed by a fresh-air duct. Each is flat on its SXM2-to-PCIe x16 adapter (~171 × 110 mm) with a 0P306771 tower heatsink (10 copper heatpipes) and an 80 × 15 mm PWM fan behind a short plenum. Channel A is 101 mm wide, channel B 95 mm, with a 6 mm joggle in the divider.</td></tr>
-<tr><td>Risers</td><td>Shielded ribbons through two shelf slots: <b>R1</b> (x16, ~30–35 cm) from the x16 slot to V100 #1; <b>R2</b> (x4, ~40 cm) from the first x4 slot to V100 #2. Both fold out past the P40's edge. R2 is longer than the 30 cm rule of thumb: check for link errors at Gen3.</td></tr>
-<tr><td>Board</td><td>Rotated 180°, I/O at the rear, mounted 16 mm lower than Rev A. <b>P40 straight in the last x4 slot</b> (no riser), its blower on the front end and ~18 mm of air under the shelf. No display card. Xeon E-2124 and tower cooler; 4× 16GB ECC UDIMM.</td></tr>
-<tr><td>Front, lower</td><td>Drive cage with 2× 3.5" HDD + 2× 2.5" SSD; 300 W DC-ATX (PicoPSU) on the board's main power header.</td></tr>
-<tr><td>Floor</td><td>Dell R720 1100 W server PSU <b>stood on its 81 mm edge</b> against the open side, fan end to the rear, 12-port breakout on its front end; short C14-to-C13 lead from the rear inlet.</td></tr>
+<tr><td><b>Card height</b></td><td>Slots 1 and 4 are 60.96 mm apart, which leaves about 55 mm per card. The Bykski block with a 90° fitting on top needs an estimated 58–62 mm.</td><td>Measure one adapter with its V100 fitted. Buy one block and its fittings first. Shorter fittings may solve it.</td></tr>
+<tr><td><b>Drive cage</b></td><td>The guide allows 100 mm or more beside the pump. The case is 475 mm deep outside, so after the board (244), radiator (65) and pump (75) at most 91 mm is left, and less inside.</td><td>Stand the hard drives on edge, about 26 mm each, across the case. Flat, a 102 mm wide drive won't fit front to back.</td></tr>
+<tr><td><b>Radiator height</b></td><td>About 417 mm is clear inside with the shelf out (photo measurement, ±5 mm). The radiator takes 395.5 mm before its fittings.</td><td>Measure floor to roof at the front.</td></tr>
+<tr><td><b>Block mounting</b></td><td>The guide expects the blocks to bolt to the adapters' existing backplates. That hasn't been tested.</td><td>Compare screw size, thread and hole spacing on the first block.</td></tr>
+<tr><td><b>Power socket</b></td><td>Forum users report a standard 24-pin ATX plug and a 4-pin CPU plug on this board.</td><td>Look at the real sockets before connecting the supply.</td></tr>
+<tr><td><b>Dell boot checks</b></td><td>The BIOS can stop at boot over a missing front fan or panel. F1 continues, but a headless machine can't press it.</td><td>Connect fan leads to both headers, or let the BIOS continue on warnings.</td></tr>
+<tr><td><b>Large BAR</b></td><td>Two V100s need a lot of 64-bit address space.</td><td>Update the BIOS, look for an above-4G option, and test with both cards in.</td></tr>
 </tbody></table></div>
-<h3 style="margin-top:28px">Rev B drawing set</h3>
-<style>.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:8px}.sheets img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}</style>
-<div class="sheets">
-<figure><a href="img/revb-sheet1-side.png"><img src="img/revb-sheet1-side.png" alt="Sheet 1: side view cutaway from the open side with numbered parts and dimensions" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 1 · side view, numbered parts, 18 mm air gap over the P40, board 16 mm lower.</figcaption></figure>
-<figure><a href="img/revb-sheet2-top.png"><img src="img/revb-sheet2-top.png" alt="Sheet 2: top-down sections A–A through the two air channels and B–B through the P40 and riser ribbons" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 2 · sections A–A (channels 101 + 95 mm, 6 mm joggle) and B–B (ribbons clear the P40 by 14 and 39 mm).</figcaption></figure>
-<figure><a href="img/revb-sheet3-rear.png"><img src="img/revb-sheet3-rear.png" alt="Sheet 3: rear section C–C looking forward, showing the channel split, P40 height and ribbon clearances" width="2360" height="2680" loading="lazy"></a><figcaption>Sheet 3 · rear section C–C: P40 114 mm off the board, cooler ≤155 mm, PSU 40 mm wide on edge.</figcaption></figure>
-</div>
-<h3>Verify before cutting (from the drawings)</h3>
-<ul>
-<li>Heatsink width (drawn 90 mm) fits channel A's 101 mm with the divider; divider notched 14 mm over adapter #1's edge and foam-sealed.</li>
-<li>Where each adapter's x16 edge sits: it fixes the riser connectors and the two 8 × 70 mm shelf slots (CO-1, CO-2).</li>
-<li>Real slot positions: the last x4 centreline is ≈27 mm from the board edge (scaled from a photo); ribbons stack flat in the 12 mm band above the P40.</li>
-<li>≥18 mm between the P40 cooler and the shelf; the P40 overhangs the board edge ≈9 mm. Rear panel needs a 2-slot vented opening for its bracket.</li>
-<li>CPU cooler ≤155 mm keeps ~35 mm to the side panel; the PSU on edge is 40 mm wide against the open side.</li>
-<li>The 8-pin bundle and grommet GR-1 sit in the front corner on the open side, where duct B takes its air in: keep the cables flat and sealed so they don't choke V100 #1's supply.</li>
-</ul>
-</details>
+<p><a href="../cooling/index.html#height">Height figures for both plans →</a></p>
 </div></section>
 
 <section class="band" id="parts"><div class="wrap">
-<h2>Build sheet</h2>
+<h2>Parts</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Part</th><th>Current</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td>Motherboard</td><td><b>Dell Precision 3630</b></td><td>244 × 244 mm, Intel C246. One PCIe 3.0 x16 (CPU), two open-ended PCIe 3.0 x4 (chipset, sharing its ~3.9 GB/s DMI link with NVMe and SATA), one legacy PCI. Four DIMM slots.</td></tr>
-<tr><td>CPU</td><td><b>Xeon E-2124</b> + tower cooler</td><td>4 cores / 4 threads, 3.3/4.3 GHz, 71 W, 16 CPU PCIe lanes, no integrated graphics. Supports ECC.</td></tr>
-<tr><td>RAM</td><td><b>64 GB</b>: 4× Transcend 16GB DDR4-2666 ECC UDIMM</td><td>Dual-channel, about 42.7 GB/s in theory. ECC stays on (all sticks are ECC). The four SK hynix non-ECC sticks are spare until the UD4 build.</td></tr>
+<tr><td>CPU</td><td><b>Xeon E-2124</b> + slim 120 mm push-pull air tower</td><td>4 cores / 4 threads, 3.3/4.3 GHz, 71 W, 16 CPU PCIe lanes, no integrated graphics. Supports ECC.</td></tr>
+<tr><td>RAM</td><td><b>64 GB</b>: 4× Transcend 16GB DDR4-2666 ECC UDIMM</td><td>Dual-channel, about 42.7 GB/s in theory. ECC stays on (all sticks are ECC). All four slots are filled, so the cooler has to be narrow enough to clear them.</td></tr>
 <tr><td>GPUs</td><td><b>2× V100 16GB SXM2</b> on SXM2-to-PCIe adapters</td><td>32 GB VRAM. Qwen4-35B-A3B (~20.5 GB on the GPUs) and dense 27B Q4 both fit fully in a layer split.</td></tr>
-<tr><td>GPU slots</td><td>Slot 1 (x16) → V100 #1; slot 4 (x4) → V100 #2</td><td>No risers. Layer split barely uses the link once loaded. Tensor parallel crosses it twice per layer, so the x4 slot is what the TP2 test measures.</td></tr>
-<tr><td>Helper GPU (owned)</td><td><b>P40 24GB</b>, not in the Rev C layout</td><td>Ran the helper and embedding models in Rev B. Until it has a slot, run them in another machine or take turns on the V100s. If it comes back, it takes a CPU-style EPS lead, not a PCIe one.</td></tr>
-<tr><td>Display GPU</td><td>None: headless Ubuntu Server</td><td>The E-2124 has no graphics. For BIOS setup and the OS install, put the owned Quadro P400 in an x4 slot before V100 #2 goes in.</td></tr>
-<tr><td>Power</td><td><b>One modular ATX supply, 1000 W</b>. Current pick: used EVGA 1000 G2, ~$76 (not confirmed bought)</td><td>Replaces the Dell R720 supply, breakout board and PicoPSU. Two separate PCIe cables per V100, using only the supply's own original cables. Two V100s at 185–200 W, the CPU, pump and fans come to about 500–530 W (est.). Check its depth against the upper rear bay.</td></tr>
-<tr><td>GPU cooling</td><td><b>Water, one 360 mm radiator</b></td><td>First choice is a sealed dual-block kit, $151 before shipping, if the seller confirms the fit. Second is a Bykski custom loop. See <a href="../cooling/index.html">Cooling</a>. Start both cards at a 185 W cap.</td></tr>
-<tr><td>Storage</td><td>NVMe for models</td><td>The radiator and pump take the space the drive cage had, so the hard drives and SSDs need a new spot. Qwen4's 11.5 GB n-gram table runs from RAM or straight off NVMe (Strata's Flash-Next table is ~29 GB).</td></tr>
-<tr><td>OS / drivers</td><td><b>Ubuntu Server (headless)</b>, driver 580, CUDA 12.x</td><td>Driver 580 covers the V100s (sm_70) and the P40 (sm_61). CUDA 13 dropped Volta.</td></tr>
+<tr><td>GPU slots</td><td>Slot 1 (x16) → V100 #1; slot 4 (x4) → V100 #2</td><td>No risers. A layer split barely uses the link once loaded. Tensor parallel crosses it twice per layer, so the x4 slot is what the link test measures.</td></tr>
+<tr><td>Display GPU</td><td>None: headless Ubuntu Server</td><td>For BIOS setup and the OS install, put the owned Quadro P400 in an x4 slot before V100 #2 goes in.</td></tr>
+<tr><td>Power</td><td><b>EVGA SuperNOVA 1000 G2</b> (120-G2-1000-XR)</td><td>Modular, 200 mm long. Two separate PCIe cables per V100, using only the supply's own original cables. Expected load is about 500–530 W (est.).</td></tr>
+<tr><td>GPU cooling</td><td><b>Bykski loop</b>, one 360 mm radiator</td><td>Two N-TESLA-V100SXM2-32G-SR blocks, CR-RD360RC-TK-V2 radiator, CP-NWD5-V2-CT60 pump. Cap both cards at 185–190 W. Parts and prices are on the <a href="../cooling/index.html#parts">Water loop</a> page.</td></tr>
+<tr><td>Storage</td><td>2× 3.5" HDD + 2× 2.5" SSD on SATA; NVMe for models</td><td>Qwen4's 11.5 GB n-gram table runs from RAM or straight off NVMe.</td></tr>
+<tr><td>OS / drivers</td><td><b>Ubuntu Server (headless)</b>, driver 580, CUDA 12.x</td><td>Driver 580 is the last branch that supports the V100. CUDA 13 dropped it.</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -223,17 +157,17 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);padding:14
 <section class="band zone" id="tune"><div class="wrap">
 <h2>V100 tuning that applies on this board</h2>
 <div class="tips">
-<div><b>Keep other cards out of the V100 engines</b>If the P40 or a display card is installed, pin every server with <code>CUDA_DEVICE_ORDER=PCI_BUS_ID</code> and <code>CUDA_VISIBLE_DEVICES</code>: the main model sees only the two V100s, the helpers only the P40. A slower third card in a split drags the others down.</div>
+<div><b>Keep a display card out of the V100 engines</b>If one is still installed, pin every server with <code>CUDA_DEVICE_ORDER=PCI_BUS_ID</code> and <code>CUDA_VISIBLE_DEVICES</code> so the model sees only the two V100s. A slower third card in a split drags the others down.</div>
 <div><b>Qwen4: keep the n-gram table off the GPUs</b>Use <code>-ot per_layer_token_embd=CPU</code> with <code>--load-mode mmap --lazy-mode on</code>; it reads a small slice per token from RAM or NVMe. That leaves ~11 GB of VRAM for KV cache and buffers.</div>
 <div><b>Turn on MTP</b>Every Unsloth Qwen4 GGUF carries the MTP head: <code>--spec-type draft-mtp --spec-draft-n-max 2</code>. For dense 27B, MTP needs UD-Q4_K_M or higher. Log the draft acceptance rate; it moves speed more than anything else.</div>
 <div><b>Cap the max tokens per request</b>Parallel agents share one KV pool, and engines reserve prompt + max_tokens up front. Set 8–16K per request so a fourth agent doesn't fail.</div>
-<div><b>Power and heat</b>Start each V100 at 185 W with <code>nvidia-smi -pl</code>, then try 200 W and 250 W once temperatures are known. Enable persistence mode, and start each benchmark from a cool idle: one V100 measured 616–967 tok/s on the same prompt depending on heat. Watch both memory temperatures; on one loop the two cards should stay within a few degrees of each other.</div>
+<div><b>Power and heat</b>Start each V100 at 185 W with <code>nvidia-smi -pl</code>, and stay at or below 190 W on this loop unless the temperatures leave clear room. Enable persistence mode, and start each benchmark from a cool idle: one V100 measured 616–967 tok/s on the same prompt depending on heat. Watch both memory temperatures; on one loop the two cards should stay within a few degrees of each other.</div>
 <div><b>Strata, if used as a fallback</b>Name the V100s with <code>--gpus 0,1</code>, try <code>--layer-split auto</code> against explicit splits, int8 KV and <code>--prefill 1024</code>. Two cards cache about twice as many experts as one.</div>
 </div>
 <h3>Build and launch</h3>
 <div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
-<pre id="cmd1"># mainline llama.cpp (PR #33626 or later); 61 is only for the P40
-cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES="61;70"
+<pre id="cmd1"># mainline llama.cpp (PR #33626 or later) for Volta
+cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=70
 cmake --build build -j
 
 # power and persistence (check the index order with nvidia-smi)
@@ -245,10 +179,7 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;V100 ids&gt; \
 llama-server -m Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
   -ngl 999 -sm layer -fa on --jinja -c 131072 -ctk q8_0 -ctv q8_0 \
   -ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode on \
-  --spec-type draft-mtp --spec-draft-n-max 2 --port 8001
-
-# helper on the P40, only if it is installed
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --port 8002 ...</pre></div>
+  --spec-type draft-mtp --spec-draft-n-max 2 --port 8001</pre></div>
 </div></section>
 
 <section class="band" id="engines"><div class="wrap">
@@ -258,7 +189,6 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --
 <tbody>
 <tr><td><b>Qwen4-35B-A3B, floor</b> (main model)</td><td><b>Mainline llama.cpp</b>, layer split</td><td>Fits entirely in the 32 GB of VRAM; the n-gram table sits in the 64 GB of RAM. The x4 link costs little. Est. ~90–100 tok/s with MTP.</td></tr>
 <tr><td>Dense 27B, fallback floor</td><td><b>Mainline llama.cpp</b>, layer split</td><td>~31–34 tok/s plain, ~55–60 with MTP (est.). Monthly fallback drill.</td></tr>
-<tr><td>Helper and embeddings</td><td>Mainline llama.cpp on the P40</td><td>On hold: the P40 has no slot in Rev C.</td></tr>
 <tr><td><b>Link test</b></td><td>1Cat-vLLM + Qwen4 patches, TP2</td><td>Crosses V100 #2's x4 chipset link on every layer. Run it to measure that cost: the answer decides NVLink vs UD4 vs neither.</td></tr>
 <tr><td>Dense 27B, fast</td><td>llama.cpp-v100 2.0.2</td><td>Multi-GPU work is NVLink-only so far; expect well below its figures here without a carrier.</td></tr>
 <tr><td>Fallback</td><td>Upstream Strata / Strata-V100 fork</td><td>Qwen4 or Flash-Next (UD-IQ4_XS if it fits in 64 GB + 32 GB; fork Q2–IQ3 fits easily).</td></tr>
@@ -305,7 +235,7 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --
 <ol>
 <li><b>Set the go / no-go numbers before running.</b> A starting point: good enough to code with at about 20 tok/s generation and a first token within about 30 s on a warm agent turn. Qwen4 should clear it easily.</li>
 <li><b>Floor run:</b> Qwen4-35B-A3B UD-IQ4_XS on mainline llama.cpp, layer split, MTP depth 2. Then dense 27B with and without MTP.</li>
-<li><b>Link test:</b> 1Cat-vLLM TP2 on Qwen4 over the x16 + x4 slots. Far below ~250 tok/s at one stream means the link is the limit: see the NVLink / UD4 decision on the <a href="../ud4/index.html#links">Upgrade</a> page.</li>
+<li><b>Link test:</b> 1Cat-vLLM TP2 on Qwen4 over the x16 + x4 slots. Far below ~250 tok/s at one stream means the link is the limit: see the <a href="../ud4/index.html#links">NVLink or UD4 decision</a>.</li>
 <li><b>Reference:</b> Strata with Qwen4 (and Flash-Next if time), and the same files on the HP.</li>
 <li><b>Real prompts:</b> chat and code, not only structured output, which flatters speculative decoding. Run 1 and 2 streams.</li>
 <li><b>Three prompt lengths, cold:</b> about 4K, 32K and 128K tokens, no prefix cache.</li>
@@ -331,31 +261,17 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --
 <tr><td>CPU (4 cores, no HT)</td><td>Minor</td><td>Feeds two engines and a router; mattered more for Strata's CPU expert pool.</td></tr>
 <tr><td>RAM capacity (64 GB)</td><td>Fine</td><td>Qwen4's n-gram table is ~12 GB. Tight only for Flash-Next at UD-IQ4_XS.</td></tr>
 <tr><td>Long prompts on Volta</td><td>To measure</td><td>Strata Flash-Next tops out near 1,000–1,250 tok/s. Qwen4 reads 3,000–4,000 tok/s on the forks thanks to its sparse attention; mainline is untested.</td></tr>
-<tr><td><b>Cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>One 360 mm radiator carries both cards: about 370 W at a 185 W cap, 500 W at 250 W. If the pump stops, both cards lose cooling.</td></tr>
+<tr><td><b>Cooling</b></td><td><b style="color:var(--warn)">Watch</b></td><td>One 360 mm radiator carries both cards: about 370–380 W at the planned caps. If the pump stops, both cards lose cooling.</td></tr>
 </tbody></table></div>
 </div></section>
 
-<section class="band" id="verify"><div class="wrap">
-<h2>Check these on the 3630</h2>
-<ul>
-<li><b>Main power:</b> forum users report the 3630 takes a standard 24-pin ATX plug, plus a 4-pin CPU plug. Check the socket on the real board before connecting the new supply.</li>
-<li><b>Dell front panel and fans:</b> the BIOS can stop at boot over a missing front fan or panel. Pressing F1 continues, but a headless machine needs a permanent fix: connect fan leads to both headers, or let the BIOS continue on warnings.</li>
-<li><b>Large BAR:</b> two V100s need a lot of 64-bit address space. Update to the latest Dell BIOS, look for an above-4G option, and test with both cards in.</li>
-<li><b>Booting headless:</b> confirm the BIOS boots to the OS with no video card after setup; keep the temporary card handy until it does.</li>
-<li><b>Block fit:</b> confirm the water blocks' screws match the adapter and press evenly on the SXM2 modules. Uneven pressure can crack the GPU or memory dies.</li>
-<li><b>Leaks:</b> run the pump for 24 hours with the board and GPUs unpowered. V100 #1 and the CPU sit directly under the upper card's hoses.</li>
-<li><b>Link widths:</b> <code>nvidia-smi -q | grep -A3 "Link Width"</code> should show x16 and x4 under load.</li>
-<li><b>Pump power:</b> custom-loop pumps usually need their own 12 V plug as well as the fan-header lead.</li>
-</ul>
-</div></section>
-
-<section class="band zone" id="upgrades"><div class="wrap">
+<section class="band" id="upgrades"><div class="wrap">
 <h2>Upgrades, cheapest first</h2>
 <ol>
 <li><b>Nothing, if the benchmark passes.</b> Qwen4 and dense 27B run fully on the two cards here.</li>
-<li><b>PLX NVLink carrier in the x16 slot</b> (~$385 sold median), if the TP2 link test shows the x4 link is the limit. Both V100s go on the carrier and keep NVLink between them; it moves to the UD4 unchanged. It would free the x4 slots for the P40, but blocks spaced for two separate adapters may not fit it.</li>
-<li><b>Move to the <a href="../ud4/index.html">GA-X99-UD4 plan</a></b> if the link is the limit and you also want the P40 in the same box with room to grow: x16 + x8 with the P40 in PCIE_4 (so pair it with the PLX carrier for tensor parallel), 128 GB, four GPU slots. The UD4 fills the full lower bay and has no water-cooled drawing yet, so the Rev C layout doesn't carry over as is.</li>
-<li><b>A 6- or 8-core Xeon</b> (E-2176G/E-2186G, or E-2278G/E-2288G if Dell's BIOS supports them) or <b>128 GB of RAM</b> only matter for Strata now; skip unless Strata becomes the daily driver again.</li>
+<li><b>PLX NVLink carrier in the x16 slot</b> (~$385 sold median), if the link test shows the x4 link is the limit. Both V100s move onto it, and it can move to the UD4 later. The water blocks and hoses would need a new layout.</li>
+<li><b>Build <a href="../ud4/index.html">plan 2, the GA-X99-UD4</a></b>, if you want the P40 in the same box, 128 GB of RAM and more slots. The case, power supply, drives, V100s and loop carry over.</li>
+<li><b>A 6- or 8-core Xeon or 128 GB of RAM</b> only matters for Strata now. Skip it unless Strata becomes the daily driver again.</li>
 </ol>
 </div></section>
 
@@ -368,25 +284,26 @@ CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=&lt;P40 id&gt; llama-server --
 footer{font-size:14px;color:var(--mute)}
 footer ul{columns:2 360px;column-gap:32px;max-width:none}
 </style>
-<section class="band" id="check"><div class="wrap">
+<section class="band zone" id="check"><div class="wrap">
 <h2>Checklist</h2>
 <ul class="checks" id="cl">
-<li><label><input type="checkbox" id="k20"><span>Measure one adapter with its V100 fitted, and the front, shelf and upper rear bay.</span></label></li>
-<li><label><input type="checkbox" id="k21"><span>Get the sealed kit seller's answers on fit, height, metals, hose lengths and delivered price.</span></label></li>
+<li><label><input type="checkbox" id="k20"><span>Measure one adapter with its V100 fitted, floor to roof at the front, and the space between the radiator and the board.</span></label></li>
+<li><label><input type="checkbox" id="k21"><span>Buy one Bykski block and test its screws and height before ordering the rest of the loop.</span></label></li>
 <li><label><input type="checkbox" id="k22"><span>Test the power supply alone, cable by cable, before connecting a GPU.</span></label></li>
 <li><label><input type="checkbox" id="k23"><span>Test each V100 on an open bench before cutting the case.</span></label></li>
-<li><label><input type="checkbox" id="k24"><span>Leak-test the loop for 24 hours with the GPUs unpowered.</span></label></li>
+<li><label><input type="checkbox" id="k25"><span>Remove the shelf and optical cage; brace the tray and check the side door still latches.</span></label></li>
+<li><label><input type="checkbox" id="k24"><span>Leak-test the loop for 24 hours with the board and GPUs unpowered.</span></label></li>
 <li><label><input type="checkbox" id="k1"><span>Temporary display card: BIOS update, above-4G, then Ubuntu Server with SSH; remove the card and confirm headless boot.</span></label></li>
 <li><label><input type="checkbox" id="k2"><span>Driver 580, CUDA 12.8 with a compatible GCC. Both V100s detected at x16 and x4.</span></label></li>
 <li><label><input type="checkbox" id="k3"><span>Persistence mode on; both V100s capped at 185 W to start.</span></label></li>
 <li><label><input type="checkbox" id="k4"><span>Model files on NVMe.</span></label></li>
-<li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp (PR #33626+) for sm_61 + sm_70.</span></label></li>
+<li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp (PR #33626+) for sm_70.</span></label></li>
 <li><label><input type="checkbox" id="k6"><span>Run Qwen4-35B-A3B across the V100s (n-gram table on CPU, MTP 2).</span></label></li>
 <li><label><input type="checkbox" id="k13"><span>Set go / no-go numbers; benchmark Qwen4 and dense 27B at 4K / 32K / 128K, 1 and 2 streams.</span></label></li>
 <li><label><input type="checkbox" id="k7"><span>Build 1Cat-vLLM with the Qwen4 patches; run the TP2 link test.</span></label></li>
 <li><label><input type="checkbox" id="k8"><span>Optional: Strata with Qwen4 and Flash-Next as a reference; rerun the HP with the same files.</span></label></li>
 <li><label><input type="checkbox" id="k9"><span>Fill in the results sheet.</span></label></li>
-<li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load at 185, 200 and 250 W.</span></label></li>
+<li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load at the 185 W cap.</span></label></li>
 <li><label><input type="checkbox" id="k12"><span>Share two-V100 16GB results upstream (not yet published for Qwen4).</span></label></li>
 </ul>
 </div></section>
@@ -403,8 +320,7 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><a href="https://unsloth.ai/docs/models/qwen4">Qwen4-35B-A3B GGUFs and flags (Unsloth)</a></li>
 <li><a href="https://github.com/1CatAI/1Cat-vLLM">1Cat-vLLM</a></li>
 <li><a href="https://dl.dell.com/topicspdf/precision-3630-workstation_owners-manual_en-us.pdf">Dell Precision 3630 owner's manual (slots)</a></li>
-<li>Rev C layout and render: owner's water-cooling build guide (PDF), Dec 31 2026</li>
-<li>Rev B layout: owner's drawings and image brief, Dec 7 2026</li>
+<li>Layout, parts and render: owner's build guide v4 (PDF), Dec 31 2026</li>
 </ul>
 <p style="margin-top:14px">Figures marked est. are estimates; others are published or measured. Layout images are concept drawings. Updated December 31, 2026.</p>
 </div></footer>

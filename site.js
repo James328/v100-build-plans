@@ -40,7 +40,7 @@ const ico=(k,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 /* section id → icon */
 const ID={layout:'grid',diagram:'grid',cutaway:'eye',parts:'list',summary:'list',stack:'layers',tune:'sliders',tuning:'sliders',
   engines:'cpu',perf:'gauge',bench:'bench',limits:'alert',risks:'alert',verify:'check',imprint:'check',check:'check',review:'split',
-  upgrades:'up',next:'flag',phases:'route',sources:'book',loop:'drop',cooling:'drop',why:'scale',options:'compare',decide:'scale',
+  upgrades:'up',height:'alert',open:'alert',plans:'route',compare:'compare',next:'flag',phases:'route',sources:'book',loop:'drop',cooling:'drop',why:'scale',options:'compare',decide:'scale',
   rad:'fan',airflow:'wind',printed:'box',tools:'wrench',handling:'shield',paste:'paste',torque:'torque',burnin:'flame',maint:'cal',
   p40:'gpu',embeddings:'db',memory:'db',secure:'lock',links:'link',context:'chat',map:'map',workflow:'route'};
 /* fallback by heading words, for sections without an id */
@@ -63,12 +63,6 @@ for(const a of document.querySelectorAll('.nav a[href^="#"]')){
 /* logo */
 const home=document.querySelector('.site .home');
 if(home)home.insertAdjacentHTML('afterbegin',ico('cpu','chip'));
-/* cooling switch */
-for(const a of document.querySelectorAll('.cswitch a')){
-  const air=/heatsinks/.test(a.getAttribute('href'));
-  const b=a.innerHTML;
-  a.innerHTML=`<span class="ci${air?'':' drop'}">${ico(air?'fan':'drop')}</span><span class="ct">${b}</span>`;
-}
 /* overview plan tags */
 document.querySelectorAll('.plan .tag').forEach((t,i)=>t.insertAdjacentHTML('afterbegin',ico(i?'up':'box')));
 }

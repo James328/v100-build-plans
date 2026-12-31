@@ -30,19 +30,11 @@ h2.ic{display:flex;align-items:center;gap:14px}
 .ict svg{width:24px;height:24px}
 @media(max-width:600px){.ict{width:36px;height:36px;border-radius:8px}.ict svg{width:20px;height:20px}h2.ic{gap:10px}}
 
-/* Icons in the site tabs, section pills and cooling switch */
+/* Icons in the site tabs and section pills */
 .site nav a svg,.nav a svg{width:16px;height:16px;flex:none;margin-inline-end:7px;opacity:.85}
 .nav a.on svg{opacity:1}
 .site a.home{display:inline-flex;align-items:center;gap:12px}
 .site .home .chip{width:1.15em;height:1.15em;flex:none;color:#86a2ff}
-.cswitch .in a{flex-direction:row;align-items:center;gap:16px}
-.cswitch a .ci{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#86a2ff}
-.cswitch a[aria-current=page] .ci{background:rgba(255,255,255,.16);color:#fff}
-.cswitch a .ci svg{width:28px;height:28px}
-.cswitch a .ct{display:flex;flex-direction:column;gap:4px}
-.cswitch a[aria-current=page] .ci svg{animation:spin 6s linear infinite}
-.cswitch a[aria-current=page] .ci.drop svg{animation:none}
-@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Overview cards: small icon on the tag line */
 .plan .tag{display:inline-flex;align-items:center;gap:8px}

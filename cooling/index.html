@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>V100 Water Cooling</title>
-<meta name="claude:search" content="Water-cooling plan for two Tesla V100 SXM2 GPUs in a Mac Pro 3,1 case with a Dell 3630 board: concept render, coolant loop, buying options with prices, radiator fit, risks and buying order. A blue and white engineering datasheet.">
+<title>V100 Water Loop</title>
+<meta name="claude:search" content="The shared Bykski water-cooling loop for both Mac Pro 3,1 builds: loop order, parts and prices, height limits per slot, radiator capacity and power caps, risks and buying order. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -53,19 +53,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .site nav a[aria-current=page]{background:#1240e0;color:#fff}
 .site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
 </style>
-<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html">Build</a><a href="../ud4/index.html">Upgrade</a><a href="../heatsinks/index.html" aria-current="page">Cooling</a><a href="../roadmap/index.html">Roadmap</a></nav></div>
-<style>
-.cswitch{background:#0b0d12;padding:0 max(5vw,16px) 16px}
-.cswitch .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cswitch a{display:flex;flex-direction:column;gap:4px;padding:16px 20px;min-height:44px;border:1px solid #2a3150;border-radius:8px;background:#141a2c;color:#c9d2ec;text-decoration:none;transition:border-color .15s,background .15s}
-.cswitch a b{font:600 clamp(20px,2.4vw,26px)/1.1 "Space Grotesk",Inter,sans-serif;color:#fff}
-.cswitch a span{font-size:14px}
-.cswitch a:hover{border-color:#86a2ff}
-.cswitch a[aria-current=page]{background:#1240e0;border-color:#1240e0;color:#e4eaff}
-.cswitch a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
-@media(max-width:520px){.cswitch .in{grid-template-columns:minmax(0,1fr)}}
-</style>
-<nav class="cswitch" aria-label="Cooling method"><div class="in"><a href="../heatsinks/index.html"><b>Air cooling</b><span>Heatsinks, printed ducts, paste, torque, airflow</span></a><a href="../cooling/index.html" aria-current="page"><b>Water cooling</b><span>Loop, blocks, radiator fit, parts, decision</span></a></div></nav>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html">Dell 3630</a><a href="../ud4/index.html">X99-UD4</a><a href="../cooling/index.html" aria-current="page">Water loop</a><a href="../heatsinks/index.html">Mounting</a><a href="../roadmap/index.html">Roadmap</a></nav></div>
 <style>
 .strip{background:var(--cob);color:#fff}
 .strip h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
@@ -83,31 +71,16 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .nav{position:sticky;top:0;z-index:15}
 </style>
 <header class="band strip"><div class="wrap">
-<h1>Water cooling both V100s on one 360 mm radiator</h1>
-<p class="lede">Water is now the main plan for the Dell 3630 build. The air heatsinks look too tall for the case, going by a photo measurement, and one loop keeps both cards at nearly the same temperature. First choice is a sealed kit, if the seller confirms it fits the adapters already owned. Nothing is bought yet.</p>
+<h1>One Bykski water loop for both plans</h1>
+<p class="lede">Both builds use the same radiator, pump, fans and V100 blocks, so the loop moves over if the board changes. The Dell 3630 cools two cards with it. The X99-UD4 adds the P40. Nothing is confirmed bought.</p>
 <div class="kf">
-<div><b>$151</b><span>Sealed dual-block kit, before shipping</span></div>
-<div><b>~$335–460</b><span>Custom loop, generic to Bykski</span></div>
-<div><b>~55 mm</b><span>Height limit per card</span></div>
-<div><b>185 W</b><span>Starting cap per V100, ~370 W total</span></div>
+<div><b>~$458</b><span>Two-card loop, before shipping and tax</span></div>
+<div><b>370–380 W</b><span>Dell 3630, both V100s capped</span></div>
+<div><b>475–505 W</b><span>X99-UD4, all three cards capped</span></div>
+<div><b>85 °C</b><span>V100 memory throttle point</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#cutaway">Layout</a><a href="#loop">Loop</a><a href="#options">Options</a><a href="#parts">Custom loop</a><a href="#rad">Radiator and fit</a><a href="#why">Air vs water</a><a href="#risks">Risks</a><a href="#decide">Buying order</a><a href="#old">Earlier concept</a><a href="#sources">Sources</a></nav>
-
-<style>
-.hero-fig{margin:0}
-.hero-fig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#f4f5f8}
-.hero-fig figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
-</style>
-<section class="band" id="cutaway"><div class="wrap">
-<h2>Radiator at the front, cards in the slots, power supply up top</h2>
-<p>Both V100s plug straight into the inverted Dell 3630 board, in slots 1 and 4. The radiator stands behind the front grille and pulls in cool room air. The power supply moves to the upper rear bay.</p>
-<figure class="hero-fig">
-<a href="../d3630/img/render-3630-revc-water.jpg"><img src="../d3630/img/render-3630-revc-water.jpg" alt="Concept render of the opened Mac Pro case: a 360 mm radiator with three fans standing behind the front grille, a pump and clear reservoir beside it on the floor, two water-cooled V100s one above the other in the upper slots of the inverted Dell 3630 board, black hoses looping between them, and an ATX power supply in the upper rear bay" width="1344" height="756"></a>
-<figcaption>Rev C concept render, showing the custom-loop version with a separate pump and reservoir. Not to scale: the CPU air cooler is missing, and one hose is drawn on the underside of the lower card, where the real block has no port. Select to open full size.</figcaption>
-</figure>
-<p style="margin-top:14px"><a href="../d3630/index.html#layout">Full layout and what to measure first →</a></p>
-</div></section>
+<nav class="nav" aria-label="Sections"><a href="#loop">Loop</a><a href="#height">Height</a><a href="#rad">Heat and caps</a><a href="#parts">Parts</a><a href="#risks">Risks</a><a href="#decide">Buying order</a><a href="#sources">Sources</a></nav>
 
 <style>
 .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0 8px}
@@ -119,91 +92,85 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .flow .p.hot{border-color:var(--acc)}
 @media(max-width:600px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);align-self:center}.flow .p{flex:none}}
 </style>
-<section class="band zone" id="loop"><div class="wrap">
-<h2>One series loop for both cards</h2>
-<p>The coolant passes through each block in turn, so both cards get water within a degree or two of each other. The order of the two cards doesn't matter much. What matters is that the reservoir feeds the pump directly.</p>
+<section class="band" id="loop"><div class="wrap">
+<h2>One series loop, pump first</h2>
+<p>The coolant passes through each card in turn, so they all get water within a few degrees of each other.</p>
+<h3>Plan 1 · Dell 3630</h3>
 <div class="flow" role="list">
-<div class="p" role="listitem"><i>1</i><b>Reservoir + pump</b><span>On the front floor; fill point</span></div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="p hot" role="listitem"><i>2</i><b>First V100 block</b><span>Cools the GPU, its memory and power parts</span></div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="p hot" role="listitem"><i>3</i><b>Second V100 block</b><span>Same water, ~1–2 °C warmer</span></div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="p" role="listitem"><i>4</i><b>360 mm radiator</b><span>Both ports at the same end, 61 mm apart</span></div>
-<div class="ar" aria-hidden="true">→</div>
-<div class="p" role="listitem"><i>5</i><b>Back to reservoir</b><span>Air collects here while bleeding</span></div>
+<div class="p" role="listitem"><i>1</i><b>D5 pump</b><span>Front floor</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>2</i><b>V100 #2</b><span>Slot 4</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>3</i><b>V100 #1</b><span>Slot 1</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>4</i><b>Radiator</b><span>360 mm</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>5</i><b>Reservoir</b><span>Feeds the pump</span></div>
 </div>
-<p style="color:var(--mute);font-size:14px">The radiator's top sits higher than the reservoir, so tilt the case while filling to move trapped air out. A sealed kit arrives filled and skips this. The CPU stays on its air cooler.</p>
-</div></section>
-
-<section class="band" id="options"><div class="wrap">
-<h2>Try the sealed kit first; build a loop if it doesn't fit</h2>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Option</th><th class="n">Cost</th><th>What you get</th><th>Watch for</th></tr></thead>
-<tbody>
-<tr><td><b>A. Sealed 360 mm kit</b><br><b style="color:var(--acc)">First choice</b></td><td class="n">$151</td><td>Two all-metal blocks, inline pump, radiator and three fans, from an Alibaba supplier rated 4.8. Appears to work with the two single adapters already owned. Side hoses keep it low, ~35–40 mm per card (est.).</td><td>Shipping and duty not quoted. Block metal, height, screw fit and hose lengths are unconfirmed. The hoses look permanent, so it can't easily be repaired. Good value up to about $220 delivered.</td></tr>
-<tr><td><b>B. Generic custom loop</b></td><td class="n">~$335–365</td><td>Two ~$51 copper blocks, 360 mm copper radiator, basic pump and reservoir. Repairable. Add $30–50 for a D5 pump.</td><td>Block height isn't listed. Ask whether any aluminium touches the coolant.</td></tr>
-<tr><td><b>C. Bykski custom loop</b></td><td class="n">~$458</td><td>One-piece nickel-plated copper blocks, 40 mm copper radiator and a D5 pump. Best quality, and all but the blocks can move to a future build.</td><td><b style="color:var(--warn)">Too tall with 90° fittings</b> in slots 1 and 4. Needs shorter fittings, or one card on a riser.</td></tr>
-<tr><td><b>D. Dual NVLink card with cooler</b></td><td class="n">$270–298</td><td>Both V100s on one card with NVLink and a 360 mm radiator. Would free the x4 slots for the P40.</td><td>The listings don't clearly include the board. Only worth it with a PLX chip: without one the slot must split x8/x8, and no such setting is documented for the 3630.</td></tr>
-</tbody></table></div>
-<p style="margin-top:14px;color:var(--mute);font-size:14px">Prices seen December 31, 2026, before tax. A, C and D leave out shipping and duty where the seller hadn't quoted it. The power supply is separate.</p>
-</div></section>
-
-<section class="band zone" id="parts"><div class="wrap">
-<h2>Custom loop parts, if the kit falls through</h2>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Part</th><th>Bykski pick</th><th class="n">Bykski</th><th>Generic pick</th><th class="n">Generic</th></tr></thead>
-<tbody>
-<tr><td>GPU blocks (2)</td><td>N-TESLA-V100SXM2-32G-SR, 140 × 79.4 × 27 mm</td><td class="n">$170</td><td>Unbranded copper SXM2 block, eBay</td><td class="n">$101</td></tr>
-<tr><td>Radiator</td><td>CR-RD360RC-TK-V2, 40 mm</td><td class="n">$51</td><td>CRS36 copper, 29 mm</td><td class="n">$62–67</td></tr>
-<tr><td>Pump + reservoir</td><td>CP-NWD5-V2-CT60 (D5)</td><td class="n">$89</td><td>800 L/h combo</td><td class="n">$40–60</td></tr>
-<tr><td>Fans (3)</td><td>Arctic P12, 120 mm</td><td class="n">$41</td><td>Three to five 120 mm PWM</td><td class="n">$24–29</td></tr>
-<tr><td>Fittings and plugs</td><td colspan="3">G1/4 to 10 × 13 mm kit. Wait for the height measurement.</td><td class="n">$58</td></tr>
-<tr><td>Tubing</td><td colspan="3">10 × 13 mm EPDM rubber, 3.3 m</td><td class="n">$18</td></tr>
-<tr><td>Coolant</td><td colspan="3">1 L ready-mixed PC coolant, not a weak glycol mix</td><td class="n">$31</td></tr>
-<tr><td><b>Total</b></td><td></td><td class="n"><b>~$458</b></td><td></td><td class="n"><b>~$335–365</b></td></tr>
-</tbody></table></div>
-<p style="margin-top:14px;color:var(--mute);font-size:14px">Fittings, tubing and coolant cost the same in both totals. The guide's original pump, the 330 L/h Bykski PARX, was dropped as small for two blocks.</p>
+<h3>Plan 2 · GA-X99-UD4</h3>
+<div class="flow" role="list">
+<div class="p" role="listitem"><i>1</i><b>D5 pump</b><span>Front floor</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>2</i><b>P40</b><span>PCIE_4</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>3</i><b>V100 #1</b><span>PCIE_1</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p hot" role="listitem"><i>4</i><b>V100 #2</b><span>PCIE_2</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>5</i><b>Radiator</b><span>360 mm</span></div><div class="ar" aria-hidden="true">→</div>
+<div class="p" role="listitem"><i>6</i><b>Reservoir</b><span>Feeds the pump</span></div>
+</div>
+<p style="color:var(--mute);font-size:14px;margin-top:12px">Both guides run the radiator from a top port to a bottom port. The specifications found for this Bykski series put both ports at the same end, 61 mm apart, so check the 40 mm version before cutting hoses. The radiator stands higher than the reservoir: tilt the case while filling to move air out. The CPU stays on air.</p>
 </div></section>
 
 <style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
-.two ul{margin:0;padding-left:20px}.two li{margin-bottom:8px}
+.ht{display:grid;gap:12px;margin:10px 0 14px}
+.ht .r{display:grid;grid-template-columns:minmax(9em,17em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:15px}
+.ht .t{height:24px;background:color-mix(in srgb,var(--line) 55%,transparent);position:relative}
+.ht .t i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.ht .t i.lim{background:var(--mute)}
+.ht b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.ht .r{grid-template-columns:minmax(0,1fr) 6.5em}.ht .t{grid-column:1/-1;grid-row:2}}
 </style>
-<section class="band" id="rad"><div class="wrap">
-<h2>One 360 mm radiator is enough with power caps</h2>
-<div class="two">
-<div>
-<h3 style="margin-top:0">Heat</h3>
-<ul>
-<li>A common rule for quiet loops is 100–150 W per 120 mm of radiator, so 300–450 W for a 360 mm.</li>
-<li>Two V100s at 185 W make 370 W. At 200 W each, 400 W.</li>
-<li>At 250 W each the loop carries 500 W: possible, but louder and warmer. Uncapped, 600 W is too much for it.</li>
-</ul>
+<section class="band zone" id="height"><div class="wrap">
+<h2>Height is the open problem in both plans</h2>
+<h3>Room for each card</h3>
+<div class="ht">
+<div class="r"><span>Dell 3630, slots 1 and 4</span><div class="t"><i class="lim" style="width:68.8%"></i></div><b>~55 mm</b></div>
+<div class="r"><span>UD4, V100s only</span><div class="t"><i class="lim" style="width:93.8%"></i></div><b>~75 mm</b></div>
+<div class="r"><span>UD4, with the P40 between them</span><div class="t"><i class="lim" style="width:43.8%"></i></div><b>~35 mm</b></div>
 </div>
-<div>
-<h3 style="margin-top:0">Space at the front</h3>
-<ul>
-<li>~396 mm tall, so the optical cage and the front half of the shelf come out. Allow extra height for the hose fittings.</li>
-<li>55 mm deep with a 30 mm radiator and 25 mm fans, 65 mm with a 40 mm one.</li>
-<li>Use only the supplied M3 × 30 mm screws with 25 mm fans. Longer ones can pierce the radiator.</li>
-</ul>
+<h3>Height each card needs</h3>
+<div class="ht">
+<div class="r"><span>V100 + Bykski block, no fitting</span><div class="t"><i style="width:45%"></i></div><b>~36 mm</b></div>
+<div class="r"><span>Same, with a 90° fitting</span><div class="t"><i style="width:77.5%"></i></div><b>58–62 mm</b></div>
+<div class="r"><span>Sealed kit, side hoses</span><div class="t"><i style="width:50%"></i></div><b>35–40 mm</b></div>
 </div>
-</div>
+<p>All figures are estimates until one card is measured. On the 3630 the Bykski block misses by 3–7 mm, so shorter fittings may be enough. On the UD4 the P40 can't sit between the two V100s with these blocks. <a href="../ud4/index.html#verify">Options for the P40 →</a></p>
 </div></section>
 
-<section class="band zone" id="why"><div class="wrap">
-<h2>What water changes</h2>
+<section class="band" id="rad"><div class="wrap">
+<h2>One radiator is enough only with the power caps on</h2>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Issue</th><th>Air (Rev B)</th><th>Water loop</th></tr></thead>
+<thead><tr><th>Build</th><th>Caps</th><th class="n">Heat</th><th>Expect</th></tr></thead>
 <tbody>
-<tr><td>V100 #2 inlet temperature</td><td>Fresh air only if the staggered ducts work; otherwise #1's exhaust</td><td>Both cards see nearly the same coolant temperature</td></tr>
-<tr><td>Memory throttling (85 °C)</td><td>Depends on heatsink contact and fan speed; split power caps to compensate</td><td>Large margin; both cards can share one power cap</td></tr>
-<tr><td>Noise under long runs</td><td>Two 80 × 15 mm fans at high speed</td><td>120 mm radiator fans at low speed</td></tr>
-<tr><td>Heatsink contact on SXM2</td><td>Generic heatsinks report poor contact; risk of cracked dies without springs</td><td>Purpose-made SXM2 blocks with their own mounting hardware</td></tr>
-<tr><td>Cost and work</td><td>Heatsinks owned, but 16–23 mm too tall for the upper bay</td><td>$151 plus shipping, up to ~$458; leak testing, and coolant changes on a custom loop</td></tr>
-<tr><td>Speed gain</td><td colspan="2">None at the same clocks. Water only keeps the cards from slowing down when hot, and a hot V100 measured 616 vs 967 tok/s on the same prompt.</td></tr>
+<tr><td>Dell 3630</td><td>Both V100s at 185–190 W</td><td class="n">370–380 W</td><td>Within the usual 300–450 W range for a quiet 360 mm radiator</td></tr>
+<tr><td>GA-X99-UD4</td><td>V100s at 165–175 W, P40 at 145–155 W</td><td class="n">475–505 W</td><td>Above that range: warmer water and faster fans</td></tr>
 </tbody></table></div>
+<p style="margin-top:14px">The caps reset at every reboot, so set them from a boot service:</p>
+<pre style="overflow-x:auto;background:var(--zone);border:1px solid var(--line);padding:14px 16px;font-size:14px;margin:0">sudo nvidia-smi -i &lt;V100 ids&gt; -pl 185   # 3630; use 170 on the UD4
+sudo nvidia-smi -i &lt;P40 id&gt; -pl 150    # UD4 only</pre>
+</div></section>
+
+<section class="band zone" id="parts"><div class="wrap">
+<h2>Loop parts and prices</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Pick</th><th>Notes</th><th class="n">Price</th></tr></thead>
+<tbody>
+<tr><td>V100 blocks (2)</td><td>Bykski N-TESLA-V100SXM2-32G-SR</td><td>140 × 79.4 × 27 mm, nickel-plated copper base, stainless top, 2× G1/4</td><td class="n">$170</td></tr>
+<tr><td>Radiator</td><td>Bykski CR-RD360RC-TK-V2</td><td>395.5 × 122 × 40 mm; use M3 × 30 mm fan screws, since longer ones can pierce it</td><td class="n">$51</td></tr>
+<tr><td>Pump and reservoir</td><td>Bykski CP-NWD5-V2-CT60</td><td>D5, 1100 L/h, 60 mm clear tube</td><td class="n">$89</td></tr>
+<tr><td>Fans (3)</td><td>Arctic P12 PWM PST A-RGB</td><td>Lighting needs a 5 V 3-pin controller</td><td class="n">$41</td></tr>
+<tr><td>Fittings</td><td>4× 90° rotary, 4× straight, plugs</td><td>G1/4 to 10 × 13 mm. Wait for the height measurement</td><td class="n">$58</td></tr>
+<tr><td>Tubing</td><td>10 × 13 mm EPDM rubber</td><td>The guides call for 2 m; priced for 3.3 m</td><td class="n">$18</td></tr>
+<tr><td>Coolant</td><td>1 L ready-mixed PC coolant</td><td>Must contain a corrosion inhibitor</td><td class="n">$31</td></tr>
+<tr><td><b>Two-card loop</b></td><td></td><td></td><td class="n"><b>~$458</b></td></tr>
+<tr><td>UD4 extras</td><td>40 × 40 mm copper block, 14 × 14 mm heatsinks, 2× 90° fittings</td><td>For the P40</td><td class="n">Not priced</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px;color:var(--mute);font-size:14px">Prices seen December 31, 2026. Shipping, duty and tax are extra. The power supply is separate.</p>
+<p><b>Fallback if the Bykski blocks don't fit:</b> a <a href="https://www.alibaba.com/x/B2tSSd?ck=pdp">sealed 360 mm kit</a> with two blocks, pump and fans, $151 before shipping. The seller hasn't confirmed its height, metals or fit.</p>
 </div></section>
 
 <section class="band" id="risks"><div class="wrap">
@@ -211,10 +178,10 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Risk</th><th>Why it matters here</th><th>Handle it by</th></tr></thead>
 <tbody>
-<tr><td>Leaks</td><td>Hoses run directly above V100 #1 and the CPU, so a drip lands on powered parts.</td><td>Leak-test for 24 hours with only the pump running (jumper the PSU, nothing else powered). Put paper towel under every fitting on first fill.</td></tr>
-<tr><td>Mixed metals</td><td>Aluminium and copper in one loop corrode.</td><td>Custom loop: copper, brass, nickel or stainless only, with a coolant that has corrosion inhibitor. A sealed kit with an aluminium radiator is normal, but don't open it or add parts.</td></tr>
+<tr><td>Leaks</td><td>Hoses run directly above the lower cards and the CPU, so a drip lands on powered parts.</td><td>Leak-test for 24 hours with only the pump running (jumper the PSU, nothing else powered). Put paper towel under every fitting on first fill.</td></tr>
+<tr><td>Mixed metals</td><td>Aluminium and copper in one loop corrode.</td><td>Use copper, brass, nickel or stainless only, with a coolant that has corrosion inhibitor.</td></tr>
 <tr><td>Block fit on SXM2</td><td>Uneven pressure can crack the GPU or HBM2 dies.</td><td>Use the block's own springs and screws; tighten in a cross pattern; run the <a href="../heatsinks/index.html#imprint">imprint test</a> to check the paste covers the die and all four HBM2 stacks.</td></tr>
-<tr><td>Upkeep</td><td>A DGX Station owner found a V100 copper block clogged with oxidation after years of use.</td><td>Custom loop: change coolant every 12–18 months and look into the reservoir for cloudiness. A sealed kit can't be serviced.</td></tr>
+<tr><td>Upkeep</td><td>A DGX Station owner found a V100 copper block clogged with oxidation after years of use.</td><td>Change coolant every 12–18 months and look into the reservoir for cloudiness.</td></tr>
 <tr><td>Pump failure</td><td>No flow means fast overheating.</td><td>Connect the pump tach to a fan header and set an alarm; keep the GPU power caps on.</td></tr>
 </tbody></table></div>
 </div></section>
@@ -227,41 +194,23 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <section class="band zone" id="decide"><div class="wrap">
 <h2>Buy in this order, so a bad fit costs little</h2>
 <ol class="dec">
-<li><b>Measure one adapter with its V100 fitted</b>From the underside of the board to the top of the GPU. Add the block and fitting heights: the total has to stay under about 55 mm.</li>
-<li><b>Get the kit seller's answers</b>Copper blocks, 30 mm or less with hoses, works on two separate adapters, and a delivered price with duty. If all four are good, order kit A.</li>
-<li><b>If the kit fails, buy one generic block</b>Test-fit it before ordering the second block, radiator, pump and fittings.</li>
-<li><b>Leak-test, then load slowly</b>24 hours with the GPUs unpowered. Then one V100 at 150 W, then both at 185 W. Raise the caps only after a long 128K run on the <a href="../d3630/index.html#bench">benchmark sheet</a>.</li>
+<li><b>Measure one adapter with its V100 fitted</b>From the underside of the board to the top of the GPU.</li>
+<li><b>Buy one Bykski block and one set of fittings</b>Check the screws, the contact and the total height on the bench. Use the <a href="../heatsinks/index.html#imprint">imprint test</a>.</li>
+<li><b>Order the rest of the loop</b>Only after the first block fits. Decide where the P40 goes before buying its block.</li>
+<li><b>Leak-test, then load slowly</b>24 hours with the board and GPUs unpowered. Then follow the <a href="../heatsinks/index.html#burnin">burn-in stages</a> up to the planned caps.</li>
 </ol>
-</div></section>
-
-<section class="band" id="old"><div class="wrap">
-<h2>Earlier concept: 240 mm radiator on the UD4</h2>
-<p>From December 5, with the cards still in the upper bay. It keeps the drive cage and is the only water-cooled drawing for the UD4, but it shows the old bay height and the Dell server power supply.</p>
-<figure class="hero-fig">
-<a href="img/water-cutaway.svg"><img src="img/water-cutaway.svg" alt="Side cutaway of the water-cooled Mac Pro 3,1 build, Rev B. Lower compartment: 240 mm radiator with two 120 mm intake fans behind the front grille; stacked drive cage with two 3.5-inch HDDs and two 2.5-inch SSDs, breakout board and R720 PSU each moved about 55 mm rearward; GA-X99-UD4 with SATA ports, PicoPSU, chipset, DIMMs, tower cooler, slots, low-profile GPU and rear I/O. Cables: PCIe 8-pin to both adapters through the gap between the cards, EPS to the CPU, 12 V to the PicoPSU, SATA data and power to the drives, SATA power to the pump, AC from the rear inlet. Upper bay: copper water blocks on both V100s, pump and reservoir on V100 #2, and four 10/16 mm hoses." width="1720" height="1350" loading="lazy"></a>
-<figcaption>What changes from Rev A: heatsinks and 80 mm fans out; radiator in; drive cage, breakout board and PSU shift ≈55 mm back (dashed outlines show the Rev A positions); hoses pass through a front grommet and the gap between the cards. About 580 mm of tubing in four runs as drawn; buy 2 m, since the runs also cross the bay's width. Click to open full size.</figcaption>
-</figure>
 </div></section>
 
 <style>footer{font-size:14px;color:var(--mute)}footer ul{columns:2 360px;column-gap:32px;max-width:none}</style>
 <footer class="band" id="sources"><div class="wrap">
 <h2 style="font-size:22px">Sources</h2>
 <ul>
-<li><a href="https://www.alibaba.com/x/B2tSSd?ck=pdp">Alibaba: sealed 360 mm V100 kit, $151</a> (option A)</li>
-<li><a href="https://www.ebay.com/itm/860118610423">eBay: generic SXM2 block, $50.70</a> (option B)</li>
-<li><a href="https://www.ebay.com/itm/227483582451">eBay: CRS36 360 mm copper radiator</a> (option B)</li>
-<li><a href="https://www.formulamod.com/bykski-n-tesla-v100-sxm2-32g-sr-graphics-card-water-blo-formulamod-p6978268.html">Bykski SXM2 block specifications</a> (option C)</li>
-<li><a href="https://www.ebay.com/itm/820456618518">eBay: dual NVLink water kit, $298</a> (option D)</li>
-<li>Rev C layout and render: owner's water-cooling build guide (PDF), Dec 31 2026</li>
-<li><a href="https://www.ebay.com/itm/298274912464">eBay: Tesla V100 SXM2 dual water cooling kit (item 298274912464)</a></li>
-
-
-
-<li><a href="https://www.newegg.com/p/37B-000W-003Z4">Newegg: Bykski N-TESLA-V100SXM2-32G-SR</a></li>
-
+<li>Loop design: owner's build guides, Dell 3630 v4 and GA-X99-UD4 v6 (PDF), Dec 31 2026</li>
+<li><a href="https://www.formulamod.com/bykski-n-tesla-v100-sxm2-32g-sr-graphics-card-water-blo-formulamod-p6978268.html">Bykski SXM2 block specifications</a></li>
+<li><a href="https://watercooled.net/radiator/322/bykski-rc-series-360mm-30mm-core">Bykski RC 360 radiator, 30 mm version (port positions)</a></li>
 <li><a href="https://forums.developer.nvidia.com/t/nvidia-dgx-station-v100-one-gpu-gets-very-hot-after-booting/292713">NVIDIA forums: DGX Station V100 block clogged with oxidation</a></li>
-<li><a href="https://github.com/jmnargi/Strata-V100">Strata-V100 fork (heat and prompt-speed note)</a></li>
 </ul>
+<p style="margin-top:14px">Updated December 31, 2026.</p>
 </div></footer>
 <script src="../site.js"></script>
 <button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

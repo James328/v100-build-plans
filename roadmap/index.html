@@ -53,7 +53,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .site nav a[aria-current=page]{background:#1240e0;color:#fff}
 .site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
 </style>
-<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html">Build</a><a href="../ud4/index.html">Upgrade</a><a href="../heatsinks/index.html">Cooling</a><a href="../roadmap/index.html" aria-current="page">Roadmap</a></nav></div>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html">Dell 3630</a><a href="../ud4/index.html">X99-UD4</a><a href="../cooling/index.html">Water loop</a><a href="../heatsinks/index.html">Mounting</a><a href="../roadmap/index.html" aria-current="page">Roadmap</a></nav></div>
 <style>
 .strip{background:var(--cob);color:#fff}
 .strip h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
@@ -72,12 +72,12 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </style>
 <header class="band strip"><div class="wrap">
 <h1>From the Strata app to a local, multi-model coding setup</h1>
-<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model. Since Dec 4 the main model is <b>Qwen4-35B-A3B</b> on mainline llama.cpp: about as good as Flash-Next, fully on the two V100s, est. ~90–100 tok/s with MTP. Dense 27B is the fallback; Strata and Flash-Next are fallbacks too. A P40 runs the small helper models. One router gives every tool the same address.</p>
+<p class="lede">One user, VS Code, web apps and dashboards. The plan is built to outlast any one engine or model. Since Dec 4 the main model is <b>Qwen4-35B-A3B</b> on mainline llama.cpp: about as good as Flash-Next, fully on the two V100s, est. ~90–100 tok/s with MTP. Dense 27B is the fallback; Strata and Flash-Next are fallbacks too. The P40 will run the small helper models once it has a home. One router gives every tool the same address.</p>
 <div class="kf">
 <div><b>Today</b><span>VS Code agent → Strata; try Qwen4</span></div>
-<div><b>Phase 1</b><span>Dell 3630 + P40: Qwen4 floor and link test</span></div>
-<div><b>Phase 2</b><span>Only if the link test says so: NVLink carrier or UD4</span></div>
-<div><b>Phase 3</b><span>Options: 32GB card, quad path, newer cards</span></div>
+<div><b>Phase 1</b><span>Plan 1, Dell 3630: Qwen4 floor and link test</span></div>
+<div><b>Phase 2</b><span>Plan 2, X99-UD4 with the P40, or an NVLink carrier</span></div>
+<div><b>Phase 3</b><span>Options: 32GB card, newer cards</span></div>
 </div>
 </div></header>
 <nav class="nav" aria-label="Sections"><a href="#phases">Phases</a><a href="#longevity">Longevity</a><a href="#models">Two models</a><a href="#map">Routing map</a><a href="#stack">Software stack</a><a href="#p40">P40 notes</a><a href="#workflow">Workflow</a><a href="#context">Context</a><a href="#tuning">Context tuning</a><a href="#embeddings">Embeddings</a><a href="#memory">Memory layer</a><a href="#secure">Secure access</a><a href="#review">Cross-model review</a><a href="#next">Next actions</a></nav>
@@ -97,19 +97,19 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li>Keep Strata running; stop coding in its chat.</li>
 <li>VS Code built-in agent with a Custom Endpoint, or Kilo Code: <code>http://127.0.0.1:8080/v1</code>, any key.</li>
 <li>Try Qwen4-35B-A3B against Flash-Next on real coding tasks, tool calls included.</li></ul></div>
-<div class="ph"><span class="t">Phase 1 · owned</span><h3>Dell 3630 + P40, headless</h3><ul>
-<li>Rev B layout: staggered V100 lanes, P40 in the last x4 slot. Ubuntu Server, driver 580, CUDA 12.</li>
-<li>Floor: Qwen4-35B-A3B on mainline llama.cpp with MTP; dense 27B as fallback. LiteLLM router with <code>coder</code>, <code>fast</code>, <code>embed</code>.</li>
+<div class="ph"><span class="t">Phase 1 · owned</span><h3>Plan 1: Dell 3630, headless</h3><ul>
+<li>Two water-cooled V100s in slots 1 and 4. Ubuntu Server, driver 580, CUDA 12.</li>
+<li>Floor: Qwen4-35B-A3B on mainline llama.cpp with MTP; dense 27B as fallback. LiteLLM router with <code>coder</code>; <code>fast</code> and <code>embed</code> follow with the P40.</li>
 <li>Link test: 1Cat-vLLM TP2 over the x4 slot. Set go / no-go numbers first.</li></ul>
 <a class="go" href="../d3630/index.html">3630 plan →</a></div>
-<div class="ph"><span class="t">Phase 2 · only if the link test says so</span><h3>NVLink carrier or UD4</h3><ul>
-<li>Fast enough on the 3630 → buy neither.</li>
+<div class="ph"><span class="t">Phase 2 · if the link test or the P40 calls for it</span><h3>Plan 2: GA-X99-UD4, or an NVLink carrier</h3><ul>
+<li>Fast enough on the 3630 and no need for the P40 → buy neither.</li>
 <li>Link is the limit → PLX NVLink carrier (~$385) in the 3630's x16 slot; it moves to the UD4 later.</li>
-<li>Link is the limit and room to grow is wanted → GA-X99-UD4 (~$145 + CPU) with the PLX carrier. With the P40 in PCIE_4 the UD4 alone gives x16 + x8, not x16/x16.</li></ul>
-<a class="go" href="../ud4/index.html#links">GPU link options →</a></div>
+<li>P40 in the same box, 128 GB and room to grow → GA-X99-UD4 (~$145 + CPU and cooler). The V100s then run at x16 + x8.</li></ul>
+<a class="go" href="../ud4/index.html">UD4 plan →</a></div>
 <div class="ph"><span class="t">Phase 3 · options</span><h3>Bigger steps, not the plan</h3><ul>
 <li>One V100 32GB (~$600–900): the only way to the NInfer Volta forks' 200–400 tok/s on Qwen4.</li>
-<li>Quad path (quad board $1,182 plus cards 3 and 4 at ~$244 each, $1,670 in all). V100-only money.</li>
+<li>Four V100s: about $1,670 of V100-only parts, and they don't fit this case. Not planned.</li>
 <li>Past that, the next purchase is newer cards on the same board, PSU and router.</li></ul>
 <a class="go" href="../ud4/index.html#upgrades">Upgrade options →</a></div>
 </div>
@@ -125,7 +125,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="two2" style="margin-top:16px">
 <div><h3>Spending rule</h3><ul>
 <li>Parts that carry over to newer cards (board, RAM, PSU, case, storage, the software stack): spend freely.</li>
-<li>V100-only parts (NVLink carriers, SXM2 heatsinks and blocks, 32GB cards): keep small. The dual carrier is an acceptable bet, and more useful now that the fast Qwen4 engine is tensor parallel; the quad stage is not.</li>
+<li>V100-only parts (NVLink carriers, SXM2 water blocks, 32GB cards): keep small. The dual carrier is an acceptable bet, and more useful now that the fast Qwen4 engine is tensor parallel.</li>
 </ul></div>
 <div><h3>Exit triggers</h3><ul>
 <li>Mainline llama.cpp stops shipping or building CUDA 12 / sm_70.</li>
@@ -184,8 +184,8 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div class="nd e"><b>llama-server --embedding</b><small>:8003 · repo and docs retrieval</small></div>
 </div>
 <div class="col"><h3>GPUs</h3>
-<div class="nd c"><b>V100 16GB × 2</b><small>PCIE_1 + PCIE_2 · layer split</small></div>
-<div class="nd f" style="flex:1"><b>P40 24GB</b><small>3630: last x4 · UD4: PCIE_3 · runs both helper servers · hidden from the V100 engines</small></div>
+<div class="nd c"><b>V100 16GB × 2</b><small>3630: slots 1 + 4 · UD4: PCIE_1 + PCIE_2 · layer split</small></div>
+<div class="nd f" style="flex:1"><b>P40 24GB</b><small>UD4: PCIE_4 · not in the 3630 · runs both helper servers · hidden from the V100 engines</small></div>
 </div>
 </div>
 </div></section>
@@ -224,13 +224,13 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 
 <section class="band" id="p40"><div class="wrap">
 <h2>Fitting the P40</h2>
-<p style="border:1px solid var(--acc);background:var(--bg);padding:12px 16px;max-width:none"><b>On hold since December 31, 2026:</b> the water-cooled <a href="../d3630/index.html#layout">Rev C layout</a> puts V100 #2 in the P40's slot. Until the P40 has a home, the helper models need another machine or a turn on the V100s. The notes below describe Rev B.</p>
+<p>The P40 belongs to plan 2. Until that is built, the helper models need another machine or a turn on the V100s.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Item</th><th>Plan</th></tr></thead>
 <tbody>
-<tr><td>Slot</td><td><b>3630 (Rev B):</b> straight into the last x4 slot, no riser; headless. <b>UD4 (Rev B):</b> PCIE_4, with PCIE_3 left empty: a dual-slot card in PCIE_3 would rise ~22 mm through the shelf. V100 #1 on PCIE_1 then runs at x8</td></tr>
-<tr><td>Cooling</td><td>Passive, full-length, dual-slot: a blower and shroud on its front end; it can't sit in the V100 bay. On the 3630 it leaves ~18 mm under the shelf; measure before cutting</td></tr>
-<tr><td>Power</td><td>Its own 8-pin EPS (CPU-style) lead from the breakout board, separate from the CPU's. EPS and PCIe 8-pin plugs are pinned oppositely, so label the leads. Cap at 150–200 W. All three cards with caps fit the 1100 W PSU</td></tr>
+<tr><td>Slot</td><td>PCIE_4 on the UD4, at x8. V100 #1 on PCIE_1 then also runs at x8. There isn't room for it between the water-cooled V100s as drawn: see <a href="../ud4/index.html#verify">the options</a>. The 3630 has no slot left</td></tr>
+<tr><td>Cooling</td><td>A 40 × 40 mm copper block on the shared water loop, plus stick-on heatsinks and a fan for its memory and power parts</td></tr>
+<tr><td>Power</td><td>The EVGA 1000 G2's second CPU (EPS) cable, never a PCIe one: the plugs are wired in opposite ways, so label them. Cap at 145–155 W</td></tr>
 <tr><td>Software</td><td>llama.cpp built for sm_61; pin with <code>CUDA_VISIBLE_DEVICES</code> and keep it out of the V100 engines</td></tr>
 <tr><td>Not for</td><td>Any split with the V100s: a slow third card makes a good pair slower</td></tr>
 <tr><td>Best at</td><td>Day-to-day <code>embed</code> updates and queries, and the scheduled curator. Long-prompt jobs (<code>fast</code>, review monitor) are where it's weakest; benchmark it on real prompt sizes before replacing it</td></tr>
@@ -499,11 +499,11 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <ul class="checks">
 <li><label><input type="checkbox" data-k="vscode"><span>Point VS Code at the current Strata (built-in Custom Endpoint or Kilo Code)</span></label></li>
 <li><label><input type="checkbox" data-k="qwen4try"><span>Try Qwen4-35B-A3B against Flash-Next on the Windows PC, on real coding tasks with tool calls</span></label></li>
-<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine in the water-cooled Rev C layout, headless</span></label></li>
+<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine from plan 1, headless</span></label></li>
 <li><label><input type="checkbox" data-k="bench"><span>Set go / no-go numbers, then benchmark Qwen4 (MTP) and dense 27B on mainline llama.cpp at 4K / 32K / 128K, 1 and 2 streams</span></label></li>
 <li><label><input type="checkbox" data-k="link"><span>Find the 1Cat-vLLM build with Qwen4 patches; confirm 16GB support; run the TP2 link test on the 3630</span></label></li>
 <li><label><input type="checkbox" data-k="ud4"><span>Decide: neither, PLX NVLink carrier, or the UD4, from the link test</span></label></li>
-<li><label><input type="checkbox" data-k="p40"><span>Decide where the P40 goes: another machine, or back in this one if the water blocks are thin enough</span></label></li>
+<li><label><input type="checkbox" data-k="p40"><span>Decide where the P40 goes in plan 2: riser, thinner water blocks, or another machine</span></label></li>
 <li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code> (Qwen4) and <code>coder-dense</code>; pin the version</span></label></li>
 <li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; benchmark it; first index on the V100 pair overnight</span></label></li>
 <li><label><input type="checkbox" data-k="agentsmd"><span>Add an <code>AGENTS.md</code> to each web-app repo</span></label></li>
@@ -512,7 +512,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <li><label><input type="checkbox" data-k="review1"><span>Try a manual cross-model review on one finished task</span></label></li>
 <li><label><input type="checkbox" data-k="dense"><span>Once a month, do a real task on <code>coder-dense</code> so the fallback is known to work</span></label></li>
 <li><label><input type="checkbox" data-k="oc"><span>Optional, after baselines: HBM overclock test on one card, ECC on, with rollback</span></label></li>
-<li><label><input type="checkbox" data-k="quad2"><span>32GB card and quad path stay options; revisit only if mainline and 1Cat TP2 disappoint</span></label></li>
+<li><label><input type="checkbox" data-k="quad2"><span>Revisit a 32GB card only if mainline and 1Cat TP2 disappoint</span></label></li>
 <li><label><input type="checkbox" data-k="exit"><span>Check the exit triggers every few months; research newer-card prices</span></label></li>
 <li><label><input type="checkbox" data-k="qwen4"><span>Watch for Qwen4-27B (dense) and llama.cpp-v100's next release (TP + EP, PCIe support planned)</span></label></li>
 </ul>
