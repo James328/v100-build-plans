@@ -53,7 +53,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .site nav a[aria-current=page]{background:#1240e0;color:#fff}
 .site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
 </style>
-<div class="site"><a class="home" href="index.html" aria-current="page">V100 build plans</a><nav aria-label="Build plans"><a href="d3630/index.html">Dell 3630</a><a href="ud4/index.html">X99-UD4</a><a href="cooling/index.html">Water loop</a><a href="heatsinks/index.html">Mounting</a><a href="roadmap/index.html">Roadmap</a></nav></div>
+<div class="site"><a class="home" href="index.html" aria-current="page">V100 build plans</a><nav aria-label="Build plans"><a href="d3630/index.html">Dell 3630</a><a href="ud4/index.html">X99-UD4</a><a href="cooling/index.html">Water loop</a><a href="heatsinks/index.html">Mounting</a><a href="roadmap/index.html">Roadmap</a><a class="gh" href="https://github.com/James328/v100-build-plans" aria-label="View the repo on GitHub" title="View the repo on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a></nav></div>
 <style>
 .strip{background:var(--cob);color:#fff}
 .strip h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch;text-wrap:balance}
@@ -76,7 +76,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
     repeating-linear-gradient(#e2c58c 0 5px,transparent 5px 11px) 100% 50%/var(--p) calc(100% - 44px) no-repeat}
 .pkg::before{content:"";position:absolute;inset:calc(var(--p) - 4px);border-radius:12px;background:#0b0d12;box-shadow:0 16px 36px rgba(0,0,0,.35)}
 .pkg::after{content:"";position:absolute;left:calc(var(--p) + 1px);top:calc(var(--p) + 1px);width:6px;height:6px;border-radius:50%;background:#e2c58c}
-.die{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#86a2ff,#1240e0);box-shadow:0 0 0 2px #e2c58c;font:600 56px/1 "Space Grotesk",Inter,sans-serif}
+.die{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#86a2ff,#1240e0);box-shadow:0 0 0 2px #e2c58c}
 .die img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .me b{display:block;font:600 20px/1.2 "Space Grotesk",Inter,sans-serif}
 .me small{font-size:14px;color:#dbe3ff}
@@ -84,14 +84,14 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .me:hover b{text-decoration:underline;text-underline-offset:3px}
 .me:focus-visible{outline:2px solid #fff;outline-offset:8px;border-radius:8px}
 @media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}.me{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:start}
-.pkg{--p:8px;width:100px;padding:calc(var(--p) + 7px);border-radius:10px}.pkg::after{width:4px;height:4px}.die{font-size:30px}}
+.pkg{--p:8px;width:100px;padding:calc(var(--p) + 7px);border-radius:10px}.pkg::after{width:4px;height:4px}}
 </style>
 <header class="band strip"><div class="wrap">
 <div class="intro"><div>
 <h1>Dual Tesla V100 16GB SXM2 local-AI build in a converted Mac Pro 3,1</h1>
 <p class="lede">This is the plan for my latest local AI server. I’ve always wanted to get my hands on SXM2 GPUs, and this build finally gives me the excuse, along with a proper home for my self-hosted LLM workflows and agent tools. The goal is simple: have fun and learn as much as I can along the way.</p>
 </div>
-<a class="me" href="https://github.com/James328"><span class="pkg"><span class="die">J<img src="https://github.com/James328.png?size=460" alt="" onerror="this.remove()"></span></span>
+<a class="me" href="https://github.com/James328"><span class="pkg"><span class="die"><img src="img/james.jpg" alt="James328, smiling through the empty screen of a laptop" width="338" height="338"></span></span>
 <span><small>A build by</small><b>James328</b></span></a>
 </div>
 <div class="kf">

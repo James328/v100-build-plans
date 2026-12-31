@@ -36,6 +36,10 @@ h2.ic{display:flex;align-items:center;gap:14px}
 .site a.home{display:inline-flex;align-items:center;gap:12px}
 .site .home .chip{width:1.15em;height:1.15em;flex:none;color:#86a2ff}
 
+/* GitHub repo link at the end of the site tabs */
+.site nav a.gh{padding:8px 10px;color:#fff}
+.site nav a.gh svg{width:22px;height:22px;margin:0;opacity:1}
+
 /* Overview cards: small icon on the tag line */
 .plan .tag{display:inline-flex;align-items:center;gap:8px}
 .plan .tag svg{width:16px;height:16px;color:var(--acc)}
