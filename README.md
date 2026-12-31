@@ -26,6 +26,7 @@ These are concepts. Nothing is cut yet, and the renders aren't to scale. The UD4
 
 ## Pages
 
+- [One-card test](https://james328.github.io/v100-build-plans/one-card/): install Linux, build basalt-volta and measure one V100 in the 3630
 - [Water loop](https://james328.github.io/v100-build-plans/cooling/): loop order, height figures, parts and prices, risks
 - [Mounting](https://james328.github.io/v100-build-plans/heatsinks/): paste, torque, imprint test and burn-in for bare V100s
 - [Roadmap](https://james328.github.io/v100-build-plans/roadmap/): models, software stack and next steps

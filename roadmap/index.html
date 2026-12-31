@@ -102,6 +102,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <li>Floor: Qwen4-35B-A3B on mainline llama.cpp with MTP; dense 27B as fallback. LiteLLM router with <code>coder</code>; <code>fast</code> and <code>embed</code> follow with the P40.</li>
 <li>Fast: Qwen4 on basalt-volta with one V100, then Lapilli across both, with Strata as the fallback. Set go / no-go numbers first.</li>
 <li>Check <code>nvidia-smi topo -p2p r</code>, then run the 1Cat-vLLM TP2 link test and, if direct access works, sFNX.</li></ul>
+<a class="go" href="../one-card/index.html">One-card test guide →</a>
 <a class="go" href="../d3630/index.html">3630 plan →</a></div>
 <div class="ph"><span class="t">Phase 2 · if the link test or the P40 calls for it</span><h3>Plan 2: GA-X99-UD4, or an NVLink carrier</h3><ul>
 <li>Fast enough on the 3630 and no need for the P40 → buy neither.</li>

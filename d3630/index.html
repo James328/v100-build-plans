@@ -255,6 +255,7 @@ llama-server -m Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
 </style>
 <section class="band" id="bench"><div class="wrap">
 <h2>Benchmark the 3630: Qwen4 first, then the link test</h2>
+<p><b>Start with one card:</b> the <a href="../one-card/index.html">one-card test guide</a> goes from installing Linux to a measured speed, before V100 #2 or the water loop is ready.</p>
 <ol>
 <li><b>Set the go / no-go numbers before running.</b> A starting point: good enough to code with at about 20 tok/s generation and a first token within about 30 s on a warm agent turn. Qwen4 should clear it easily.</li>
 <li><b>Floor run:</b> Qwen4-35B-A3B UD-IQ4_XS on mainline llama.cpp, layer split, MTP depth 2. Then dense 27B with and without MTP.</li>
@@ -326,7 +327,7 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="k5"><span>Build mainline llama.cpp (PR #33626+) for sm_70.</span></label></li>
 <li><label><input type="checkbox" id="k6"><span>Run Qwen4-35B-A3B across the V100s (n-gram table on CPU, MTP 2).</span></label></li>
 <li><label><input type="checkbox" id="k13"><span>Set go / no-go numbers; benchmark Qwen4 and dense 27B at 4K / 32K / 128K, 1 and 2 streams.</span></label></li>
-<li><label><input type="checkbox" id="k28"><span>Run Qwen4 NVFP4 on basalt-volta with one V100; this can happen before the second card is in.</span></label></li>
+<li><label><input type="checkbox" id="k28"><span>Run Qwen4 NVFP4 on basalt-volta with one V100; follow the <a href="../one-card/index.html">one-card guide</a>. This can happen before the second card is in.</span></label></li>
 <li><label><input type="checkbox" id="k29"><span>Try Qwen4 on Lapilli across both V100s.</span></label></li>
 <li><label><input type="checkbox" id="k26"><span>Run Qwen4 UD-Q4_K_M on Strata with MTP across both V100s.</span></label></li>
 <li><label><input type="checkbox" id="k27"><span>Run <code>nvidia-smi topo -p2p r</code> before deciding on the UD4; if OK, try sFNX.</span></label></li>

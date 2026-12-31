@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-card V100 Test</title>
+<meta name="claude:search" content="Step-by-step guide to testing one Tesla V100 16GB in a Dell Precision 3630: bench hardware, BIOS, Ubuntu Server, driver 580, building basalt-volta, running Qwen4-35B-A3B, measuring speed and a checklist. A blue and white engineering datasheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e6eaf6);--mute:light-dark(#4b5368,#9ba4bc);--zone:light-dark(#eef2ff,#121a35);--line:light-dark(#d5dbef,#27315a);--cob:#1240e0;--acc:light-dark(#1240e0,#86a2ff);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.zone{background:var(--zone)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<style>
+.site{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:10px max(5vw,16px);background:#0b0d12;color:#e6eaf6;font-size:15px}
+.site .home{font:600 clamp(26px,3.4vw,34px)/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:.04em;color:#fff;text-decoration:none;margin-inline-end:auto;padding:8px 24px 8px 0}
+.totop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border-radius:50%;border:0;background:#0b0d12;color:#e2c58c;box-shadow:0 6px 18px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s}
+.totop.on{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:#1240e0;color:#fff}
+.totop:focus-visible{outline:2px solid #86a2ff;outline-offset:3px}
+.totop svg{width:22px;height:22px}
+.site nav{display:flex;gap:4px;flex-wrap:wrap}
+.site nav a{color:#c9d2ec;text-decoration:none;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+.site nav a:hover{color:#fff;background:#1c2238}
+.site nav a[aria-current=page]{background:#1240e0;color:#fff}
+.site a:focus-visible{outline:2px solid #86a2ff;outline-offset:2px}
+</style>
+<div class="site"><a class="home" href="../index.html">V100 build plans</a><nav aria-label="Build plans"><a href="../d3630/index.html" aria-current="page">Dell 3630</a><a href="../ud4/index.html">X99-UD4</a><a href="../cooling/index.html">Water loop</a><a href="../heatsinks/index.html">Mounting</a><a href="../roadmap/index.html">Roadmap</a><a class="gh" href="https://github.com/James328/v100-build-plans" aria-label="View the repo on GitHub" title="View the repo on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a></nav></div>
+
+<style>
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(32px,4.6vw,50px);max-width:17ch}
+.strip .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#e4eaff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;margin-top:28px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.28)}
+.kf div{background:var(--cob);padding:14px 16px}
+.kf b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kf span{font-size:14px;color:#dbe3ff}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;background:var(--bg)}
+.nav a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--zone);color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.nav a:hover{border-color:var(--acc);color:var(--acc)}
+.nav a.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:600px){.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:12px}.nav::-webkit-scrollbar{display:none}.nav a{flex:none}}
+.nav{position:sticky;top:0;z-index:15}
+</style>
+<header class="band strip"><div class="wrap">
+<h1>Test one V100 in the Dell 3630</h1>
+<p class="lede">Run Qwen4-35B-A3B on a single V100 before the second card or the water loop is ready. This uses <b>basalt-volta</b>, which measured 124–129 tok/s on the same kind of card. Do it on an open bench, with nothing cut. Back to <a href="../d3630/index.html" style="color:#fff">plan 1</a>.</p>
+<div class="kf">
+<div><b>~115–125</b><span>Writing, tok/s, est. for this machine</span></div>
+<div><b>~3,400–3,700</b><span>Reading a 17K prompt, tok/s, est.</span></div>
+<div><b>150 W</b><span>First power cap, then 185 W</span></div>
+<div><b>34.4 GB</b><span>Model download</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#need">Before you start</a><a href="#hardware">Hardware</a><a href="#bios">BIOS</a><a href="#linux">Linux</a><a href="#driver">Driver</a><a href="#build">Build</a><a href="#model">Model</a><a href="#run">Run</a><a href="#measure">Measure</a><a href="#results">Results</a><a href="#fix">Fixes</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
+<style>
+.code{position:relative;margin:10px 0 14px}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);padding:14px 16px;font-size:14px;line-height:1.5;margin:0}
+.copy{position:absolute;top:8px;right:8px;font:600 14px Inter,sans-serif;min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.zone pre{background:var(--bg)}
+.stop{border:2px solid var(--warn);padding:14px 18px;margin:14px 0;max-width:76ch}
+.stop p:last-child{margin:0}
+</style>
+
+<section class="band" id="need"><div class="wrap">
+<h2>Have these ready</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>What this test needs</th></tr></thead>
+<tbody>
+<tr><td>Machine</td><td>Dell 3630 with the Xeon E-2124 and 64 GB of RAM. Take the GTX 1080 Ti out.</td></tr>
+<tr><td>V100</td><td>One V100 16GB SXM2, mounted on its SXM2-to-PCIe adapter.</td></tr>
+<tr><td>Cooling</td><td>A heatsink made for the SXM2 module, with a fan that is running before the card gets power. <b>Never power the bare module.</b></td></tr>
+<tr><td>Display</td><td>The Quadro P400 in an x4 slot. The Xeon E-2124 has no graphics of its own. You can leave it in for the whole test.</td></tr>
+<tr><td>Power supply</td><td>One with two separate PCIe 8-pin leads for the V100, and its <b>own original</b> modular cables.</td></tr>
+<tr><td>Storage</td><td>An NVMe or SSD with about 100 GB free. The model alone is 34.4 GB.</td></tr>
+<tr><td>Other</td><td>A USB stick for Ubuntu, a network cable, and a second computer for SSH.</td></tr>
+</tbody></table></div>
+<div class="stop"><p><b>Two power mistakes can destroy the card.</b></p>
+<p>Modular cables from different supplies can fit and still be wired differently. If the Coolmax is missing its cables, don't borrow another brand's. Use a supply that has its full original set.</p>
+<p>CPU (EPS) and PCIe 8-pin plugs look alike and are wired in opposite ways. Check the adapter's label or listing to confirm its sockets are PCIe before connecting anything.</p></div>
+</div></section>
+
+<section class="band zone" id="hardware"><div class="wrap">
+<h2>1. Put the card on the bench</h2>
+<ol>
+<li>Check the new power supply by itself first, before it's connected to the board or the card.</li>
+<li>Mount the heatsink using the <a href="../heatsinks/index.html">Mounting page</a>: even, light pressure in a cross pattern, then the imprint test.</li>
+<li>Switch off at the wall. Put the P400 in an x4 slot. Leave the V100 out for now.</li>
+<li>Do the BIOS and Linux steps with only the P400 fitted.</li>
+<li>Then switch off again, and connect the V100 adapter to the <b>x16 slot</b>, directly or on the riser. Support its weight so nothing hangs from the slot.</li>
+<li>Connect two separate PCIe leads from the supply, not one lead with two plugs. Start the heatsink fan.</li>
+</ol>
+</div></section>
+
+<section class="band" id="bios"><div class="wrap">
+<h2>2. Set up the BIOS</h2>
+<p>Press F2 at the Dell logo.</p>
+<ul>
+<li>Update to Dell's latest BIOS for the 3630 first.</li>
+<li>Use UEFI boot, and turn <b>Secure Boot off</b> so the NVIDIA driver can load without extra signing steps.</li>
+<li>Look for a setting called Above 4G Decoding, Large MMIO or similar, and turn it on. It isn't confirmed that the 3630 has one. If it doesn't, carry on: step 4 shows whether the card works without it.</li>
+<li>If the machine stops over a missing fan or front panel, F1 continues.</li>
+</ul>
+</div></section>
+
+<section class="band zone" id="linux"><div class="wrap">
+<h2>3. Install Ubuntu Server 24.04</h2>
+<p>Pick <b>Ubuntu Server 24.04 LTS</b>. basalt-volta's own automated build runs on it. During the install, tick <b>Install OpenSSH server</b>. Then log in from your other computer and run:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd1">Copy</button>
+<pre id="cmd1">sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo apt install -y build-essential git cmake ninja-build curl tmux pciutils linux-headers-generic
+sudo reboot</pre></div>
+<p>Now switch off, fit the V100 as in step 1, and start up again.</p>
+</div></section>
+
+<section class="band" id="driver"><div class="wrap">
+<h2>4. Install the driver and check the card</h2>
+<p>First see whether the board can see the V100:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd2">Copy</button>
+<pre id="cmd2">lspci -nn | grep -i nvidia
+sudo dmesg | grep -iE "BAR|no space|nvrm"</pre></div>
+<p>You should see two NVIDIA devices, the P400 and the V100. Lines saying a BAR has "no space" mean the board couldn't give the card enough address space: see <a href="#fix">Fixes</a>.</p>
+<p>Install driver 580. It's the last branch that supports the V100. Don't pick a package ending in <code>-open</code>, because the open driver doesn't support this generation.</p>
+<div class="code"><button type="button" class="copy" data-for="cmd3">Copy</button>
+<pre id="cmd3">sudo apt install -y nvidia-driver-580-server
+sudo apt-mark hold nvidia-driver-580-server
+sudo reboot</pre></div>
+<p>After the restart, find the V100's ID and set the first power cap:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd4">Copy</button>
+<pre id="cmd4">nvidia-smi -L                      # copy the V100's GPU-... ID
+V100=GPU-paste-the-id-here
+
+sudo nvidia-smi -i $V100 -pm 1
+sudo nvidia-smi -i $V100 -pl 150
+nvidia-smi -i $V100 -q | grep -A3 "Link Width"</pre></div>
+<p>With the card in the x16 slot, the current link width should read 16x. The power cap resets at every restart, and <code>V100=</code> has to be set again in every new terminal.</p>
+<h3>Keep this running in its own window</h3>
+<div class="code"><button type="button" class="copy" data-for="cmd5">Copy</button>
+<pre id="cmd5">nvidia-smi -i $V100 --query-gpu=temperature.gpu,temperature.memory,power.draw,clocks.sm,clocks_throttle_reasons.active --format=csv -l 2</pre></div>
+<div class="stop"><p><b>Switch off if</b> the core reaches 83 °C or the memory reaches 85 °C, if the temperature jumps about 15 °C in the first 30 seconds of load, or if the fan stops.</p></div>
+</div></section>
+
+<section class="band zone" id="build"><div class="wrap">
+<h2>5. Build basalt-volta</h2>
+<p>CUDA 13 dropped the V100, so install the 12.8 toolkit. These are the same packages the project's own build uses:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd6">Copy</button>
+<pre id="cmd6">cd ~
+curl -LO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt update
+sudo apt install -y --no-install-recommends \
+  cuda-nvcc-12-8 cuda-cudart-dev-12-8 cuda-cccl-12-8 \
+  cuda-nvrtc-dev-12-8 cuda-nvtx-12-8 libcublas-dev-12-8</pre></div>
+<p>Build inside <code>tmux</code>, so it keeps going if your connection drops:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd7">Copy</button>
+<pre id="cmd7">tmux new -s build
+export PATH=/usr/local/cuda-12.8/bin:$PATH
+export CUDA_PATH=/usr/local/cuda-12.8
+
+git clone https://github.com/sbalbale/basalt-volta ~/basalt-volta
+cd ~/basalt-volta
+git log -1 --format=%h             # note this with your results
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CUDA_ARCHITECTURES=70 -DBASALT_MODELS=qwen4exp
+cmake --build build -j2</pre></div>
+<p><b>Allow several hours.</b> One part alone took the author about 1.5 hours on a faster 6-core CPU. Press Ctrl+B then D to leave it running, and <code>tmux attach -t build</code> to come back. Then check the result:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd8">Copy</button>
+<pre id="cmd8">cd ~/basalt-volta
+CUDA_VISIBLE_DEVICES=$V100 bin/basalt-device     # should report compute capability 7.0
+CUDA_VISIBLE_DEVICES=$V100 bin/basalt doctor</pre></div>
+<p><code>doctor</code> names anything missing, with its fix. Sort those out before going on.</p>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+<h2>6. Download the model</h2>
+<p>The file is 34.4 GB. If the download stops, run the same command again and it picks up where it left off.</p>
+<div class="code"><button type="button" class="copy" data-for="cmd9">Copy</button>
+<pre id="cmd9">cd ~/basalt-volta &amp;&amp; mkdir -p models
+curl -L -C - -o models/Qwen4-35B-A3B-NVFP4.basalt \
+  https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/main/Qwen4-35B-A3B-NVFP4.basalt
+sha256sum models/Qwen4-35B-A3B-NVFP4.basalt</pre></div>
+<p>On December 31, 2026 the checksum was <code>09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0</code>. A different one means a damaged download or a newer file: compare it with the <a href="https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt">model page</a>.</p>
+</div></section>
+
+<section class="band zone" id="run"><div class="wrap">
+<h2>7. Start the server</h2>
+<p>Keep the 150 W cap for the first run. In a new <code>tmux</code> window, with <code>V100=</code> set:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd10">Copy</button>
+<pre id="cmd10">cd ~/basalt-volta
+CUDA_VISIBLE_DEVICES=$V100 bin/basalt serve models/Qwen4-35B-A3B-NVFP4.basalt \
+  --host 127.0.0.1 --port 8093 --kv int8 --max-running 2 --max-context 262144 \
+  --drafter mtp --vision dynamic --ple-io direct --request-lines</pre></div>
+<ul>
+<li><b>The model is bigger than the card,</b> so about 17–18 GB of it sits in RAM. That's expected.</li>
+<li><b>On a slow drive,</b> change <code>--ple-io direct</code> to <code>--ple-io ram</code>. It uses about 11 GB more RAM, and 64 GB is enough.</li>
+<li><b>Only this machine can reach the server.</b> To open its web page from your other computer, run <code>ssh -L 8093:127.0.0.1:8093 you@the-3630</code> and go to <code>http://127.0.0.1:8093</code>.</li>
+</ul>
+<p>When it says the model is loaded, ask it something with a known answer:</p>
+<div class="code"><button type="button" class="copy" data-for="cmd11">Copy</button>
+<pre id="cmd11">curl -s http://127.0.0.1:8093/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"What is 17 times 23? Reply with the number only."}],"max_tokens":32,"temperature":0,"reasoning_effort":"none"}'</pre></div>
+<p>The answer is 391. Garbled text or a wrong number means something is broken, so fix that before measuring speed.</p>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+<h2>8. Measure the speed</h2>
+<ol>
+<li>Send the writing request below a few times at 150 W, for 15 minutes in all. Go on only if the core stays under 70 °C and the memory under 75 °C.</li>
+<li>Raise the cap with <code>sudo nvidia-smi -i $V100 -pl 185</code>.</li>
+<li>Send one request to warm up and ignore it. Then run each test three times, with a short rest between, and keep the middle result.</li>
+</ol>
+<p>The server prints a line for each request. <code>decode</code> is the writing speed and <code>prefill</code> is the reading speed, both in tok/s.</p>
+<h3>Writing</h3>
+<div class="code"><button type="button" class="copy" data-for="cmd12">Copy</button>
+<pre id="cmd12">curl -s http://127.0.0.1:8093/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Write a Python module with a thread-safe LRU cache class, type hints, docstrings and unit tests."}],"max_tokens":512,"temperature":0,"reasoning_effort":"none"}' &gt; /dev/null</pre></div>
+<p>Then swap the request for "Write a 600-word essay on how lighthouses changed coastal trade." Code usually runs faster than prose, so note both.</p>
+<h3>Reading a prompt of about 16K tokens</h3>
+<div class="code"><button type="button" class="copy" data-for="cmd13">Copy</button>
+<pre id="cmd13">python3 -c '
+import json, random
+w = "river copper signal garden winter engine letter market silver bridge window forest".split()
+t = " ".join(random.choice(w) for _ in range(16000)) + ". Reply with the word ready."
+print(json.dumps({"messages":[{"role":"user","content":t}],"max_tokens":16,"temperature":0,"reasoning_effort":"none"}))
+' | curl -s http://127.0.0.1:8093/v1/chat/completions -H 'Content-Type: application/json' -d @- &gt; /dev/null</pre></div>
+<p>The text is random each time, so the server can't reuse an earlier prompt. For 4K, 32K or 128K, change 16000.</p>
+</div></section>
+
+<section class="band zone" id="results"><div class="wrap">
+<h2>9. Read the result</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Writing speed at 185 W</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><b>110 tok/s or more</b></td><td>Working as expected. One card is already a usable machine.</td></tr>
+<tr><td><b>90–110</b></td><td>Probably heat, a slow drive or the 4-core CPU. Check the temperature window for throttling first.</td></tr>
+<tr><td><b>Under 90</b></td><td>Something is wrong. Check the link width, the power cap and <a href="#fix">Fixes</a>.</td></tr>
+</tbody></table></div>
+<p style="font-size:14px;color:var(--mute);margin-top:10px">These bands are a rough guide, set from the published 124–129 tok/s on an i7-9700K. That author didn't state a power cap.</p>
+<p>Put the numbers in the "3630, Qwen4 basalt-volta, 1 card" row of the <a href="../d3630/index.html#bench">results sheet</a>. Note the power cap, both temperatures and the version from step 5 beside them.</p>
+<h3>After that</h3>
+<ul>
+<li>Run mainline llama.cpp on the same card for comparison. It has to keep part of the model in RAM, so expect much less: about 51 tok/s on code in one published 16GB test.</li>
+<li>When V100 #2 is in, run <code>nvidia-smi topo -p2p r</code> and try <a href="../d3630/index.html#engines">Lapilli, Strata and sFNX</a>. basalt-volta itself hasn't been tested on two cards.</li>
+</ul>
+</div></section>
+
+<section class="band" id="fix"><div class="wrap">
+<h2>If something goes wrong</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+<tbody>
+<tr><td>The machine won't start with the V100 in</td><td>Take it out and confirm the machine still boots. Check both power leads. Try the adapter without the riser, then look again for a large-MMIO setting.</td></tr>
+<tr><td><code>dmesg</code> says "no space" for a BAR</td><td>Add <code>pci=realloc</code> to <code>GRUB_CMDLINE_LINUX_DEFAULT</code> in <code>/etc/default/grub</code>, run <code>sudo update-grub</code> and restart. If that fails, the board may not support a card this large.</td></tr>
+<tr><td><code>nvidia-smi</code> finds no V100</td><td>Check that Secure Boot is off and that the installed driver isn't an <code>-open</code> one: <code>dpkg -l | grep nvidia-driver</code>.</td></tr>
+<tr><td>The link shows x8, x4 or errors</td><td>Reseat the card and riser, then test without the riser.</td></tr>
+<tr><td>The build stops with an error</td><td>Check that <code>nvcc --version</code> says 12.8. Run the build command again; it continues from where it stopped. If memory ran out, use <code>-j1</code>.</td></tr>
+<tr><td>The server runs out of GPU memory</td><td>Lower <code>--max-context</code> to 65536 and set <code>--max-running 1</code>.</td></tr>
+<tr><td>Prompts are read slowly but writing is fine</td><td>The drive is probably slow. Switch to <code>--ple-io ram</code>.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.checks{list-style:none;padding:0;max-width:none;columns:2 380px;column-gap:32px}
+.checks li{break-inside:avoid;margin-bottom:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--cob)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+footer{font-size:14px;color:var(--mute)}
+</style>
+<section class="band zone" id="check"><div class="wrap">
+<h2>Checklist</h2>
+<ul class="checks" id="cl">
+<li><label><input type="checkbox" id="o1"><span>Supply tested alone; adapter sockets confirmed as PCIe, not EPS.</span></label></li>
+<li><label><input type="checkbox" id="o2"><span>Heatsink mounted, imprint checked, fan running.</span></label></li>
+<li><label><input type="checkbox" id="o3"><span>BIOS updated, Secure Boot off.</span></label></li>
+<li><label><input type="checkbox" id="o4"><span>Ubuntu Server 24.04 installed; SSH works.</span></label></li>
+<li><label><input type="checkbox" id="o5"><span>V100 seen by <code>lspci</code>, with no BAR errors.</span></label></li>
+<li><label><input type="checkbox" id="o6"><span>Driver 580 installed; link shows x16; cap set to 150 W.</span></label></li>
+<li><label><input type="checkbox" id="o7"><span>CUDA 12.8 installed; basalt-volta built; <code>doctor</code> passes.</span></label></li>
+<li><label><input type="checkbox" id="o8"><span>Model downloaded; checksum matches.</span></label></li>
+<li><label><input type="checkbox" id="o9"><span>Known-answer question correct.</span></label></li>
+<li><label><input type="checkbox" id="o10"><span>15 minutes at 150 W with safe temperatures.</span></label></li>
+<li><label><input type="checkbox" id="o11"><span>Three runs each of code, prose and a 16K prompt at 185 W.</span></label></li>
+<li><label><input type="checkbox" id="o12"><span>Results entered in the 3630 sheet.</span></label></li>
+</ul>
+</div></section>
+
+<footer class="band" id="sources"><div class="wrap">
+<h2 style="font-size:22px">Sources</h2>
+<ul>
+<li><a href="https://github.com/sbalbale/basalt-volta">basalt-volta</a>: build steps, serve command, test machine and speeds</li>
+<li><a href="https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt">Qwen4-35B-A3B Basalt pack</a>: size and checksum</li>
+<li><a href="https://ubuntuupdates.org/package/core/noble/restricted/updates/nvidia-driver-580-server">Driver 580 server package for Ubuntu 24.04</a></li>
+<li><a href="https://dl.dell.com/topicspdf/precision-3630-workstation_owners-manual_en-us.pdf">Dell Precision 3630 manual</a></li>
+<li><a href="https://batchone.dev/blog/qwen4-35b-a3b-v100/">llama.cpp on one V100 16GB (BatchOne)</a></li>
+<li><a href="../heatsinks/index.html">Mounting page</a>: temperature limits and burn-in stages</li>
+</ul>
+<p style="margin-top:14px">These steps come from the projects' own instructions. They haven't been run on this 3630 yet. Updated December 31, 2026.</p>
+</div></footer>
+
+<script>
+{
+for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.for).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>{b.textContent='Copy'},1600)})}
+const ck='onecard-checks';let saved={};try{saved=JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){}
+for(const c of document.querySelectorAll('#cl input')){c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(ck,JSON.stringify(saved))}catch(e){}})}
+}
+</script>
+<script src="../site.js"></script>
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>{const t=document.querySelector('.totop');const f=()=>t.classList.toggle('on',scrollY>500);addEventListener('scroll',f,{passive:true});f();t.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}</script>
+</body>
+</html>
