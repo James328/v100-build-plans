@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Coding Roadmap</title>
+<meta name="claude:search" content="Roadmap for a local multi-model coding setup on two Tesla V100 GPUs: phases, models, request routing, software stack, context tuning, memory and next actions with a checklist. A blue and white engineering document.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -223,6 +224,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 
 <section class="band" id="p40"><div class="wrap">
 <h2>Fitting the P40</h2>
+<p style="border:1px solid var(--acc);background:var(--bg);padding:12px 16px;max-width:none"><b>On hold since December 31, 2026:</b> the water-cooled <a href="../d3630/index.html#layout">Rev C layout</a> puts V100 #2 in the P40's slot. Until the P40 has a home, the helper models need another machine or a turn on the V100s. The notes below describe Rev B.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Item</th><th>Plan</th></tr></thead>
 <tbody>
@@ -497,11 +499,11 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 <ul class="checks">
 <li><label><input type="checkbox" data-k="vscode"><span>Point VS Code at the current Strata (built-in Custom Endpoint or Kilo Code)</span></label></li>
 <li><label><input type="checkbox" data-k="qwen4try"><span>Try Qwen4-35B-A3B against Flash-Next on the Windows PC, on real coding tasks with tool calls</span></label></li>
-<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine in the Rev B layout, P40 included, headless</span></label></li>
+<li><label><input type="checkbox" data-k="build3630"><span>Build the 3630 V100 machine in the water-cooled Rev C layout, headless</span></label></li>
 <li><label><input type="checkbox" data-k="bench"><span>Set go / no-go numbers, then benchmark Qwen4 (MTP) and dense 27B on mainline llama.cpp at 4K / 32K / 128K, 1 and 2 streams</span></label></li>
 <li><label><input type="checkbox" data-k="link"><span>Find the 1Cat-vLLM build with Qwen4 patches; confirm 16GB support; run the TP2 link test on the 3630</span></label></li>
 <li><label><input type="checkbox" data-k="ud4"><span>Decide: neither, PLX NVLink carrier, or the UD4, from the link test</span></label></li>
-<li><label><input type="checkbox" data-k="p40"><span>Measure the P40's clearance with its blower; label EPS and PCIe leads; check the PicoPSU's 12 V pass-through</span></label></li>
+<li><label><input type="checkbox" data-k="p40"><span>Decide where the P40 goes: another machine, or back in this one if the water blocks are thin enough</span></label></li>
 <li><label><input type="checkbox" data-k="router"><span>Set up LiteLLM with <code>coder</code> (Qwen4) and <code>coder-dense</code>; pin the version</span></label></li>
 <li><label><input type="checkbox" data-k="helpers"><span>Add <code>fast</code> and <code>embed</code> on the P40; benchmark it; first index on the V100 pair overnight</span></label></li>
 <li><label><input type="checkbox" data-k="agentsmd"><span>Add an <code>AGENTS.md</code> to each web-app repo</span></label></li>
@@ -516,7 +518,7 @@ pre{overflow-x:auto;max-width:100%;background:#0b0d12;color:#e6eaf6;padding:14px
 </ul>
 </div></section>
 
-<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 7, 2026.</div></footer>
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">Estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 results on other machines; the 3630 benchmark replaces them with measured numbers. Updated December 31, 2026.</div></footer>
 
 <script>
 {

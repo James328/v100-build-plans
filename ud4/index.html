@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UD4 V100 Build Plan</title>
+<meta name="claude:search" content="Upgrade plan for the same dual Tesla V100 build on a Gigabyte GA-X99-UD4 board: layout, parts, engines, GPU links, cooling and a checklist. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -94,6 +95,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 </style>
 <section class="band" id="layout"><div class="wrap">
 <h2>Same case and GPU bay as the 3630 Rev B, with the UD4 and the P40 below</h2>
+<p style="border:1px solid var(--acc);background:var(--bg);padding:12px 16px;max-width:none"><b>December 31, 2026:</b> the Dell 3630 build has moved to a <a href="../d3630/index.html#layout">water-cooled Rev C layout</a>. This page still shows the air-cooled Rev B design. The upper bay measures ~105 mm, not the height drawn, so the heatsinks here are too tall. The layout needs redoing before a UD4 is bought.</p>
 <div class="figs">
 <figure><a href="img/ud4-revb-side-profile.png"><img src="img/ud4-revb-side-profile.png" alt="Rev B side-profile cutaway with the GA-X99-UD4: V100s in channels A and B above the shelf, the board's top edge in a shelf relief slot, the P40 with its blower in PCIE_4, a dashed outline showing a P40 in PCIE_3 would rise through the shelf, riser ribbons R1 and R2, CPU tower cooler, drive cage and PSU on edge" width="2580" height="1800"></a>
 <figcaption>Rev B side-profile cutaway, UD4 variant (Dec 7). UD4 slot and socket positions are estimates from the ATX standard. Select to open full size.</figcaption></figure>
@@ -295,6 +297,7 @@ ul{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 
 <section class="band zone" id="cooling"><div class="wrap">
 <h2>Water cooling is the quieter, cooler alternative</h2>
+<p>It is now the main plan on the 3630. The <a href="../cooling/index.html#options">current options and prices</a> replace the two older ones below. The UD4 fills the full height of the lower bay, so check whether a 360 mm radiator, pump and power supply still fit around it.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Option</th><th>Approx. cost</th><th>Notes</th></tr></thead>
 <tbody>

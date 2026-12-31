@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V100 Build Plans</title>
+<meta name="claude:search" content="Home page of a personal build plan for a local AI server: two Tesla V100 SXM2 GPUs in a converted Mac Pro 3,1, water-cooled on a Dell 3630 board, with a Gigabyte X99-UD4 as the possible upgrade. Links to build, upgrade, cooling and roadmap pages. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -75,6 +76,30 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </div></header>
 
 <style>
+.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:28px;align-items:center}
+.lead figure{margin:0}.lead img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.lead figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.lead ul{padding-left:1.2em;margin:0 0 14px}.lead li{margin-bottom:8px}
+@media(max-width:820px){.lead{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="revc"><div class="wrap">
+<div class="lead">
+<figure><a href="d3630/img/render-3630-revc-water.jpg"><img src="d3630/img/render-3630-revc-water.jpg" alt="Concept render of the opened Mac Pro case: a 360 mm radiator with three fans standing behind the front grille, a pump and clear reservoir beside it on the floor, two water-cooled V100s one above the other in the upper slots of the inverted Dell 3630 board, black hoses looping between them, and an ATX power supply in the upper rear bay" width="1344" height="756"></a>
+<figcaption>Rev C concept render, December 31, 2026. Not to scale; the CPU cooler isn't shown.</figcaption></figure>
+<div>
+<h2>The build is now water-cooled</h2>
+<ul>
+<li><b>Both V100s</b> plug straight into the Dell 3630 board. No ribbon risers or air ducts.</li>
+<li><b>One 360 mm radiator</b> stands behind the front grille and cools both cards.</li>
+<li><b>A standard ATX power supply</b> sits in the upper rear bay.</li>
+<li><b>The P40 has no slot</b> in this layout.</li>
+</ul>
+<p>Still a concept. Card height is the open question, and the cooling parts aren't bought.</p>
+<p><a href="d3630/index.html#layout">Layout and measurements →</a><br><a href="cooling/index.html">Cooling options and prices →</a></p>
+</div>
+</div>
+</div></section>
+<style>
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:8px}
 .plan{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s}
 .plan:hover,.plan:focus-visible{border-color:var(--acc)}
@@ -90,16 +115,16 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <h2>Pick a plan</h2>
 <div class="plans">
 <a class="plan" href="d3630/index.html">
-<img src="d3630/img/render-3630-revb.jpg" width="1200" height="896" alt="Rev B render of the Mac Pro case: two copper-cooled V100s in separate air lanes above the shelf, the P40 with its blower across the top of the Dell 3630 board, ribbon riser, CPU cooler and server power supply below">
+<img src="d3630/img/render-3630-revc-water.jpg" width="1344" height="756" alt="Rev C concept render of the water-cooled Dell 3630 build in the Mac Pro case" loading="lazy">
 <div class="b"><span class="tag">Step 1 · current machine, test bed</span>
 <h3>Dell Precision 3630</h3>
-<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16, #2 on x4 and the P40 in the last x4, headless. Rev B layout, launch commands, and the benchmark protocol with a fill-in results sheet.</p>
+<p>Xeon E-2124, 64 GB ECC, V100 #1 on x16 and #2 on x4, water-cooled and headless. Rev C layout, launch commands, and the benchmark protocol with a fill-in results sheet.</p>
 <span class="go">Open the 3630 plan →</span></div></a>
 <a class="plan" href="ud4/index.html">
 <img src="ud4/img/render-ud4-revb.jpg" width="1152" height="864" alt="Rev B concept render of the Mac Pro case: two copper-cooled V100s above the shelf with a divider between them, the black P40 with its blower below the shelf on the X99-UD4 board, a flat riser ribbon, eight DIMMs, the tower cooler, drive cage and server power supply on edge">
 <div class="b"><span class="tag">Step 2 · target build</span>
 <h3>Gigabyte GA-X99-UD4</h3>
-<p>Xeon E5-2690 v4, 128 GB mixed ECC/non-ECC, both V100s at x16 and room for four. Bought only if the link test says so; engines, performance, GPU links, cooling and the case cut list.</p>
+<p>Xeon E5-2690 v4, 128 GB mixed ECC/non-ECC, both V100s at x16 and room for four. Bought only if the link test says so, and still drawn air-cooled; engines, performance, GPU links, cooling and the case cut list.</p>
 <span class="go">Open the UD4 plan →</span></div></a>
 </div>
 </div></section>
@@ -113,15 +138,15 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .dwg .wide img{aspect-ratio:auto}
 </style>
 <section class="band" id="drawings"><div class="wrap">
-<h2>Rev B cutaways</h2>
-<p>Dell 3630 build: two V100s in separate air lanes, the P40 in the last x4 slot, the board lowered 16 mm and the PSU on its edge. Select any drawing to open it full size.</p>
+<h2>Rev B cutaways: the earlier air-cooled layout</h2>
+<p>Superseded on the 3630 by Rev C, and kept as the fallback. These drawings show the upper bay taller than it measures, so the heatsinks as drawn don't fit. Dell 3630 build: two V100s in separate air lanes, the P40 in the last x4 slot, the board lowered 16 mm and the PSU on its edge. Select any drawing to open it full size.</p>
 <div class="dwg">
 <figure class="wide"><a href="d3630/img/revb-side-profile.png"><img src="d3630/img/revb-side-profile.png" alt="Rev B side-profile cutaway of the Mac Pro 3,1 with labelled parts: channels A and B, divider, plenums, V100s, P40 with blower, ribbons, board lowered 16 mm, drive cage and PSU on edge" width="4000" height="3040" loading="lazy"></a><figcaption>Side-profile cutaway, labelled: front intake left, rear exhaust right.</figcaption></figure>
 <figure><a href="d3630/img/revb-sheet1-side.png"><img src="d3630/img/revb-sheet1-side.png" alt="Sheet 1: side view cutaway from the open side with numbered parts and dimensions" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 1 · side view with numbered parts and dimensions.</figcaption></figure>
 <figure><a href="d3630/img/revb-sheet2-top.png"><img src="d3630/img/revb-sheet2-top.png" alt="Sheet 2: top-down sections A–A through the air channels and B–B through the P40 and riser ribbons" width="3160" height="2680" loading="lazy"></a><figcaption>Sheet 2 · top-down sections A–A (air channels) and B–B (P40 and ribbons).</figcaption></figure>
 <figure><a href="d3630/img/revb-sheet3-rear.png"><img src="d3630/img/revb-sheet3-rear.png" alt="Sheet 3: rear section C–C looking forward, showing channel split, P40 height and ribbon clearances" width="2360" height="2680" loading="lazy"></a><figcaption>Sheet 3 · rear section C–C: channel split, P40 height, ribbon clearances.</figcaption></figure>
 </div>
-<p style="margin-top:14px"><a href="d3630/index.html#layout">Layout details and the verify-before-cutting list →</a></p>
+<p style="margin-top:14px"><a href="d3630/index.html#revb">Rev B details →</a></p>
 <h3 style="margin-top:28px">GA-X99-UD4 variant</h3>
 <p>Same upper bay; the UD4 sits on the far wall with its top edge in a shelf relief slot, and the P40 moves to PCIE_4. Board positions are estimates.</p>
 <div class="dwg">
@@ -140,16 +165,17 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <tbody>
 <tr><td>CPU</td><td>Xeon E-2124, 4 cores, 16 lanes</td><td>Xeon E5-2690 v4, 14 cores, 40 lanes</td></tr>
 <tr><td>RAM</td><td>64 GB ECC, dual-channel, ~43 GB/s</td><td>128 GB mixed (ECC off), quad-channel, ~50–60 GB/s real</td></tr>
-<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4; P40 on the last x4</td><td>2× V100 16GB, x16 + x8 with the P40 in PCIE_4 (PCIE_3 doesn't fit under the shelf)</td></tr>
+<tr><td>GPUs and links</td><td>2× V100 16GB, x16 + x4; no slot left for the P40</td><td>2× V100 16GB, x16 + x8 with the P40 in PCIE_4 (PCIE_3 doesn't fit under the shelf)</td></tr>
 <tr><td>Qwen4-35B-A3B + MTP</td><td>~90–100 tok/s, est. (layer split; the x4 link costs little)</td><td>Same, est. · 1Cat-vLLM TP2 at full speed (~180–250 at one stream, structured output)</td></tr>
 <tr><td>Dense 27B (Q4)</td><td>31–34 tok/s · 55–60 with MTP, est.</td><td>Same · 147–158 measured with llama.cpp-v100 + DFlash2 on 4× 16GB NVLink</td></tr>
 <tr><td>Tensor parallel</td><td>Slowed by the x4 link; the test that decides the next purchase</td><td>x16 + x8 through the CPU with the P40 in, or NVLink (PLX carrier)</td></tr>
 <tr><td>Flash-Next (fallback)</td><td>45–60 (Q2/IQ3) · 28–40 (IQ4), est.</td><td>35–48 (IQ4), est.</td></tr>
 <tr><td>NVLink and growth</td><td>A PLX carrier (~$385) fits the x16 slot and moves to the UD4 later</td><td>PLX carrier (~$385) in PCIE_2; the two-host-card kit drops to x8 with the P40 in. Four-card quad path documented, not planned</td></tr>
-<tr><td>Case work</td><td>Grommet and riser cut-outs</td><td>Plus a ~10 mm shelf relief slot</td></tr>
-<tr><td>Extra cost</td><td>None (owned)</td><td>~$145 board + CPU and cooler</td></tr>
+<tr><td>Cooling</td><td>Water, one 360 mm front radiator (Rev C)</td><td>Air as drawn (Rev B); no current water layout</td></tr>
+<tr><td>Case work</td><td>Optical cage, front of the shelf and drive rails out; power supply opening at the upper rear</td><td>Grommet, riser cut-outs and a ~10 mm shelf relief slot</td></tr>
+<tr><td>Extra cost</td><td>Cooling $151 plus shipping, up to ~$458; power supply ~$76</td><td>~$145 board + CPU and cooler</td></tr>
 </tbody></table></div>
-<p style="margin-top:16px;color:var(--mute)">V100 estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 measurements on other machines; the 3630 benchmark will replace them with real numbers. Updated December 7, 2026.</p>
+<p style="margin-top:16px;color:var(--mute)">V100 estimates come from published llama.cpp, Strata, NInfer, 1Cat-vLLM and llama.cpp-v100 measurements on other machines; the 3630 benchmark will replace them with real numbers. Updated December 31, 2026.</p>
 </div></section>
 <script src="site.js"></script>
 <button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

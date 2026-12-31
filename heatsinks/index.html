@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SXM2 Heatsink Handling and Cooling</title>
+<meta name="claude:search" content="Handling and air-cooling guide for bare Tesla V100 SXM2 GPUs: layouts, printable ducts, thermal paste, torque, imprint test, burn-in and maintenance. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -124,6 +125,7 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 </style>
 <section class="band zone" id="diagram"><div class="wrap">
 <h2>Air cooling layouts: stagger the cards so each gets fresh air</h2>
+<p style="border:1px solid var(--acc);background:var(--bg);padding:12px 16px;max-width:none"><b>December 31, 2026:</b> <a href="../cooling/index.html">water cooling</a> is now the main plan, and these layouts are the fallback. The upper bay measures ~105 mm, so the heatsink can be ~84 mm tall at most. The handling, paste, torque and imprint steps still apply to water blocks.</p>
 <p>Three layouts, best first. Default fan: Delta 80×38 PWM (PFC0812DE class) in sealed ducts with foam gaskets; the 80×25 positions in the Option 2 side view can take 80×38 if the depth allows. Test the leading candidates on the Dell 3630 at a 200 W cap and compare V100 #2's memory temperature before cutting the Mac Pro.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Layout</th><th>What V100 #2 breathes</th><th>Fans</th><th>Build effort</th><th>Use when</th></tr></thead>
