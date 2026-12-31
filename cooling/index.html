@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V100 Water Loop</title>
-<meta name="claude:search" content="The shared Bykski water-cooling loop for both Mac Pro 3,1 builds: loop order, parts and prices, height limits per slot, radiator capacity and power caps, risks and buying order. A blue and white engineering datasheet.">
+<meta name="claude:search" content="The shared Bykski water-cooling loop for both Mac Pro 3,1 builds: loop order, parts and prices, height limits per slot, radiator capacity and power caps, risks and buying order, with labelled 3D renders of the loop and one V100 block taken apart. A blue and white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -80,7 +80,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <div><b>85 °C</b><span>V100 memory throttle point</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#loop">Loop</a><a href="#height">Height</a><a href="#rad">Heat and caps</a><a href="#parts">Parts</a><a href="#risks">Risks</a><a href="#decide">Buying order</a><a href="#sources">Sources</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#loop">Loop</a><a href="#height">Height</a><a href="#block">The block</a><a href="#rad">Heat and caps</a><a href="#parts">Parts</a><a href="#risks">Risks</a><a href="#decide">Buying order</a><a href="#sources">Sources</a></nav>
 
 <style>
 .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0 8px}
@@ -92,9 +92,17 @@ code{font-size:.92em;overflow-wrap:anywhere}
 .flow .p.hot{border-color:var(--acc)}
 @media(max-width:600px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);align-self:center}.flow .p{flex:none}}
 </style>
+<style>
+.fig{margin:14px 0 26px}
+.fig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:var(--zone)}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:90ch}
+.fig.mid{max-width:920px}
+</style>
 <section class="band" id="loop"><div class="wrap">
 <h2>One series loop, pump first</h2>
 <p>The coolant passes through each card in turn, so they all get water within a few degrees of each other.</p>
+<figure class="fig"><a href="img/water-loop.jpg"><img src="img/water-loop.jpg" width="1920" height="1080" alt="3D render of the plan 1 water loop with numbered labels: a D5 pump, V100 #2, V100 #1, a 360 mm radiator with three blue-lit fans, and a clear reservoir of blue coolant, all joined by black hose"></a>
+<figcaption>Plan 1's loop, laid out so every part shows. The numbers follow the coolant. The radiator, fans, blocks, adapters and hose are to scale; the pump and reservoir shapes are estimated. In the case the cards sit much closer together. Select to open full size.</figcaption></figure>
 <h3>Plan 1 · Dell 3630</h3>
 <div class="flow" role="list">
 <div class="p" role="listitem"><i>1</i><b>D5 pump</b><span>Front floor</span></div><div class="ar" aria-hidden="true">→</div>
@@ -141,7 +149,14 @@ code{font-size:.92em;overflow-wrap:anywhere}
 <p>All figures are estimates until one card is measured. On the 3630 the Bykski block misses by 3–7 mm, so shorter fittings may be enough. On the UD4 the P40 can't sit between the two V100s with these blocks. <a href="../ud4/index.html#verify">Options for the P40 →</a></p>
 </div></section>
 
-<section class="band" id="rad"><div class="wrap">
+<section class="band" id="block"><div class="wrap">
+<h2>What goes on each V100</h2>
+<figure class="fig mid"><a href="img/v100-block-exploded.jpg"><img src="img/v100-block-exploded.jpg" width="1600" height="1200" loading="lazy" alt="Exploded 3D render of one water-cooled V100, from top to bottom: 90 degree hose fittings, spring screws, stainless block top, finned copper base, thermal pads, the V100 SXM2 module, and the SXM2-to-PCIe adapter"></a>
+<figcaption>One card, taken apart. The fins, seal, pads and spring screws are illustrative, because no drawing of the inside of this Bykski block was found. The real copper base is nickel-plated, so it looks silver. Select to open full size.</figcaption></figure>
+<p><a href="../heatsinks/index.html">How to mount the block →</a></p>
+</div></section>
+
+<section class="band zone" id="rad"><div class="wrap">
 <h2>One radiator is enough only with the power caps on</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Build</th><th>Caps</th><th class="n">Heat</th><th>Expect</th></tr></thead>
@@ -154,7 +169,7 @@ code{font-size:.92em;overflow-wrap:anywhere}
 sudo nvidia-smi -i &lt;P40 id&gt; -pl 150    # UD4 only</pre>
 </div></section>
 
-<section class="band zone" id="parts"><div class="wrap">
+<section class="band" id="parts"><div class="wrap">
 <h2>Loop parts and prices</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Part</th><th>Pick</th><th>Notes</th><th class="n">Price</th></tr></thead>
@@ -173,7 +188,7 @@ sudo nvidia-smi -i &lt;P40 id&gt; -pl 150    # UD4 only</pre>
 <p><b>Fallback if the Bykski blocks don't fit:</b> a <a href="https://www.alibaba.com/x/B2tSSd?ck=pdp">sealed 360 mm kit</a> with two blocks, pump and fans, $151 before shipping. The seller hasn't confirmed its height, metals or fit.</p>
 </div></section>
 
-<section class="band" id="risks"><div class="wrap">
+<section class="band zone" id="risks"><div class="wrap">
 <h2>Risks and how to handle them</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Risk</th><th>Why it matters here</th><th>Handle it by</th></tr></thead>
@@ -191,7 +206,7 @@ sudo nvidia-smi -i &lt;P40 id&gt; -pl 150    # UD4 only</pre>
 .dec li{border-left:4px solid var(--acc);background:var(--bg);padding:12px 16px}
 .dec b{display:block;margin-bottom:2px}
 </style>
-<section class="band zone" id="decide"><div class="wrap">
+<section class="band" id="decide"><div class="wrap">
 <h2>Buy in this order, so a bad fit costs little</h2>
 <ol class="dec">
 <li><b>Measure one adapter with its V100 fitted</b>From the underside of the board to the top of the GPU.</li>
