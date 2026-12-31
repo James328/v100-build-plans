@@ -82,7 +82,7 @@ ul,ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:6px}
 <div><b>~90–100</b><span>Qwen4-35B-A3B + MTP, gen tok/s, est.</span></div>
 </div>
 </div></header>
-<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#verify">Settle first</a><a href="#parts">Parts</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#sources">Sources</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#layout">Layout</a><a href="#verify">Settle first</a><a href="#parts">Parts</a><a href="#tune">V100 tuning</a><a href="#engines">Engines</a><a href="#perf">Performance</a><a href="#bench">Benchmark</a><a href="#limits">Bottlenecks</a><a href="#upgrades">Upgrades</a><a href="#check">Checklist</a><a href="#origin">Original idea</a><a href="#sources">Sources</a></nav>
 
 <style>
 .figs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -305,6 +305,27 @@ footer ul{columns:2 360px;column-gap:32px;max-width:none}
 <li><label><input type="checkbox" id="k9"><span>Fill in the results sheet.</span></label></li>
 <li><label><input type="checkbox" id="k11"><span>Log both GPUs' memory temperatures under load at the 185 W cap.</span></label></li>
 <li><label><input type="checkbox" id="k12"><span>Share two-V100 16GB results upstream (not yet published for Qwen4).</span></label></li>
+</ul>
+</div></section>
+
+<style>
+.og{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px;margin:16px 0 18px}
+.og img{aspect-ratio:4/3;object-fit:cover}
+</style>
+<section class="band" id="origin"><div class="wrap">
+<h2>Where it started: copper heatsinks and air</h2>
+<p>The first idea for this build, from early December 2026, kept the Mac Pro's shelf. Both V100s sat above it on tall copper server heatsinks, with fans pushing air from front to back. Ribbon risers ran down to the Dell 3630 board, and a Dell server power supply lay on the floor. It's kept here for reference and is no longer the plan.</p>
+<div class="og">
+<figure><a href="img/original-air-render.jpg"><img src="img/original-air-render.jpg" alt="Original concept render: a Mac Pro 3,1 with its side open, two V100s under copper heatsinks with black fans above the shelf, and the Dell 3630 board, tower cooler, drive cage and server power supply below" width="1448" height="1086" loading="lazy"></a>
+<figcaption>The original concept render. Select to open full size.</figcaption></figure>
+<figure><a href="img/original-air-cutaway.jpg"><img src="img/original-air-cutaway.jpg" alt="Original labelled side cutaway: two V100s in line above the shelf with airflow arrows from front to rear, risers down to the Dell 3630 board, drive cage at the front and an R720 server power supply on the floor" width="2560" height="1920" loading="lazy"></a>
+<figcaption>The original labelled cutaway. Select to open full size.</figcaption></figure>
+</div>
+<h3>Why it changed</h3>
+<ul>
+<li><b>Heat:</b> the cards sat in line, so V100 #2 breathed the hot air from V100 #1.</li>
+<li><b>Height:</b> a photo measurement put the space above the shelf at about 105 mm, not the 125 mm drawn. The heatsinks were too tall for it.</li>
+<li><b>Water solves both:</b> one loop keeps the cards at nearly the same temperature, and taking the shelf out frees the space.</li>
 </ul>
 </div></section>
 
